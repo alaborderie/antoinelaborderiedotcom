@@ -590,6 +590,7 @@ const analytics = {
         }
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.waitForTimeout(1000);
+        if (off) assert.deepEqual(page.seen.analytics, [], "scrolling contacts PostHog");
         const storage = await page.evaluate(() => ({ cookie: document.cookie, local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
         assert.deepEqual(storage, { cookie: "", local: [], session: [] });
         assert.deepEqual(await page.context().cookies(), []);
