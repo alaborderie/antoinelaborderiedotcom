@@ -70,6 +70,18 @@ async function sdkLoaded(t, page) {
   await t.until(() => page.evaluate(() => window.posthog?.__loaded === true), "the PostHog SDK to load from eu-assets.i.posthog.com", 20000);
 }
 
+// Production runs without analytics until the cluster has a POSTHOG_KEY. There,
+// a home page without the snippet must contact no PostHog host at all.
+// `launch` always sets a key on local and image, so a missing snippet fails there.
+async function analyticsOffOnProd(t, page, route) {
+  if (t.target !== "prod" || (await page.content()).includes("posthog.init")) return false;
+  await page.waitForLoadState("networkidle");
+  assert.deepEqual(page.seen.analytics, [], `${route} contacts PostHog without the snippet`);
+  assert.equal(await page.evaluate(() => typeof window.posthog), "undefined", route);
+  t.note(`${route}: analytics off (no POSTHOG_KEY on prod); no PostHog request`);
+  return true;
+}
+
 const home = {
   id: "home",
   checks: [
@@ -541,6 +553,7 @@ const analytics = {
         await eachLocale(async (lang, locale) => {
           const page = await t.page();
           await page.open(locale.home);
+          if (await analyticsOffOnProd(t, page, locale.home)) return;
           await sdkLoaded(t, page);
           const config = await page.evaluate(() => {
             const { api_host, defaults, cookieless_mode, person_profiles, autocapture, capture_heatmaps, capture_dead_clicks, capture_performance, capture_exceptions, disable_session_recording, disable_surveys } = window.posthog.config;
@@ -570,8 +583,11 @@ const analytics = {
       async run(t) {
         const page = await t.page();
         await page.open("/");
-        await sdkLoaded(t, page);
-        await t.until(() => page.seen.events.includes("$pageview"), "a $pageview event", 20000);
+        const off = await analyticsOffOnProd(t, page, "/");
+        if (!off) {
+          await sdkLoaded(t, page);
+          await t.until(() => page.seen.events.includes("$pageview"), "a $pageview event", 20000);
+        }
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await page.waitForTimeout(1000);
         const storage = await page.evaluate(() => ({ cookie: document.cookie, local: Object.keys(localStorage), session: Object.keys(sessionStorage) }));
