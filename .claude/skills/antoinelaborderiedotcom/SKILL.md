@@ -54,7 +54,7 @@ One Rust binary serves every page. Askama compiles `templates/` into the binary 
 | HTTP | Tower and tower-http (static files, gzip, brotli) |
 | Styling | Hand-written CSS in `static/styles.css` |
 | Client script | `static/main.js` (progressive enhancement) |
-| Analytics | PostHog Cloud EU (`eu.i.posthog.com`) on the home page only (`templates/index.html`), with `cookieless_mode: "always"`, autocapture and session recording off |
+| Analytics | PostHog Cloud EU (`eu.i.posthog.com`) on the home page only (`templates/index.html`), with `cookieless_mode: "always"`, autocapture and session recording off. The project key comes from the `POSTHOG_KEY` environment variable at startup. Without it no page loads PostHog |
 | Structured data | `src/structured_data/{en,fr}.json` |
 
 `static/main.js` adds pointer lighting, scene color, and the selected-work index. Pages stay usable without it: the document starts as `studio-no-js`.
@@ -141,7 +141,18 @@ On `main` only, after those five jobs:
 6. `deploy` builds `Dockerfile` and pushes `ghcr.io/alaborderie/antoinelaborderiedotcom:latest` (GHCR login uses `secrets.PAT_TOKEN`)
 7. `rollout` SSHes to the VPS and runs `sudo kubectl rollout restart deployment landing-website`
 
-The Kubernetes manifest lives outside this repository. The workflow publishes the image and restarts `deployment/landing-website`. The legal notice names OVH SAS as the host.
+The Kubernetes manifest lives outside this repository, in `landing-website.yaml` of `alaborderie/k3s-ovh-config`. The workflow publishes the image and restarts `deployment/landing-website`. The legal notice names OVH SAS as the host.
+
+### Analytics key
+
+The server reads the PostHog project API key from `POSTHOG_KEY` once, at startup, and logs whether analytics is on or off, never the key. When the variable is unset, empty, or holds anything but letters, digits, `_` and `-`, the home pages ship no PostHog snippet and no page contacts PostHog. No key lives in this repository.
+
+To turn analytics on:
+
+1. In PostHog Cloud EU (`eu.posthog.com`), create a project for this site alone. Turn on cookieless tracking, discard client IP data and set events retention to 13 months, as the legal notice promises. Copy its project API key (`phc_…`).
+2. In `alaborderie/k3s-ovh-config`, add the GitHub Actions secret `LANDING_POSTHOG_KEY` with that key, then run its `Deploy to K3s VPS` workflow. Ansible renders the Secret `landing-website-secrets` (key `posthog-key`), the Deployment maps it to `POSTHOG_KEY`, and the pods restart when the Secret changes.
+
+Locally, `POSTHOG_KEY=phc_… cargo run` turns the snippet on.
 
 The image is a multi-stage build: `cargo install --path .` in the Rust stage, then a Debian stage with the binary and `static/` copied to `/app/static`. Templates are already inside the binary. The container `WORKDIR` is `/app`, which is what `ServeDir::new("static")` expects.
 
