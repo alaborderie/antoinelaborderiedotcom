@@ -1,6 +1,6 @@
 # Analytics
 
-The two home pages measure their traffic with PostHog Cloud EU, without cookies and without writing anything to the browser's storage. No other page loads analytics. The legal notice promises exactly this to visitors, so a drift here is a legal problem and not only a technical one.
+The two home pages measure their traffic with PostHog Cloud EU, without cookies and without writing anything to the browser's storage. No other page loads analytics. The project key comes from the `POSTHOG_KEY` environment variable. Without it the home pages load no analytics either. The legal notice promises exactly this to visitors, so a drift here is a legal problem and not only a technical one.
 
 ## Sub-features
 
@@ -20,6 +20,7 @@ Preconditions:
 - `$V doctor` reports `healthy`.
 - The machine can reach `https://eu-assets.i.posthog.com`.
 - The browser is the full Chromium build that `$V drive` starts. See the first gotcha.
+- The instance has a `POSTHOG_KEY`. `$V launch` starts `local` and `image` with the placeholder `phc_verify_placeholder`. On `prod` the key comes from the cluster. While it is unset there, a home page has no snippet, and `analytics-on-home` and `analytics-writes-no-storage` instead prove that it contacts no PostHog host and leaves no storage. Their note says `analytics off`.
 
 - **Load a home page.** Open `/`, then `/fr`. Run `$V drive analytics`, check `analytics-on-home`. `window.posthog.__loaded` becomes true, and `window.posthog.config` has `api_host` `https://eu.i.posthog.com`, `defaults` `2026-08-30`, `cookieless_mode` `always`, `person_profiles` `never`, `autocapture`, `capture_heatmaps`, `capture_dead_clicks`, `capture_performance` and `capture_exceptions` all false, and `disable_session_recording` and `disable_surveys` true. The page then posts to `eu.i.posthog.com/e/`. The driver answers that request itself, reads the body and finds exactly one event, `$pageview`.
 - **Look at the storage.** Open `/`, wait for the page view, scroll to the bottom and wait one second. Check `analytics-writes-no-storage`. `document.cookie` is empty, `localStorage` and `sessionStorage` have no key, and the browser context holds no cookie.

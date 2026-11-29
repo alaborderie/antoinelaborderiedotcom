@@ -16,6 +16,9 @@ const RUNS = path.join(WORK, "runs");
 const INSTANCE = path.join(WORK, "instance.json");
 const BINARY = path.join(ROOT, "target/release/antoinelaborderiedotcom");
 const PORT = 3000;
+// Not a real key. It turns the home pages' analytics on so the checks have a
+// snippet to drive; the driver answers every request to eu.i.posthog.com itself.
+const POSTHOG_KEY = "phc_verify_placeholder";
 const BUILD_INPUTS = ["src", "templates", "static/main.js", "static/styles.css", "static/favicon.svg", "Cargo.toml", "Cargo.lock"];
 const IMAGE_INPUTS = [...BUILD_INPUTS, "static", "Dockerfile", ".dockerignore"];
 
@@ -130,7 +133,7 @@ const TARGETS = {
       console.log("cargo build --release");
       must("cargo", ["build", "--release"]);
       const log = fs.openSync(path.join(dir, "server.log"), "a");
-      const child = spawn(BINARY, [], { cwd: ROOT, detached: true, stdio: ["ignore", log, log] });
+      const child = spawn(BINARY, [], { cwd: ROOT, detached: true, stdio: ["ignore", log, log], env: { ...process.env, POSTHOG_KEY } });
       child.unref();
       return { pid: child.pid, base: `http://127.0.0.1:${PORT}` };
     },
@@ -167,7 +170,7 @@ const TARGETS = {
       const tag = `verify-antoinelaborderiedotcom:${path.basename(dir)}`;
       console.log(`docker build . --file Dockerfile --tag ${tag}`);
       must("docker", ["build", ".", "--file", "Dockerfile", "--tag", tag]);
-      const container = must("docker", ["run", "--detach", "--publish", "127.0.0.1::3000", tag]);
+      const container = must("docker", ["run", "--detach", "--publish", "127.0.0.1::3000", "--env", `POSTHOG_KEY=${POSTHOG_KEY}`, tag]);
       const port = must("docker", ["port", container, "3000/tcp"]).split(":").pop();
       return { container, tag, base: `http://127.0.0.1:${port}` };
     },
@@ -367,10 +370,13 @@ function makeToolkit({ base, target, dir, name, notes, contexts, browser, userAg
         seen.analytics.push(`${url.host}${url.pathname}`);
         if (url.hostname !== "eu.i.posthog.com") return route.continue();
         const body = route.request().postDataBuffer();
-        if (body) {
-          const payload = JSON.parse(body[0] === 0x1f && body[1] === 0x8b ? zlib.gunzipSync(body) : body);
-          seen.events.push(...(payload.batch ?? [payload]).map((event) => event.event));
-        }
+        // Events arrive as JSON, maybe gzipped. Other calls, such as the
+        // form-encoded /flags/ request an unknown key triggers, carry no event.
+        let payload = null;
+        try {
+          payload = body && JSON.parse(body[0] === 0x1f && body[1] === 0x8b ? zlib.gunzipSync(body) : body);
+        } catch {}
+        if (payload) seen.events.push(...(payload.batch ?? [payload]).map((event) => event.event).filter(Boolean));
         return route.fulfill({ status: 200, contentType: "application/json", body: '{"status":"Ok"}' });
       });
       const page = await context.newPage();

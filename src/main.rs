@@ -1,6 +1,6 @@
 use askama::Template;
 use axum::{
-    extract::{OriginalUri, Request},
+    extract::{OriginalUri, Request, State},
     http::{header, uri::Authority, HeaderValue, StatusCode},
     middleware::{self, Next},
     response::{Html, IntoResponse, Redirect, Response},
@@ -29,6 +29,7 @@ struct IndexTemplate {
     og_image_alt: &'static str,
     is_french: bool,
     json_ld: &'static str,
+    posthog_key: Option<&'static str>,
 }
 
 #[derive(Template)]
@@ -46,7 +47,24 @@ struct NotFoundTemplate {
     is_french: bool,
 }
 
-fn app() -> Router {
+/// Reads the PostHog project API key from the environment. Analytics stays off
+/// when it is missing or is not a token the page can embed as is.
+fn posthog_key(raw: Option<String>) -> Option<&'static str> {
+    let key = raw?.trim().to_owned();
+    if key.is_empty() {
+        return None;
+    }
+    if !key
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+    {
+        eprintln!("POSTHOG_KEY holds characters a PostHog project key never has; analytics is off");
+        return None;
+    }
+    Some(Box::leak(key.into_boxed_str()))
+}
+
+fn app(posthog_key: Option<&'static str>) -> Router {
     Router::new()
         .route("/", get(english))
         .route("/fr", get(french))
@@ -93,6 +111,7 @@ fn app() -> Router {
         .fallback(not_found)
         .layer(CompressionLayer::new())
         .layer(middleware::from_fn(http_policy))
+        .with_state(posthog_key)
 }
 
 async fn http_policy(request: Request, next: Next) -> Response {
@@ -161,10 +180,15 @@ async fn main() {
         "Server running at http://{}",
         listener.local_addr().unwrap()
     );
-    axum::serve(listener, app()).await.unwrap();
+    let posthog_key = posthog_key(std::env::var("POSTHOG_KEY").ok());
+    println!(
+        "PostHog analytics {}",
+        if posthog_key.is_some() { "on" } else { "off" }
+    );
+    axum::serve(listener, app(posthog_key)).await.unwrap();
 }
 
-async fn english() -> Response {
+async fn english(State(posthog_key): State<Option<&'static str>>) -> Response {
     render(IndexTemplate {
         script: include_str!("../static/main.js"),
         styles: include_str!("../static/styles.css"),
@@ -177,9 +201,10 @@ async fn english() -> Response {
         og_image_alt: "Antoine Laborderie — Full-stack engineer · DevEx & AI · Agentic coding",
         is_french: false,
         json_ld: include_str!("structured_data/en.json"),
+        posthog_key,
     })
 }
-async fn french() -> Response {
+async fn french(State(posthog_key): State<Option<&'static str>>) -> Response {
     render(IndexTemplate {
         script: include_str!("../static/main.js"),
         styles: include_str!("../static/styles.css"),
@@ -192,6 +217,7 @@ async fn french() -> Response {
         og_image_alt: "Antoine Laborderie — Développeur Full Stack · DevEx & IA · Agentic coding",
         is_french: true,
         json_ld: include_str!("structured_data/fr.json"),
+        posthog_key,
     })
 }
 
@@ -274,7 +300,14 @@ mod tests {
     use tower::ServiceExt;
 
     async fn request(path: &str) -> (StatusCode, axum::http::HeaderMap, String) {
-        let response = app()
+        request_with(None, path).await
+    }
+
+    async fn request_with(
+        posthog_key: Option<&'static str>,
+        path: &str,
+    ) -> (StatusCode, axum::http::HeaderMap, String) {
+        let response = app(posthog_key)
             .oneshot(Request::get(path).body(Body::empty()).unwrap())
             .await
             .unwrap();
@@ -458,11 +491,11 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn home_pages_load_cookieless_posthog_eu_analytics() {
+    async fn home_pages_load_cookieless_posthog_eu_analytics_with_a_key() {
         for path in ["/", "/fr"] {
-            let (_, _, body) = request(path).await;
+            let (_, _, body) = request_with(Some("phc_test-key_1"), path).await;
             for text in [
-                "posthog.init(\"phc_",
+                "posthog.init(\"phc_test-key_1\"",
                 "api_host: \"https://eu.i.posthog.com\"",
                 "cookieless_mode: \"always\"",
                 "person_profiles: \"never\"",
@@ -478,16 +511,21 @@ mod tests {
             }
         }
         for path in [
-            "/",
-            "/fr",
             "/legal-notice",
             "/fr/mentions-legales",
             "/missing",
+            "/fr/missing",
         ] {
-            let (_, _, body) = request(path).await;
-            assert!(!body.contains("umami"), "{path}: still loads Umami");
+            let (_, _, body) = request_with(Some("phc_test-key_1"), path).await;
+            assert!(!body.contains("i.posthog.com"), "{path}: loads PostHog");
         }
+    }
+
+    #[tokio::test]
+    async fn no_page_loads_analytics_without_a_key() {
         for path in [
+            "/",
+            "/fr",
             "/legal-notice",
             "/fr/mentions-legales",
             "/missing",
@@ -495,7 +533,23 @@ mod tests {
         ] {
             let (_, _, body) = request(path).await;
             assert!(!body.contains("i.posthog.com"), "{path}: loads PostHog");
+            assert!(!body.contains("posthog.init"), "{path}: starts PostHog");
+            assert!(!body.contains("phc_"), "{path}: embeds a PostHog key");
+            assert!(!body.contains("umami"), "{path}: still loads Umami");
         }
+    }
+
+    #[test]
+    fn posthog_key_turns_analytics_off_unless_it_is_an_embeddable_token() {
+        assert_eq!(posthog_key(None), None);
+        assert_eq!(posthog_key(Some(String::new())), None);
+        assert_eq!(posthog_key(Some(" \n".into())), None);
+        assert_eq!(posthog_key(Some("phc_a\"b".into())), None);
+        assert_eq!(posthog_key(Some("phc_a</script>".into())), None);
+        assert_eq!(
+            posthog_key(Some(" phc_ab-1_C\n".into())),
+            Some("phc_ab-1_C")
+        );
     }
 
     #[tokio::test]
@@ -519,7 +573,7 @@ mod tests {
             "WWW.ANTOINELABORDERIE.COM",
             "www.antoinelaborderie.com:443",
         ] {
-            let response = app()
+            let response = app(None)
                 .oneshot(
                     Request::get("/fr?source=www&lang=fr")
                         .header(header::HOST, host)
@@ -543,7 +597,7 @@ mod tests {
             "localhost:3000",
             "www.antoinelaborderie.com.attacker.example",
         ] {
-            let response = app()
+            let response = app(None)
                 .oneshot(
                     Request::get("/")
                         .header(header::HOST, host)
@@ -593,7 +647,7 @@ mod tests {
         }
 
         for asset in ["styles.css", "main.js", "og-image.png"] {
-            let response = app()
+            let response = app(None)
                 .oneshot(
                     Request::get(format!("/static/{asset}?v={version}"))
                         .body(Body::empty())
@@ -613,7 +667,7 @@ mod tests {
     async fn negotiates_gzip_and_brotli_for_html_and_styles() {
         for path in ["/", "/static/styles.css"] {
             for encoding in ["gzip", "br"] {
-                let response = app()
+                let response = app(None)
                     .oneshot(
                         Request::get(path)
                             .header(header::ACCEPT_ENCODING, encoding)
