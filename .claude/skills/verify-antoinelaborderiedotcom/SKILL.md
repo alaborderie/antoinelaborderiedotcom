@@ -34,7 +34,7 @@ A full pass is `drive all` on `local`, then `drive all --target prod`. Add `imag
 
 1. Refuses when `instance.json` already records an instance. Run `cleanup` first.
 2. Runs `npm ci` when `node_modules/playwright-core` is missing, and `npx playwright-core install chromium` when the full Chromium build is missing. Set `CHROME=/path/to/chrome` to use another full Chromium.
-3. `local`: refuses when something already listens on port 3000, runs `cargo build --release`, then starts the binary detached with the repository root as working directory. `image`: runs `docker build`, then `docker run --detach --publish 127.0.0.1::3000`.
+3. `local`: refuses when something already listens on port 3000, runs `cargo build --release`, then starts the binary detached with the repository root as working directory. `image`: runs `docker build`, then `docker run --detach --publish 127.0.0.1::3000`. Both start the server with `POSTHOG_KEY=phc_verify_placeholder`, which replaces any value in your environment, so the home pages carry the PostHog snippet.
 4. Records the instance in `target/verify-antoinelaborderiedotcom/instance.json`.
 5. Waits until `GET /` and `GET /static/styles.css` both answer 200, then prints the address. The second request proves the process found `static/`, which it reads from its working directory at run time. When the instance never answers, `launch` runs `cleanup` and fails.
 
