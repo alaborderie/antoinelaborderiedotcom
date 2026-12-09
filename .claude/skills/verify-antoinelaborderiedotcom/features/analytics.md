@@ -20,7 +20,7 @@ Preconditions:
 - `$V doctor` reports `healthy`.
 - The machine can reach `https://eu-assets.i.posthog.com`.
 - The browser is the full Chromium build that `$V drive` starts. See the first gotcha.
-- The instance has a `POSTHOG_KEY`. `$V launch` starts `local` and `image` with the placeholder `phc_verify_placeholder`. On `prod` the key comes from the cluster. While it is unset there, a home page has no snippet, and `analytics-on-home` and `analytics-writes-no-storage` instead prove that it contacts no PostHog host and leaves no storage. Their note says `analytics off`.
+- The instance has a `POSTHOG_KEY`. `$V launch` starts `local` and `image` with the placeholder `phc_verify_placeholder`. On `prod` the key comes from the cluster. When a home page has no snippet on any target, `analytics-on-home` and `analytics-writes-no-storage` fail with `has no PostHog snippet`: the server read no usable key.
 
 - **Load a home page.** Open `/`, then `/fr`. Run `$V drive analytics`, check `analytics-on-home`. `window.posthog.__loaded` becomes true, and `window.posthog.config` has `api_host` `https://eu.i.posthog.com`, `defaults` `2026-08-30`, `cookieless_mode` `always`, `person_profiles` `never`, `autocapture`, `capture_heatmaps`, `capture_dead_clicks`, `capture_performance` and `capture_exceptions` all false, and `disable_session_recording` and `disable_surveys` true. The page then posts to `eu.i.posthog.com/e/`. The driver answers that request itself, reads the body and finds exactly one event, `$pageview`.
 - **Look at the storage.** Open `/`, wait for the page view, scroll to the bottom and wait one second. Check `analytics-writes-no-storage`. `document.cookie` is empty, `localStorage` and `sessionStorage` have no key, and the browser context holds no cookie.
@@ -29,6 +29,7 @@ Preconditions:
 
 ## Gotchas
 
+- `analytics-absent-elsewhere` also passes on an instance that runs without a key, because no page of it loads PostHog. It proves where analytics is absent only in a run where `analytics-on-home` passes.
 - PostHog sends no page view from a browser it takes for a bot. It reads `navigator.webdriver` and the `HeadlessChrome` brand. `$V drive` starts full Chromium with `--disable-blink-features=AutomationControlled` and removes `Headless` from the user agent. With the headless shell the SDK loads and `analytics-on-home` times out on the `$pageview` event.
 - The driver answers every request to `eu.i.posthog.com` itself with a 200, on every target, so a drive never adds a page view to the project. The map therefore proves that the page sends the event, not that PostHog stores it. Use the PostHog project to check ingestion.
 - The legal notice also promises that leaving the page sends the time spent and the scroll depth. This map does not prove that. On 2026-11-13 the driver saw no request and no `sendBeacon` call when a visitor followed a link from the home page in Chromium 156. Report a claim about the page-leave event as unverified.

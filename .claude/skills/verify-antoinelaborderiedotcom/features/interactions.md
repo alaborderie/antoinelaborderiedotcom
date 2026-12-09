@@ -1,6 +1,6 @@
 # Home page interactions
 
-The home page reacts to the visitor. A capability button highlights the projects that use that capability and dims the others. The `Selected work` index marks the project being read, and the accent color follows the section in view. A meter under the index shows how far through the three projects the visitor is. Project details open in place, and a light follows a fine pointer. Only the details and the jump from an index link work without JavaScript.
+The home page reacts to the visitor. A capability button highlights the projects that use that capability and dims the others. The `Selected work` index marks the project being read, and the accent color follows the section in view, then the project in view inside `Selected work`. A meter under the index shows how far through the three projects the visitor is. Project details open in place, and a light follows a fine pointer. Only the details and the jump from an index link work without JavaScript.
 
 ## Sub-features
 
@@ -42,4 +42,4 @@ Preconditions:
 - The index link becomes current while the page is still scrolling. Wait for the scroll to end before you read a position.
 - The highlight depends on the viewport height. The scene sequence above is for 1280x800. The `verify-scroll-highlight` skill model-checks the rule for every scroll position, and this map only proves the visitor's path.
 - The pointer light is off for a coarse pointer and for reduced motion. `has-pointer` is then absent by design.
-- With JavaScript off, project details still open and index links still jump, because both are plain HTML. The filter, the current link, the meter, the scene color and the pointer light do not exist. `home/home-without-javascript` covers that page.
+- With JavaScript off, project details still open and index links still jump, because both are plain HTML. The filter and the pointer light do nothing. The current link, the meter and the accent color are still drawn but never change: `Peaksys` stays marked, with the meter at 33%, even after a jump to another project. Do not read that as the current link. `home/home-without-javascript` covers that page.
