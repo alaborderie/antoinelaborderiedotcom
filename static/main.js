@@ -1,4 +1,32 @@
 (() => {
+  const brief = document.querySelector("#brief");
+  if (brief) {
+    const fr = document.documentElement.lang === "fr";
+    const slot = brief.elements.namedItem("slot");
+    const updateMinimum = () => {
+      const now = new Date();
+      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      slot.min = local.toISOString().slice(0, 16);
+    };
+    if (slot) {
+      updateMinimum();
+      slot.addEventListener("focus", updateMinimum);
+    }
+    brief.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const { project, budget, deadline } = brief.elements;
+      const lines = [
+        project.value.trim(),
+        budget.value && `Budget · ${budget.value}`,
+        deadline.value && `${fr ? "Échéance" : "Deadline"} · ${deadline.value}`,
+        slot?.value && `${fr ? "Créneau proposé" : "Proposed time"} · ${slot.value.replace("T", " ")} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`,
+      ];
+      const subject = fr ? "Projet freelance" : "Freelance project";
+      const body = lines.filter(Boolean).join("\r\n\r\n");
+      location.href = `mailto:antoine.laborderie@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+    brief.hidden = false;
+  }
   const root = document.documentElement;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = window.matchMedia("(pointer: fine)");

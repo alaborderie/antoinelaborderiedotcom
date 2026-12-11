@@ -19,7 +19,7 @@ struct DetailTemplate {
     fr: &'static str,
 }
 
-pub fn routes() -> Router<Option<&'static str>> {
+pub fn routes() -> Router<super::Settings> {
     let mut router = Router::new();
     for [en, fr] in PAGES {
         for page in [en, fr] {

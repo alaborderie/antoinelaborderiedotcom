@@ -31,6 +31,7 @@ struct IndexTemplate {
     is_french: bool,
     json_ld: &'static str,
     posthog_key: Option<&'static str>,
+    calendly_url: Option<&'static str>,
 }
 
 #[derive(Template)]
@@ -65,7 +66,26 @@ fn posthog_key(raw: Option<String>) -> Option<&'static str> {
     Some(Box::leak(key.into_boxed_str()))
 }
 
-fn app(posthog_key: Option<&'static str>) -> Router {
+#[derive(Clone, Copy, Default)]
+struct Settings {
+    posthog_key: Option<&'static str>,
+    calendly_url: Option<&'static str>,
+}
+
+fn booking_link(raw: &str) -> Option<&str> {
+    let url = raw.trim();
+    let path = url.strip_prefix("https://calendly.com/")?;
+    (!path.is_empty()
+        && path.split('/').all(|segment| {
+            !segment.is_empty()
+                && segment
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+        }))
+    .then_some(url)
+}
+
+fn app(settings: Settings) -> Router {
     Router::new()
         .merge(pages::routes())
         .route("/", get(english))
@@ -113,7 +133,7 @@ fn app(posthog_key: Option<&'static str>) -> Router {
         .fallback(not_found)
         .layer(CompressionLayer::new())
         .layer(middleware::from_fn(http_policy))
-        .with_state(posthog_key)
+        .with_state(settings)
 }
 
 async fn http_policy(request: Request, next: Next) -> Response {
@@ -187,10 +207,22 @@ async fn main() {
         "PostHog analytics {}",
         if posthog_key.is_some() { "on" } else { "off" }
     );
-    axum::serve(listener, app(posthog_key)).await.unwrap();
+    let calendly_url = std::env::var("CALENDLY_URL").ok().and_then(|raw| {
+        booking_link(raw.trim_end_matches('/'))
+            .map(|url| &*Box::leak(url.to_owned().into_boxed_str()))
+    });
+    axum::serve(
+        listener,
+        app(Settings {
+            posthog_key,
+            calendly_url,
+        }),
+    )
+    .await
+    .unwrap();
 }
 
-async fn english(State(posthog_key): State<Option<&'static str>>) -> Response {
+async fn english(State(settings): State<Settings>) -> Response {
     render(IndexTemplate {
         script: include_str!("../static/main.js"),
         styles: include_str!("../static/styles.css"),
@@ -203,10 +235,11 @@ async fn english(State(posthog_key): State<Option<&'static str>>) -> Response {
         og_image_alt: "Antoine Laborderie — Full-stack engineer · DevEx & AI · Agentic coding",
         is_french: false,
         json_ld: include_str!("structured_data/en.json"),
-        posthog_key,
+        posthog_key: settings.posthog_key,
+        calendly_url: settings.calendly_url,
     })
 }
-async fn french(State(posthog_key): State<Option<&'static str>>) -> Response {
+async fn french(State(settings): State<Settings>) -> Response {
     render(IndexTemplate {
         script: include_str!("../static/main.js"),
         styles: include_str!("../static/styles.css"),
@@ -219,7 +252,8 @@ async fn french(State(posthog_key): State<Option<&'static str>>) -> Response {
         og_image_alt: "Antoine Laborderie — Développeur Full Stack · DevEx & IA · Agentic coding",
         is_french: true,
         json_ld: include_str!("structured_data/fr.json"),
-        posthog_key,
+        posthog_key: settings.posthog_key,
+        calendly_url: settings.calendly_url,
     })
 }
 
@@ -306,10 +340,13 @@ mod tests {
         posthog_key: Option<&'static str>,
         path: &str,
     ) -> (StatusCode, axum::http::HeaderMap, String) {
-        let response = app(posthog_key)
-            .oneshot(Request::get(path).body(Body::empty()).unwrap())
-            .await
-            .unwrap();
+        let response = app(Settings {
+            posthog_key,
+            ..Default::default()
+        })
+        .oneshot(Request::get(path).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
         let status = response.status();
         let headers = response.headers().clone();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
@@ -570,7 +607,7 @@ mod tests {
             "WWW.ANTOINELABORDERIE.COM",
             "www.antoinelaborderie.com:443",
         ] {
-            let response = app(None)
+            let response = app(Settings::default())
                 .oneshot(
                     Request::get("/fr?source=www&lang=fr")
                         .header(header::HOST, host)
@@ -594,7 +631,7 @@ mod tests {
             "localhost:3000",
             "www.antoinelaborderie.com.attacker.example",
         ] {
-            let response = app(None)
+            let response = app(Settings::default())
                 .oneshot(
                     Request::get("/")
                         .header(header::HOST, host)
@@ -644,7 +681,7 @@ mod tests {
         }
 
         for asset in ["styles.css", "main.js", "og-image.png"] {
-            let response = app(None)
+            let response = app(Settings::default())
                 .oneshot(
                     Request::get(format!("/static/{asset}?v={version}"))
                         .body(Body::empty())
@@ -664,7 +701,7 @@ mod tests {
     async fn negotiates_gzip_and_brotli_for_html_and_styles() {
         for path in ["/", "/static/styles.css"] {
             for encoding in ["gzip", "br"] {
-                let response = app(None)
+                let response = app(Settings::default())
                     .oneshot(
                         Request::get(path)
                             .header(header::ACCEPT_ENCODING, encoding)
@@ -776,7 +813,7 @@ mod tests {
                 .split("</header>")
                 .next()
                 .unwrap();
-            assert!(hero.contains("href=\"mailto:antoine.laborderie@gmail.com"));
+            assert!(hero.contains("href=\"#contact\""));
             assert!(hero.contains("DevEx"));
             let primary = body
                 .split("class=\"final-primary\"")
@@ -838,6 +875,29 @@ mod tests {
                     format!("{}?ref=portfolio", page.path)
                 );
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn booking_uses_only_configured_calendly_links() {
+        assert_eq!(booking_link("https://calendly.com.evil.example/me"), None);
+        assert_eq!(booking_link("javascript:alert(1)"), None);
+        let url = "https://calendly.com/test-user/20min";
+        for path in ["/", "/fr"] {
+            let (_, _, html) = request(path).await;
+            assert!(html.contains("type=\"datetime-local\""));
+            assert!(!html.contains("calendly.com"));
+            let response = app(Settings {
+                calendly_url: booking_link(url),
+                ..Default::default()
+            })
+            .oneshot(Request::get(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+            let html = String::from_utf8(body.to_vec()).unwrap();
+            assert!(html.contains(url));
+            assert!(!html.contains("type=\"datetime-local\""));
         }
     }
 

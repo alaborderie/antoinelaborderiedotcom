@@ -489,63 +489,42 @@ details[open] summary span {
   color: var(--local);
   line-height: 1.6;
 }
-.final-signal {
-  --scene: var(--orange);
-  min-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: radial-gradient(
-    circle at 75% 40%,
-    rgba(255, 140, 90, 0.12),
-    transparent 30%
-  );
-}
-.final-signal h2 {
-  margin-top: 4rem;
-  font-size: clamp(4rem, 11vw, 11rem);
-}
-.final-signal h2 em {
-  color: var(--scene);
-}
-.final-grid {
+#contact h2 { margin: 1.5rem 0 2rem; }
+.final-grid, .contact-fields {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: start;
-  gap: clamp(2rem, 7vw, 7rem);
-  margin-top: 5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--scene);
-}
-.final-grid p {
-  max-width: 34rem;
-  color: var(--muted);
-  font-size: 1.15rem;
-  margin: 0;
-}
-.final-grid strong {
-  font:
-    700 0.85rem/1.7 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-}
-.final-grid > div {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
-.final-grid a {
-  font-weight: 700;
+.final-grid { gap: 4vw; }
+.final-grid p { color: var(--muted); max-width: 46ch; }
+.final-primary { color: var(--signal); overflow-wrap: anywhere; }
+.final-grid form {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: .75rem;
+  background: var(--ink-2);
+  border: 1px solid var(--line);
 }
-.final-primary {
-  background: var(--scene);
-  color: var(--ink);
-  padding: 1rem 1.2rem;
-  border: 1px solid var(--scene);
+.final-grid label { display: block; font-weight: bold; }
+.final-grid input, .final-grid textarea {
+  width: 100%;
+  min-width: 0;
+  display: block;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid #718477;
+  border-radius: .35rem;
+  margin: .4rem 0 1rem;
+  padding: .8rem;
+  font: inherit;
+  font-weight: normal;
 }
-.final-primary:hover {
-  background: var(--paper);
+.final-grid label { min-width: 0; }
+.final-grid textarea { resize: vertical; }
+.final-grid button { cursor: pointer; }
+.final-grid small { display: block; color: var(--muted); margin: .75rem 0; }
+.final-grid .booking { color: var(--signal); }
+@media (max-width: 560px) {
+  .contact-fields { grid-template-columns: 1fr; gap: 0; }
 }
 .concept-footer {
   display: flex;
@@ -597,12 +576,6 @@ details[open] summary span {
   }
   .work-scene {
     padding: 1.25rem;
-  }
-  .final-signal {
-    min-height: auto;
-  }
-  .final-signal h2 {
-    font-size: 18vw;
   }
   .concept-footer,
   .concept-footer div {
