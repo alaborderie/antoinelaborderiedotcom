@@ -635,3 +635,14 @@ details[open] summary span {
   .profile { grid-template-columns: 1fr; }
   .profile img { width: 7rem; }
 }
+.guides h2 { margin: 1.5rem 0 2rem; }
+.guides a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.45rem 0;
+  border-top: 1px solid var(--line);
+  font-size: clamp(1.05rem, 2vw, 1.5rem);
+}
+.guides a:hover, .guides span { color: var(--signal); }
