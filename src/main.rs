@@ -1,3 +1,4 @@
+mod pages;
 use askama::Template;
 use axum::{
     extract::{OriginalUri, Request, State},
@@ -66,6 +67,7 @@ fn posthog_key(raw: Option<String>) -> Option<&'static str> {
 
 fn app(posthog_key: Option<&'static str>) -> Router {
     Router::new()
+        .merge(pages::routes())
         .route("/", get(english))
         .route("/fr", get(french))
         .route("/legal-notice", get(legal_english))
@@ -265,14 +267,11 @@ async fn robots() -> impl IntoResponse {
     )
 }
 async fn sitemap() -> impl IntoResponse {
-    let entries = [
-        ("/", "/", "/fr"),
-        ("/fr", "/", "/fr"),
-        ("/legal-notice", "/legal-notice", "/fr/mentions-legales"),
-        ("/fr/mentions-legales", "/legal-notice", "/fr/mentions-legales"),
-    ].map(|(path, en, fr)| format!(
+    let pairs = [("/", "/fr"), ("/legal-notice", "/fr/mentions-legales")];
+    let entries = pairs.into_iter().chain(pages::PAGES.iter().map(|[en,fr]| (en.path, fr.path)))
+    .flat_map(|(en, fr)| [en, fr].map(|path| format!(
         r#"<url><loc>{SITE_URL}{path}</loc><lastmod>{LAST_MODIFIED}</lastmod><xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}{en}"/><xhtml:link rel="alternate" hreflang="fr" href="{SITE_URL}{fr}"/><xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}{en}"/></url>"#
-    )).join("\n");
+    ))).collect::<Vec<_>>().join("\n");
     (
         [(header::CONTENT_TYPE, "application/xml; charset=utf-8")],
         format!(
@@ -692,7 +691,7 @@ mod tests {
     #[tokio::test]
     async fn sitemap_lists_localized_pages_with_lastmod_and_reciprocal_alternates() {
         let (_, _, xml) = request("/sitemap.xml").await;
-        assert_eq!(xml.matches("<url>").count(), 4);
+        assert_eq!(xml.matches("<url>").count(), 4 + 2 * pages::PAGES.len());
         for (path, en, fr) in [
             ("/", "/", "/fr"),
             ("/fr", "/", "/fr"),
@@ -804,6 +803,31 @@ mod tests {
                     "{path}: {service}"
                 );
                 assert!(offered.iter().any(|item| item["name"] == service));
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn localized_details_have_reciprocal_routes_and_metadata() {
+        let (_, _, sitemap) = request("/sitemap.xml").await;
+        for [en, fr] in pages::PAGES {
+            for (page, lang, other) in [(en, "en", fr), (fr, "fr", en)] {
+                let (status, _, html) = request(page.path).await;
+                assert_eq!(status, StatusCode::OK);
+                assert!(html.contains(&format!("<html lang=\"{lang}\"")));
+                assert_eq!(html.matches("<h1").count(), 1);
+                assert!(html.contains(&format!(
+                    "rel=\"canonical\" href=\"{SITE_URL}{}\"",
+                    page.path
+                )));
+                assert!(html.contains(&format!("href=\"{}\"", other.path)));
+                assert!(sitemap.contains(&format!("<loc>{SITE_URL}{}</loc>", page.path)));
+                let (status, headers, _) = request(&format!("{}/?ref=portfolio", page.path)).await;
+                assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
+                assert_eq!(
+                    headers[header::LOCATION],
+                    format!("{}?ref=portfolio", page.path)
+                );
             }
         }
     }

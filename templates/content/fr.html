@@ -32,8 +32,148 @@
 </div>
 
 <main id="main">
+  <section
+    id="projects"
+    class="project-stage concept-section"
+    data-scene="work"
+  >
+    <div class="scene-number">01 / Cas concrets</div>
+    <div class="stage-layout">
+      <aside class="stage-index" aria-label="Expériences choisies">
+        <p>Expériences</p>
+        <a
+          href="#scene-peaksys"
+          class="is-active"
+          aria-current="location"
+          data-stage-link="peaksys"
+          ><span>01</span>Peaksys</a
+        ><a href="#scene-hellowork" data-stage-link="hellowork"
+          ><span>02</span>HelloWork</a
+        ><a href="#scene-royalcanin" data-stage-link="royalcanin"
+          ><span>03</span>Royal Canin</a
+        >
+        <div class="stage-meter" aria-hidden="true"><i></i></div>
+      </aside>
+      <div class="stage-scenes">
+        <article
+          id="scene-peaksys"
+          class="work-scene scene-lime"
+          data-stage="peaksys"
+          data-capabilities="platform kubernetes ai software observability"
+        >
+          <div class="work-heading">
+            <p>Peaksys · Cdiscount</p>
+            <div class="stat">1 700+</div>
+            <h2>Comment mettre à jour autant de dépôts ?</h2>
+          </div>
+          <p class="work-intro">Chez Peaksys, je travaille sur Shepherd, l’outil qui centralise ces mises à jour, et sur Backstage, le portail des développeurs.</p>
+          <a class="text-link" href="/fr/realisations/peaksys">Lire le cas →</a>
+          <details>
+            <summary>
+              Explorer le système <span aria-hidden="true">+</span>
+            </summary>
+            <div class="evidence-grid">
+              <div>
+                <h3>Plateforme développeur</h3>
+                <p>
+                  Plugins frontend et backend Backstage, catalogue de services,
+                  scaffolding, RBAC et analytics d’usage.
+                </p>
+                <small>TypeScript · Node.js · React · PostgreSQL</small>
+              </div>
+              <div>
+                <h3>Plateforme de livraison</h3>
+                <p>
+                  Kubernetes sur site, multi-cluster et multi-datacenter,
+                  orchestration et microservices de gestion de licences d’outils
+                  développeurs.
+                </p>
+                <small
+                  >Kubernetes · Helm · Docker · Harbor · Azure DevOps · SemVer ·
+                  Argo Workflows · Kafka</small
+                >
+              </div>
+              <div>
+                <h3>IA & opérations</h3>
+                <p>
+                  Processeurs IA, documentation et revues de pull requests automatisées,
+                  standards IA partagés (agents, skills, rules) et intégrations MCP,
+                  soutenus par l’observabilité et les pratiques d’ingénierie.
+                </p>
+                <small
+                  >Agentic coding · Copilot · Cursor · TDD · Playwright ·
+                  Prometheus · Thanos · OpenSearch</small
+                >
+              </div>
+            </div>
+          </details>
+        </article>
+        <article
+          id="scene-hellowork"
+          class="work-scene scene-cyan"
+          data-stage="hellowork"
+          data-capabilities="software cloud"
+        >
+          <div class="work-heading">
+            <p>HelloWork · AWS</p>
+
+            <h2>Du code à la mise en production</h2>
+          </div>
+          <p class="work-intro">Chez HelloWork, j’ai développé des fonctionnalités Node.js et TypeScript, décrit l’infrastructure AWS avec CloudFormation et travaillé sur les pipelines de déploiement.</p>
+          <a class="text-link" href="/fr/realisations/hellowork">Lire le cas →</a>
+          <details>
+            <summary>
+              Voir les pratiques et la stack <span aria-hidden="true">+</span>
+            </summary>
+            <div class="evidence-grid compact">
+              <div>
+                <h3>Livraison</h3>
+                <p>
+                  Fonctionnalités produit, infrastructure AWS, CloudFormation et
+                  pipelines CI/CD.
+                </p>
+                <small>Node.js · TypeScript · AWS · CloudFormation</small>
+              </div>
+            </div>
+          </details>
+        </article>
+        <article
+          id="scene-royalcanin"
+          class="work-scene scene-orange"
+          data-stage="royalcanin"
+          data-capabilities="software cloud"
+        >
+          <div class="work-heading">
+            <p>Royal Canin · via Galilée</p>
+
+            <h2>Tester les parcours métier à l’international</h2>
+          </div>
+          <p class="work-intro">Pour Royal Canin, j’ai travaillé sur des applications métier React utilisées à l’international, avec des tests de bout en bout pour vérifier les parcours clés.</p>
+
+          <details>
+            <summary>
+              Voir les pratiques et la stack <span aria-hidden="true">+</span>
+            </summary>
+            <div class="evidence-grid compact">
+              <div>
+                <h3>Livraison produit</h3>
+                <p>
+                  Applications internationales, services de données AWS et
+                  pratiques de qualité end-to-end.
+                </p>
+                <small
+                  >React · AWS · DynamoDB · Domain-Driven Design · Tests
+                  E2E</small
+                >
+              </div>
+            </div>
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
   <section id="services" class="services concept-section" aria-labelledby="services-title" data-scene="signal">
-    <div class="scene-number">01 / Offres</div>
+    <div class="scene-number">02 / Offres</div>
     <div class="services-heading">
       <h2 id="services-title">Offres au forfait</h2>
       <p>Un périmètre défini, des livrables concrets.<br />Sur devis.</p>
@@ -165,163 +305,6 @@
             ></span
           >
         </button>
-      </div>
-    </div>
-  </section>
-  <section
-    id="projects"
-    class="project-stage concept-section"
-    data-scene="work"
-  >
-    <div class="scene-number">04 / Réalisations choisies</div>
-    <div class="stage-layout">
-      <aside class="stage-index" aria-label="Expériences choisies">
-        <p>Scène active</p>
-        <a
-          href="#scene-peaksys"
-          class="is-active"
-          aria-current="location"
-          data-stage-link="peaksys"
-          ><span>01</span>Peaksys</a
-        ><a href="#scene-hellowork" data-stage-link="hellowork"
-          ><span>02</span>HelloWork</a
-        ><a href="#scene-royalcanin" data-stage-link="royalcanin"
-          ><span>03</span>Royal Canin</a
-        >
-        <div class="stage-meter" aria-hidden="true"><i></i></div>
-      </aside>
-      <div class="stage-scenes">
-        <article
-          id="scene-peaksys"
-          class="work-scene scene-lime"
-          data-stage="peaksys"
-          data-capabilities="platform kubernetes ai software observability"
-        >
-          <div class="scene-visual system-diagram" aria-hidden="true">
-            <span>PORTAIL</span><i></i><span>WORKFLOW</span><i></i
-            ><span>CLUSTER</span>
-          </div>
-          <div class="work-heading">
-            <p>Oct. 2025 — Aujourd’hui · Filiale tech de Cdiscount</p>
-            <h2>Peaksys</h2>
-            <strong>Ingénieur DevEx & IA (agentic coding)</strong>
-          </div>
-          <p class="work-intro">
-            Expérience développeur à l’échelle de la DSI : Backstage,
-            workflows d’agentic coding et Shepherd, un outil de gestion et de
-            mise à jour de plus de 1 700 dépôts.
-          </p>
-          <details>
-            <summary>
-              Explorer le système <span aria-hidden="true">+</span>
-            </summary>
-            <div class="evidence-grid">
-              <div>
-                <h3>Plateforme développeur</h3>
-                <p>
-                  Plugins frontend et backend Backstage, catalogue de services,
-                  scaffolding, RBAC et analytics d’usage.
-                </p>
-                <small>TypeScript · Node.js · React · PostgreSQL</small>
-              </div>
-              <div>
-                <h3>Plateforme de livraison</h3>
-                <p>
-                  Kubernetes sur site, multi-cluster et multi-datacenter,
-                  orchestration et microservices de gestion de licences d’outils
-                  développeurs.
-                </p>
-                <small
-                  >Kubernetes · Helm · Docker · Harbor · Azure DevOps · SemVer ·
-                  Argo Workflows · Kafka</small
-                >
-              </div>
-              <div>
-                <h3>IA & opérations</h3>
-                <p>
-                  Processeurs IA, documentation et revues de pull requests automatisées,
-                  standards IA partagés (agents, skills, rules) et intégrations MCP,
-                  soutenus par l’observabilité et les pratiques d’ingénierie.
-                </p>
-                <small
-                  >Agentic coding · Copilot · Cursor · TDD · Playwright ·
-                  Prometheus · Thanos · OpenSearch</small
-                >
-              </div>
-            </div>
-          </details>
-        </article>
-        <article
-          id="scene-hellowork"
-          class="work-scene scene-cyan"
-          data-stage="hellowork"
-          data-capabilities="software cloud"
-        >
-          <div class="scene-visual cloud-diagram" aria-hidden="true">
-            <i></i><i></i><i></i><span>BUILD / SHIP / RUN</span>
-          </div>
-          <div class="work-heading">
-            <p>Oct. 2024 — Oct. 2025</p>
-            <h2>HelloWork</h2>
-            <strong>Développeur Full Stack & ingénieur DevOps</strong>
-          </div>
-          <p class="work-intro">
-            Développement produit Node.js et TypeScript associé à
-            l’infrastructure AWS et à des pipelines de livraison fiables.
-          </p>
-          <details>
-            <summary>
-              Voir les pratiques et la stack <span aria-hidden="true">+</span>
-            </summary>
-            <div class="evidence-grid compact">
-              <div>
-                <h3>Livraison</h3>
-                <p>
-                  Fonctionnalités produit, infrastructure AWS, CloudFormation et
-                  pipelines CI/CD.
-                </p>
-                <small>Node.js · TypeScript · AWS · CloudFormation</small>
-              </div>
-            </div>
-          </details>
-        </article>
-        <article
-          id="scene-royalcanin"
-          class="work-scene scene-orange"
-          data-stage="royalcanin"
-          data-capabilities="software cloud"
-        >
-          <div class="scene-visual product-diagram" aria-hidden="true">
-            <span>REACT</span><span>DOMAINE</span><span>TEST</span>
-          </div>
-          <div class="work-heading">
-            <p>Août 2020 — Oct. 2024 · via Galilée</p>
-            <h2>Royal Canin</h2>
-            <strong>Développeur frontend</strong>
-          </div>
-          <p class="work-intro">
-            Applications métier internationales en React, soutenues par le
-            Domain-Driven Design et une stratégie complète de tests end-to-end.
-          </p>
-          <details>
-            <summary>
-              Voir les pratiques et la stack <span aria-hidden="true">+</span>
-            </summary>
-            <div class="evidence-grid compact">
-              <div>
-                <h3>Livraison produit</h3>
-                <p>
-                  Applications internationales, services de données AWS et
-                  pratiques de qualité end-to-end.
-                </p>
-                <small
-                  >React · AWS · DynamoDB · Domain-Driven Design · Tests
-                  E2E</small
-                >
-              </div>
-            </div>
-          </details>
-        </article>
       </div>
     </div>
   </section>

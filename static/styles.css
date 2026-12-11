@@ -326,7 +326,7 @@ button {
 }
 .concept-section {
   position: relative;
-  padding: clamp(5rem, 10vw, 10rem) clamp(1rem, 7vw, 7rem);
+  padding: clamp(3rem, 6vw, 6rem) var(--edge);
   border-top: 1px solid var(--line);
   isolation: isolate;
 }
@@ -565,13 +565,13 @@ button {
 }
 .stage-scenes {
   display: grid;
-  gap: 4rem;
+  gap: 1.4rem;
 }
 .work-scene {
   --local: var(--signal);
   position: relative;
-  min-height: 75vh;
-  padding: clamp(2rem, 5vw, 5rem);
+  border-radius: 1rem;
+  padding: clamp(1.5rem, 3.8vw, 3.5rem);
   border: 1px solid color-mix(in srgb, var(--local) 35%, transparent);
   background: linear-gradient(
     145deg,
@@ -601,90 +601,22 @@ button {
 .lab-grid > .is-related {
   box-shadow: inset 0 0 0 3px #425500;
 }
-.scene-visual {
-  height: clamp(8rem, 18vw, 14rem);
-  margin-bottom: clamp(3rem, 7vw, 7rem);
-  color: var(--local);
+.stat {
+  color: var(--signal);
+  font-size: clamp(4.5rem, 10vw, 9.5rem);
+  line-height: 1;
+  letter-spacing: -.075em;
+  font-weight: bold;
+
 }
-.system-diagram {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1rem;
-  font:
-    700 0.62rem/1 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-  letter-spacing: 0.12em;
+.work-scene:first-child {
+  background: linear-gradient(120deg, #163926, var(--ink));
 }
-.system-diagram span {
-  display: grid;
-  place-items: center;
-  width: 6.5rem;
-  aspect-ratio: 1;
-  border: 1px solid var(--local);
-  border-radius: 50%;
-}
-.system-diagram i {
-  width: 4rem;
-  height: 1px;
-  background: var(--local);
-}
-.cloud-diagram {
-  position: relative;
-}
-.cloud-diagram i {
-  position: absolute;
-  border: 1px solid var(--local);
-  border-radius: 50%;
-  width: 9rem;
-  height: 9rem;
-  right: 0;
-}
-.cloud-diagram i:nth-child(2) {
-  right: 7rem;
-  top: 2rem;
-}
-.cloud-diagram i:nth-child(3) {
-  right: 14rem;
-  top: 0;
-}
-.cloud-diagram span {
-  position: absolute;
-  right: 2rem;
-  bottom: 0;
-  font:
-    700 0.62rem/1 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-  letter-spacing: 0.15em;
-}
-.product-diagram {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-}
-.product-diagram span {
-  display: grid;
-  place-items: center;
-  width: 9rem;
-  height: 5rem;
-  border: 1px solid var(--local);
-  font:
-    700 0.65rem/1 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-}
-.product-diagram span + span {
-  margin-left: -1px;
-  translate: 0 var(--y, 0);
-}
-.product-diagram span:nth-child(2) {
-  --y: 2rem;
-}
+.work-scene .text-link { margin-bottom: 1rem; color: var(--local); }
+.detail section { margin-top: 2rem; }
+.detail p { font-size: 1.15rem; line-height: 1.75; }
+.detail .intro { font-size: 1.35rem; max-width: none; }
+.detail h1 { margin-bottom: 2rem; text-wrap: balance; }
 .work-heading p {
   font:
     700 0.66rem/1.4 ui-monospace,
@@ -696,9 +628,9 @@ button {
   color: var(--local);
 }
 .work-heading h2 {
-  font-size: clamp(3.5rem, 8vw, 9rem);
-  line-height: 0.8;
-  letter-spacing: -0.07em;
+  font-size: clamp(2rem, 3.65vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -.05em;
   margin: 1.5rem 0;
 }
 .work-heading strong {
@@ -706,7 +638,7 @@ button {
 }
 .work-intro {
   max-width: 48rem;
-  margin: 2rem 0 3rem;
+  margin: 1rem 0;
   color: var(--muted);
   font-size: clamp(1rem, 1.5vw, 1.3rem);
 }
@@ -1073,33 +1005,6 @@ details[open] summary span {
   }
   .work-scene {
     padding: 1.25rem;
-  }
-  .scene-visual {
-    margin-bottom: 3rem;
-  }
-  .system-diagram span {
-    width: 4.5rem;
-    font-size: 0.5rem;
-  }
-  .system-diagram i {
-    width: 1rem;
-  }
-  .cloud-diagram i {
-    width: 6rem;
-    height: 6rem;
-  }
-  .cloud-diagram i:nth-child(2) {
-    right: 4rem;
-  }
-  .cloud-diagram i:nth-child(3) {
-    right: 8rem;
-  }
-  .product-diagram span {
-    width: 33%;
-    font-size: 0.55rem;
-  }
-  .work-heading h2 {
-    font-size: 3.7rem;
   }
   .lab-grid {
     grid-template-columns: 1fr;
