@@ -27,6 +27,26 @@
     });
     brief.hidden = false;
   }
+
+  const pipeline = document.querySelector(".pipeline");
+  if (pipeline) {
+    const button = pipeline.querySelector(".playback");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => {
+      button.hidden = reduced.matches;
+    };
+    button.addEventListener("click", () => {
+      const paused = pipeline.classList.toggle("paused");
+      button.setAttribute("aria-pressed", String(paused));
+    });
+    reduced.addEventListener("change", updateMotion);
+    updateMotion();
+    pipeline.classList.add("ready");
+    new IntersectionObserver(([entry]) => {
+      pipeline.classList.toggle("in-view", entry.isIntersecting);
+    }).observe(pipeline);
+  }
+
   const root = document.documentElement;
   const sceneColors = {
     signal: "#b9ff4a",

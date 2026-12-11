@@ -159,7 +159,74 @@ button {
 }
 .text-link:hover, .references a:hover { color: var(--signal); }
 .featured { text-align: center; }
-.automation { display: block; width: 90%; height: auto; margin: auto; }
+.pipeline {
+  position: relative;
+  color: var(--signal);
+  max-width: 29rem;
+  margin: auto;
+}
+.automation { display: block; width: 100%; height: auto; }
+.playback {
+  position: absolute;
+  right: 0;
+  bottom: 1%;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--muted);
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.playback svg { display: block; margin: auto; }
+.playback:hover { color: var(--signal); border-color: currentColor; }
+.playback[aria-pressed="false"] .play-icon,
+.playback[aria-pressed="true"] .pause-icon { display: none; }
+.packet { opacity: 0; stroke-dasharray: .22 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pipeline.ready {
+    --cycle: 5.4s;
+    --play: paused;
+  }
+  .pipeline.ready.in-view:not(.paused) { --play: running; }
+  .ready .inbound { animation-name: transmit; }
+  .ready .outbound { animation-name: distribute; }
+  .ready .processor { animation-name: process; --lift: -10px; }
+  .ready .lid { --lift: -20px; }
+  .ready .check { animation-name: validate; stroke-dasharray: 1; }
+  .ready .destination { animation-name: receive; }
+  .ready :is(.packet, .processor, .check, .destination) {
+    animation-duration: var(--cycle);
+    animation-iteration-count: infinite;
+    animation-play-state: var(--play);
+  }
+}
+@keyframes transmit {
+  0% { opacity: 0; stroke-dashoffset: .22; }
+  4%, 22% { opacity: 1; }
+  26%, 100% { opacity: 0; stroke-dashoffset: -1; }
+}
+@keyframes process {
+  0%, 12%, 42%, 100% { transform: translateY(0); }
+  26%, 31% { transform: translateY(var(--lift)); }
+  38% { transform: translateY(3px); }
+}
+@keyframes validate {
+  0%, 14%, 39%, 100% { stroke-dashoffset: 0; }
+  21%, 26% { stroke-dashoffset: 1; }
+}
+@keyframes distribute {
+  0%, 38% { opacity: 0; stroke-dashoffset: .22; }
+  45%, 63% { opacity: 1; }
+  68%, 100% { opacity: 0; stroke-dashoffset: -1; }
+}
+@keyframes receive {
+  0%, 57%, 83%, 100% { transform: translateY(0); color: #79956b; }
+  67% { transform: translateY(-8px); color: var(--signal); }
+  73% { transform: translateY(1px); color: var(--signal); }
+}
+
 .featured a {
   display: inline-flex;
   align-items: center;
@@ -188,8 +255,9 @@ button {
 @media (max-width: 700px) {
   .threshold { grid-template-columns: 1fr; }
   .threshold h1 { font-size: 11vw; }
-  .automation { display: none; }
-  .featured { text-align: left; font-size: .9rem; }
+  .pipeline { width: min(62%, 15rem); }
+  .playback { right: -2rem; }
+  .featured { font-size: .9rem; }
   .threshold { padding: 6rem var(--edge) 1.65rem; }
   .threshold .scene-number { font-size: .7rem; letter-spacing: .04em; text-wrap: balance; }
   .references { padding-block: 1rem; }
