@@ -190,6 +190,7 @@ button {
     --play: paused;
   }
   .pipeline.ready.in-view:not(.paused) { --play: running; }
+  .ready .packet { animation-timing-function: linear; }
   .ready .inbound { animation-name: transmit; }
   .ready .outbound { animation-name: distribute; }
   .ready .processor { animation-name: process; --lift: -10px; }
@@ -253,12 +254,11 @@ button {
   line-height: 2.75rem;
 }
 @media (max-width: 700px) {
-  .threshold { grid-template-columns: 1fr; }
+  .threshold { grid-template-columns: 1fr; padding: 6rem var(--edge) 1.65rem; }
   .threshold h1 { font-size: 11vw; }
   .pipeline { width: min(62%, 15rem); }
   .playback { right: -2rem; }
   .featured { font-size: .9rem; }
-  .threshold { padding: 6rem var(--edge) 1.65rem; }
   .threshold .scene-number { font-size: .7rem; letter-spacing: .04em; text-wrap: balance; }
   .references { padding-block: 1rem; }
   .project-stage .stage-layout { margin-top: 1.5rem; }
@@ -727,4 +727,102 @@ details[open] summary span {
 @media (max-width: 370px) {
   .stat::after { display: none; }
   .references a { font-size: .9rem; }
+}
+
+/* Motion is decorative. All elements are in their final positions by default. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .concept-nav { view-transition-name: navigation; }
+  ::view-transition-old(root) { animation: leave-page .16s ease-out both; }
+  ::view-transition-new(root) { animation: enter-page .32s var(--ease) both; }
+
+  .threshold h1 { animation: headline .72s var(--ease); }
+  @supports (background-clip: text) {
+    .threshold h1 em {
+      background: linear-gradient(110deg, var(--signal) 36%, #efffd3 50%, var(--signal) 64%) 100% / 300% 100%;
+      background-clip: text;
+      color: transparent;
+      animation: highlight 1.45s .24s ease-in-out;
+    }
+  }
+  .threshold .intro, .threshold .actions, .pipeline {
+    animation: arrive .8s var(--ease) backwards;
+  }
+  .threshold .intro { animation-delay: .08s; }
+  .threshold .actions { animation-delay: .16s; }
+  .pipeline { animation-delay: .12s; }
+
+  .work-scene.entered .work-heading,
+  .services-grid article.entered > *,
+  .profile.entered > div,
+  .method li.entered,
+  details[open] > :not(summary) {
+    animation: arrive .62s var(--ease) backwards;
+  }
+  .profile.entered img { animation: portrait .9s var(--ease); }
+  .work-scene.entered::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--local), transparent);
+    animation: trace 1.35s var(--ease) both;
+  }
+  .entered .stat::after { animation: propagate 1.6s .12s var(--ease) backwards; }
+  .services-grid article.entered p { animation-delay: .08s; }
+  .services-grid article.entered a { animation-delay: .14s; }
+  .services-grid article, .guides a, .button-primary, .guides a span,
+  .featured a span, summary span {
+    transition: color .25s, background-color .25s, translate .3s var(--ease), rotate .3s var(--ease);
+  }
+  .guides a:is(:hover, :focus-visible) span { translate: .5rem; }
+  .featured a:is(:hover, :focus-visible) span { translate: 0 .2rem; }
+  .button-primary:is(:hover, :focus-visible) { translate: 0 -.16rem; }
+  .button-primary:active { translate: 0; }
+
+  @supports (animation-timeline: scroll()) {
+    .concept-nav::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      background: var(--scene);
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+      transition: background-color .4s;
+    }
+  }
+}
+@keyframes leave-page {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes enter-page {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes headline {
+  from { transform: translateY(14px) scale(.98); }
+}
+@keyframes highlight {
+  from { background-position: 100%; }
+  to { background-position: 0%; }
+}
+@keyframes arrive {
+  from { opacity: .48; transform: translateY(18px); }
+}
+@keyframes portrait {
+  from { clip-path: circle(30%); }
+  to { clip-path: circle(50%); }
+}
+@keyframes trace {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes propagate {
+  from { clip-path: inset(0 100% 0 0); background-position: -.4em 0; }
+  to { clip-path: inset(0); background-position: 0 0; }
+}
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }

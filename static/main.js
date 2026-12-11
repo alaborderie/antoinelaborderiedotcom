@@ -47,6 +47,17 @@
     }).observe(pipeline);
   }
 
+  // Animate once on entry, without hiding content or changing the scroll targets.
+  const entrance = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("entered");
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -8%" });
+  document.querySelectorAll(".work-scene, .services-grid article, .profile, .method li")
+    .forEach((item) => entrance.observe(item));
+
   const root = document.documentElement;
   const sceneColors = {
     signal: "#b9ff4a",
