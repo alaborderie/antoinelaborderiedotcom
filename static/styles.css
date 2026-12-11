@@ -1070,3 +1070,11 @@ details[open] summary span {
     Menlo,
     monospace;
 }
+.services-grid article {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.services-grid p { margin-bottom: 1.25rem; }
+.services-grid .text-link { margin-top: auto; color: var(--signal); }
+.services-grid article:hover { background: #1b2b21; }

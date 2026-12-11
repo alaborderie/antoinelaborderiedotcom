@@ -196,8 +196,8 @@ async fn english(State(posthog_key): State<Option<&'static str>>) -> Response {
         styles: include_str!("../static/styles.css"),
         asset_version: ASSET_VERSION,
         lang: "en",
-        title: "Freelance DevEx & AI Engineer, Agentic Coding | Antoine Laborderie",
-        description: "Freelance full-stack engineer in Bordeaux, France: agentic coding workflows, AI integration, developer tooling. Fixed-price projects, English or French.",
+        title: "Freelance DevEx & AI Engineer in Bordeaux | Antoine Laborderie",
+        description: "Freelance full-stack engineer in Bordeaux, France. I automate reviews and migrations, build developer portals and integrate AI into products. Fixed-price projects.",
         canonical: "https://antoinelaborderie.com/",
         og_locale: "en_GB",
         og_image_alt: "Antoine Laborderie — Full-stack engineer · DevEx & AI · Agentic coding",
@@ -212,8 +212,8 @@ async fn french(State(posthog_key): State<Option<&'static str>>) -> Response {
         styles: include_str!("../static/styles.css"),
         asset_version: ASSET_VERSION,
         lang: "fr",
-        title: "Développeur freelance Bordeaux · DevEx & IA, agentic coding | Antoine Laborderie",
-        description: "Développeur Full Stack freelance à Bordeaux\u{a0}: workflows d’agentic coding, intégration IA, outillage DevEx (Backstage, Kubernetes). Projets au forfait.",
+        title: "Développeur freelance à Bordeaux · DevEx & IA | Antoine Laborderie",
+        description: "Développeur full stack à Bordeaux, j’automatise vos revues de code et vos migrations, crée vos outils internes et intègre l’IA à vos applications. Au forfait.",
         canonical: "https://antoinelaborderie.com/fr",
         og_locale: "fr_FR",
         og_image_alt: "Antoine Laborderie — Développeur Full Stack · DevEx & IA · Agentic coding",
@@ -353,9 +353,7 @@ mod tests {
         let (status, _, en) = request("/").await;
         assert_eq!(status, StatusCode::OK);
         assert!(en.contains("<html lang=\"en\""));
-        assert!(
-            en.contains("Freelance DevEx &#38; AI Engineer, Agentic Coding | Antoine Laborderie")
-        );
+        assert!(en.contains("Freelance DevEx &#38; AI Engineer in Bordeaux | Antoine Laborderie"));
         assert!(en.contains("Less repetitive"));
         assert!(en.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/\""));
         assert!(en.contains("property=\"og:type\" content=\"profile\""));
@@ -368,9 +366,9 @@ mod tests {
         let (status, _, fr) = request("/fr").await;
         assert_eq!(status, StatusCode::OK);
         assert!(fr.contains("<html lang=\"fr\""));
-        assert!(fr.contains(
-            "Développeur freelance Bordeaux · DevEx &#38; IA, agentic coding | Antoine Laborderie"
-        ));
+        assert!(
+            fr.contains("Développeur freelance à Bordeaux · DevEx &#38; IA | Antoine Laborderie")
+        );
         assert!(fr.contains("Moins de tâches"));
         assert!(fr.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/fr\""));
         assert!(fr.contains("property=\"og:locale\" content=\"fr_FR\""));
@@ -725,11 +723,12 @@ mod tests {
                 "Full-stack engineer · DevEx & AI · Agentic coding",
                 "Discuss your project",
                 [
-                    "DevEx & AI audit",
-                    "Agentic coding kit for your team",
-                    "AI integration in your product (MVP)",
-                    "Internal tooling / Backstage portal",
-                    "Multi-repository automation",
+                    "Find out what slows developers down",
+                    "Bring agents into code review",
+                    "Add an AI feature to your product",
+                    "Bring your services into Backstage",
+                    "Roll out changes across repositories",
+                    "Ship a first version of your application",
                 ],
                 "/legal-notice",
             ),
@@ -738,11 +737,12 @@ mod tests {
                 "Développeur Full Stack · DevEx & IA · Agentic coding",
                 "Discuter de votre projet",
                 [
-                    "Audit DevEx & IA",
-                    "Kit agentic coding pour votre équipe",
-                    "Intégration IA dans votre produit (MVP)",
-                    "Outillage interne / portail Backstage",
-                    "Automatisation multi-repos",
+                    "Identifiez ce qui ralentit vos développeurs",
+                    "Intégrez des agents à vos revues de code",
+                    "Ajoutez une fonctionnalité IA à votre produit",
+                    "Réunissez vos services dans Backstage",
+                    "Déployez une migration sur plusieurs dépôts",
+                    "Livrez une première version de votre application",
                 ],
                 "/fr/mentions-legales",
             ),
@@ -788,7 +788,7 @@ mod tests {
                 .iter()
                 .filter(|item| item["@type"] == "Service")
                 .collect();
-            assert_eq!(offered.len(), 5);
+            assert_eq!(offered.len(), services.len());
             let visible_services = body
                 .split("id=\"services\"")
                 .nth(1)
@@ -796,7 +796,10 @@ mod tests {
                 .split("</section>")
                 .next()
                 .unwrap();
-            assert_eq!(visible_services.matches("<article>").count(), 5);
+            assert_eq!(
+                visible_services.matches("<article>").count(),
+                services.len()
+            );
             for service in services {
                 assert!(
                     visible_services.contains(&format!("<h3>{service}</h3>")),
