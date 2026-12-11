@@ -1,6 +1,7 @@
 {% extends "page.html" %}
 {% block title %}{{ page.title }}{% endblock %}
 {% block metadata %}
+{% include "analytics.html" %}
 <link rel="canonical" href="{{ SITE_URL }}{{ page.path }}" />
 <link rel="alternate" hreflang="en" href="{{ SITE_URL }}{{ en }}" />
 <link rel="alternate" hreflang="fr" href="{{ SITE_URL }}{{ fr }}" />

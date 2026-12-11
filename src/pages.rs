@@ -13,6 +13,7 @@ pub struct Page {
 #[template(path = "detail.html")]
 struct DetailTemplate {
     styles: &'static str,
+    posthog_key: Option<&'static str>,
     is_french: bool,
     page: &'static Page,
     en: &'static str,
@@ -26,15 +27,20 @@ pub fn routes() -> Router<super::Settings> {
             router = router
                 .route(
                     page.path,
-                    get(move || async move {
-                        render(DetailTemplate {
-                            styles: include_str!("../static/styles.css"),
-                            is_french: page.path == fr.path,
-                            page,
-                            en: en.path,
-                            fr: fr.path,
-                        })
-                    }),
+                    get(
+                        move |axum::extract::State(settings): axum::extract::State<
+                            super::Settings,
+                        >| async move {
+                            render(DetailTemplate {
+                                posthog_key: settings.posthog_key,
+                                styles: include_str!("../static/styles.css"),
+                                is_french: page.path == fr.path,
+                                page,
+                                en: en.path,
+                                fr: fr.path,
+                            })
+                        },
+                    ),
                 )
                 .route(
                     &format!("{}/", page.path),

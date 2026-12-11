@@ -526,8 +526,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn home_pages_load_cookieless_posthog_eu_analytics_with_a_key() {
-        for path in ["/", "/fr"] {
+    async fn public_content_loads_cookieless_posthog_eu_analytics_with_a_key() {
+        for path in [
+            "/",
+            "/fr",
+            "/fr/automatisation",
+            "/work/hellowork",
+            "/guides/ai-roi",
+        ] {
             let (_, _, body) = request_with(Some("phc_test-key_1"), path).await;
             for text in [
                 "posthog.init(\"phc_test-key_1\"",
@@ -541,6 +547,8 @@ mod tests {
                 "capture_exceptions: false",
                 "disable_session_recording: true",
                 "disable_surveys: true",
+                "email_prepared",
+                "booking_clicked",
             ] {
                 assert!(body.contains(text), "{path}: missing {text}");
             }
@@ -559,6 +567,8 @@ mod tests {
     #[tokio::test]
     async fn no_page_loads_analytics_without_a_key() {
         for path in [
+            "/fr/automatisation",
+            "/work/hellowork",
             "/",
             "/fr",
             "/legal-notice",
@@ -568,6 +578,7 @@ mod tests {
         ] {
             let (_, _, body) = request(path).await;
             assert!(!body.contains("i.posthog.com"), "{path}: loads PostHog");
+            assert!(!body.contains("email_prepared"));
             assert!(!body.contains("posthog.init"), "{path}: starts PostHog");
             assert!(!body.contains("phc_"), "{path}: embeds a PostHog key");
             assert!(!body.contains("umami"), "{path}: still loads Umami");
