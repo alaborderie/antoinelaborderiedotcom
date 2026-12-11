@@ -389,3 +389,85 @@ body:has(#production-demo[open]) .automation * { animation-play-state: paused; }
   .result-actions { margin-top: .75rem; font-size: .83rem; gap: .3rem; }
   .result-actions button { padding: .65rem; }
 }
+
+/* Motion follows the build, then two live releases. */
+.show-body { overflow-x: hidden; }
+.connect { padding: 0; width: clamp(6rem, 11vw, 9.5rem); text-align: center; color: var(--mint); }
+.connect svg { display: block; width: 100%; }
+.connect code { display: block; font-size: .73rem; }
+.pods { transition: opacity .32s; }
+.job[data-status="pending"] code { opacity: .7; }
+.source-lines > div { min-height: 1.8em; }
+#production-demo[data-step="5"] .show-kicker,
+#production-demo[data-step="6"] .show-kicker,
+#production-demo[data-step="7"] .show-kicker { color: #bda2ff; }
+#production-demo:is([data-step="5"],[data-step="6"],[data-step="7"]) .cinema {
+  background: radial-gradient(ellipse at 50% 50%, #35275099, transparent 70%),
+    radial-gradient(#292638 1px, transparent 1px) center / 21px 21px, #0c0c14;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .source-lines { will-change: transform; }
+  .editor .file-tree div, .tickets > div, .released .filters, .released .route-map {
+    animation: attach .5s var(--ease);
+  }
+  .file-tree div:nth-child(2) { animation-duration: .9s; }
+  .file-tree div:nth-child(3) { animation-duration: 1.3s; }
+  .file-tree div:nth-child(4) { animation-duration: 1.7s; }
+  .file-tree div:nth-child(5) { animation-duration: 2.1s; }
+  .job[data-status="current"] .job-indicator { animation: orbit 1.5s linear infinite; }
+  .job[data-status="done"] .job-indicator { animation: verified .38s var(--ease); }
+  .released .browser-bar b { animation: verified .55s var(--ease); }
+  .instruction span:first-child::after, .console-bar b { animation: caret .78s steps(2) infinite; }
+  .trip-line { animation: draw-route 1s var(--ease); stroke-dasharray: 1; }
+  .trip-marker { animation: signal-ring 1.5s ease-out 3; }
+  .show-stage > .app-window .shipment { animation: attach .5s var(--ease); }
+  .show-stage > .app-window .shipment:nth-child(2) { animation-duration: .7s; }
+  .show-stage > .app-window .shipment:nth-child(3) { animation-duration: .85s; }
+  @keyframes attach { from { opacity: .45; transform: translateX(18px); } }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  @keyframes verified { from { transform: scale(.65); } 55% { transform: scale(1.15); } }
+  @keyframes caret { 50% { opacity: 0; } }
+  @keyframes draw-route { from { stroke-dashoffset: 1; } }
+  @keyframes signal-ring { from { transform: scale(.55); opacity: .6; } to { transform: scale(1.45); opacity: 0; } }
+}
+@media (min-width: 701px) and (max-height: 830px) {
+  .threshold:has(.launch:not([hidden])) { padding-top: 6.25rem; }
+  .threshold:has(.launch:not([hidden])) h1 { font-size: min(6.7vw,10.15vh); }
+  .threshold:has(.launch:not([hidden])) .pipeline { max-width: min(29rem,53vh); }
+  .show-body { padding-block: 1rem; }
+  .show-copy { margin-bottom: 1rem; }
+}
+@media (max-width: 900px) {
+  .source-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) and (max-height: 760px) {
+  .show-body { padding-block: .65rem; }
+  .show-copy { margin-bottom: .7rem; }
+  .show-copy p { font-size: .82rem; }
+  .show-copy h2 { font-size: 1.45rem; }
+  .app-heading { margin: 0; }
+  .app-heading strong { font-size: 1.05rem; }
+  .filters { margin: .25rem 0; }
+  .parcels { gap: 0; }
+  .route-map svg { max-height: 13vh; }
+  .app-inner { padding: .4rem; }
+  .job { padding-block: .24rem; }
+  .agents .job { padding-block: .3rem; }
+  .agents .job strong { font-size: .64rem; }
+  .result-actions { margin-top: .5rem; }
+}
+@media (max-width: 640px) {
+  /* Filtering should not move the controls out from under the visitor's finger. */
+  .app-window[data-version="1.2"] .parcels { min-height: calc(132px + .7rem); }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .app-window[data-version="1.2"] .parcels { min-height: 132px; }
+  .workbench .app-heading { display: none; }
+  .workbench .shipment { min-height: 36px; }
+  .workbench .app-window[data-version="1.2"] .parcels { min-height: 108px; }
+  .result-actions button { padding-block: .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .source { overflow-y: auto; }
+  .source-lines { transform: none !important; }
+}

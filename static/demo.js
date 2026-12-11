@@ -71,7 +71,8 @@
   }
 
   function tick(now) {
-    elapsed += (now - previousTime) / 1000;
+    if (!dialog.open) return;
+    elapsed += Math.max(0, now - previousTime) / 1000;
     previousTime = now;
     if (elapsed >= steps[index][0]) {
       show(index + 1);
@@ -91,13 +92,15 @@
     chapters[index].style.setProperty("--progress", `${fraction * 100}%`);
     // With reduced motion the visitor can inspect the completed state of each chapter.
     const progress = reduced.matches ? 1 : fraction;
-    if (index === 1 || index === 2) scrollCode(progress);
+    if (!reduced.matches && (index === 1 || index === 2)) scrollCode(progress);
     if (index === 3 || index === 6 || index === 7) updateJobs(progress);
     if (index === 5) typePrompt(progress);
   }
 
   function show(next, run = playing) {
-    const hadFocus = stage.contains(document.activeElement);
+    const from = index;
+    const hadFocus = stage.contains(document.activeElement) ||
+      document.activeElement === find('[data-do="skip"]');
     if (index === last) {
       selected = 0;
       filter = "all";
@@ -119,10 +122,32 @@
     find('[data-do="next"]').disabled = index === last;
     find('[data-do="skip"]').hidden = index === last;
     stage.innerHTML = render();
+    if (!reduced.matches) enterScene(from);
     find(".show-body").scrollTop = 0;
     if (hadFocus || !dialog.contains(document.activeElement)) toggle.focus({ preventScroll: true });
     paint();
     playback(run);
+  }
+
+  function enterScene(from) {
+    const duration = 540;
+    const ease = "cubic-bezier(.16,.88,.25,1)";
+    const direction = index < from ? -1 : 1;
+    const enter = (node, transform, delay = 0) => {
+      node.animate([{ opacity: 0, transform }, { opacity: 1, transform: "none" }],
+        { duration, delay, easing: ease, fill: "backwards" });
+    };
+    enter(find(".show-copy"), "translateY(14px)");
+    if (index === 3) {
+      stage.querySelectorAll(".studio-panel").forEach((panel, i) => {
+        enter(panel, `translateX(${i ? 36 : -36}px) scale(.93)`, 120 * i);
+      });
+    } else if (index === 6 || index === 7) {
+      enter(find(".agents"), "translateX(-22px)");
+      if (from !== 6) enter(find(".release"), "translateX(32px)");
+    } else {
+      enter(stage.firstElementChild, `perspective(900px) translateY(${direction * 36}px) rotateX(${direction * 9}deg) scale(.91)`);
+    }
   }
 
   function start() {
@@ -165,7 +190,9 @@
     playback(false);
     clearOpening();
     stage.replaceChildren();
-    launch.focus({ preventScroll: true });
+    if (!document.querySelector("#contact").contains(document.activeElement)) {
+      launch.focus({ preventScroll: true });
+    }
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && dialog.open) playback(false);
@@ -190,6 +217,7 @@
       case "contact":
         dialog.close();
         document.querySelector("#contact").scrollIntoView();
+        document.querySelector("#brief textarea").focus({ preventScroll: true });
         break;
     }
   });
@@ -295,7 +323,20 @@
         <div class="panel-top">01 <span>/</span> Continuous Integration</div>
         ${jobs([[".NET", "build + test"], ["Docker", "build relay-api:1.0"], ["Registry", "push relay-api:1.0"]])}
       </div>
-      <div class="connect" aria-hidden="true">→</div>
+      <div class="connect" aria-hidden="true">
+        <svg viewBox="0 0 160 110" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M0 55H160M91 55l31-31h38M91 55l31 31h38" opacity=".6" stroke-dasharray="4 5"/>
+          <g class="image-box">
+            <path d="M80 27 106 42V71L80 86 54 71V42Z" fill="#192d20"/>
+            <path d="M80 27 106 42 80 57 54 42Z" fill="currentColor"/>
+            <path d="M80 57V86M60 52l12 7m-12-1 8 5"/>
+          </g>
+          <g class="pods" fill="currentColor">
+            <circle cx="142" cy="24" r="4"/><circle cx="142" cy="55" r="4"/><circle cx="142" cy="86" r="4"/>
+          </g>
+        </svg>
+        <code>v1.0</code>
+      </div>
       <div class="studio-panel">
         <div class="panel-top">02 <span>/</span> Continuous Delivery</div>
         ${jobs([["Namespace", (config.fresh ? "create " : "use ") + namespace()],
@@ -306,7 +347,14 @@
 
   function updateJobs(progress) {
     const rows = stage.querySelectorAll(".job");
-    const done = Math.floor(Math.min(progress / .85, 1) * rows.length);
+    const duration = index === 3 ? .85 : .72;
+    const done = Math.floor(Math.min(progress / duration, 1) * rows.length);
+    if (index === 3) {
+      // The registry hands the image to the deployment workflow after the third job.
+      const transfer = Math.min(1, Math.max(0, progress * rows.length / duration - 2));
+      find(".image-box").style.transform = `translateX(${(transfer - 1) * 55}px)`;
+      find(".pods").style.opacity = done >= rows.length - 1 ? 1 : .15;
+    }
     rows.forEach((row, i) => {
       const status = done > i ? "done" : done === i ? "current" : "pending";
       if (row.dataset.status === status) return;
@@ -316,7 +364,18 @@
     if (index >= 6 && done === rows.length && !find(".released")) {
       const target = find(".release");
       target.classList.add("released");
-      target.innerHTML = preview(index - 5);
+      // Keep the running app in place and patch only the newly shipped feature.
+      const template = document.createElement("template");
+      template.innerHTML = preview(index - 5);
+      const next = template.content.querySelector(".app-window");
+      const app = target.querySelector(".app-window");
+      app.dataset.version = next.dataset.version;
+      app.querySelector(".browser-bar").replaceWith(next.querySelector(".browser-bar"));
+      if (index === 6) {
+        app.querySelector(".app-data").replaceWith(next.querySelector(".app-data"));
+      } else {
+        app.querySelector(".app-heading").after(next.querySelector(".filters"));
+      }
     }
   }
 
