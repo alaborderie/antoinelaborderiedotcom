@@ -11,9 +11,9 @@ use tower_http::{compression::CompressionLayer, services::ServeDir};
 
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
-const LAST_MODIFIED: &str = "2026-11-02";
+const LAST_MODIFIED: &str = "2026-12-11";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-10-23-1";
+const ASSET_VERSION: &str = "2026-12-11-1";
 
 #[derive(Template)]
 #[template(path = "index.html")]
@@ -357,7 +357,7 @@ mod tests {
         assert!(
             en.contains("Freelance DevEx &#38; AI Engineer, Agentic Coding | Antoine Laborderie")
         );
-        assert!(en.contains("I build agentic coding workflows and internal tools"));
+        assert!(en.contains("Less repetitive"));
         assert!(en.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/\""));
         assert!(en.contains("property=\"og:type\" content=\"profile\""));
         assert!(en.contains("name=\"twitter:card\" content=\"summary_large_image\""));
@@ -372,7 +372,7 @@ mod tests {
         assert!(fr.contains(
             "Développeur freelance Bordeaux · DevEx &#38; IA, agentic coding | Antoine Laborderie"
         ));
-        assert!(fr.contains("Je conçois des workflows d’agentic coding"));
+        assert!(fr.contains("Moins de tâches"));
         assert!(fr.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/fr\""));
         assert!(fr.contains("property=\"og:locale\" content=\"fr_FR\""));
         assert!(fr.contains("href=\"/\""));
@@ -709,7 +709,7 @@ mod tests {
                     entry.contains(&format!("<loc>https://antoinelaborderie.com{path}</loc>"))
                 })
                 .unwrap();
-            assert!(entry.contains("<lastmod>2026-11-02</lastmod>"));
+            assert!(entry.contains("<lastmod>2026-12-11</lastmod>"));
             for (lang, target) in [("en", en), ("fr", fr), ("x-default", en)] {
                 assert!(entry.contains(&format!(
                     "hreflang=\"{lang}\" href=\"https://antoinelaborderie.com{target}\""
@@ -772,7 +772,7 @@ mod tests {
                 .next()
                 .unwrap();
             assert!(hero.contains("href=\"mailto:antoine.laborderie@gmail.com"));
-            assert!(hero.contains(title));
+            assert!(hero.contains("DevEx"));
             let primary = body
                 .split("class=\"final-primary\"")
                 .nth(1)
