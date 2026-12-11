@@ -5,10 +5,7 @@
   const sceneColors = {
     signal: "#b9ff4a",
     flow: "#b9ff4a",
-    capability: "#b9ff4a",
     work: "#b9ff4a",
-    lab: "#4de4ff",
-    timeline: "#4de4ff",
     contact: "#ff8c5a",
   };
   const stageColors = {
@@ -98,26 +95,4 @@
     { rootMargin: "-18% 0px -45%", threshold: [0, 0.2, 0.5] },
   );
   workScenes.forEach((scene) => stageObserver.observe(scene));
-
-  const capabilityButtons = [...document.querySelectorAll("[data-capability]")];
-  const relatedItems = [...document.querySelectorAll("[data-capabilities]")];
-  capabilityButtons.forEach((button) =>
-    button.addEventListener("click", () => {
-      const capability = button.dataset.capability;
-      const willActivate = button.getAttribute("aria-pressed") !== "true";
-      capabilityButtons.forEach((candidate) =>
-        candidate.setAttribute(
-          "aria-pressed",
-          String(willActivate && candidate === button),
-        ),
-      );
-      relatedItems.forEach((item) => {
-        const isRelated =
-          willActivate &&
-          item.dataset.capabilities.split(" ").includes(capability);
-        item.classList.toggle("is-related", isRelated);
-        item.classList.toggle("is-dimmed", willActivate && !isRelated);
-      });
-    }),
-  );
 })();

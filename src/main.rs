@@ -762,7 +762,13 @@ mod tests {
             ] {
                 assert!(!body.contains(forbidden), "{path}: {forbidden}");
             }
-            assert!(body.contains("Cosmo Connected"));
+            let profile = if path == "/" {
+                "/experience"
+            } else {
+                "/fr/parcours"
+            };
+            assert!(body.contains(&format!("href=\"{profile}\"")));
+            assert!(request(profile).await.2.contains("Cosmo Connected"));
             let hero = body
                 .split("<header class=\"threshold\"")
                 .nth(1)

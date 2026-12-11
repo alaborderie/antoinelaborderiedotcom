@@ -28,6 +28,16 @@
     <p>{{ text }}</p>
   </section>
   {% endfor %}
+  {% if en == "/experience" %}
+  <section>
+    <h2>Open source</h2>
+    <ul>
+      <li><a href="https://github.com/alaborderie/scalingo-rust-buildpack">scalingo-rust-buildpack</a> · {% if is_french %}Déploiement Rust{% else %}Rust deployment{% endif %}</li>
+      <li><a href="https://github.com/alaborderie/json-translate">json-translate</a> · {% if is_french %}Traduction de fichiers JSON{% else %}JSON translations{% endif %}</li>
+      <li><a href="https://github.com/alaborderie/ng2-ad-dfp">ng2-ad-dfp</a> · Angular</li>
+    </ul>
+  </section>
+  {% endif %}
   <div class="actions">
     <a class="button-primary" href="{% if is_french %}/fr{% else %}/{% endif %}#contact">{% if is_french %}Parler de mon projet{% else %}Discuss my project{% endif %} ↗</a>
     <a class="text-link" href="{{ page.related.0 }}">{{ page.related.1 }} →</a>

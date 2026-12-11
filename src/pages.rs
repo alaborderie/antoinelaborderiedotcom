@@ -287,4 +287,38 @@ pub static PAGES: &[[Page; 2]] = &[
             related: ("/fr/realisations/hellowork", "Voir le cas HelloWork"),
         },
     ],
+    [
+        Page {
+            path: "/experience",
+            title: "Experience and side projects",
+            summary: "I have spent over eight years building business software, shipping applications and improving the tools developers use every day.",
+            sections: &[
+                ("Since 2025 · Peaksys",
+                "Developer tooling across the technology organization. My work includes Backstage plugins, Kubernetes, AI-assisted review and documentation, and updates across repositories."),
+                ("2024–2025 · HelloWork",
+                "I worked on TypeScript and Node.js features and their deployment to AWS with CloudFormation and continuous integration."),
+                ("2020–2024 · Royal Canin via Galilée",
+                "I developed international applications with React, domain-driven design and end-to-end testing."),
+                ("Other projects",
+                "I worked on the first Cosmo Connected app with React Native and native plugins, the Michel Paris website and the Drivn product from React to Python and operations."),
+            ],
+            related: ("/#projects", "View case studies"),
+        },
+        Page {
+            path: "/fr/parcours",
+            title: "Parcours et projets personnels",
+            summary: "Plus de huit ans de développement entre applications métier, mise en production et amélioration des outils du quotidien des développeurs.",
+            sections: &[
+                ("Depuis 2025 · Peaksys",
+                "Je travaille sur les outils des développeurs à l’échelle de la DSI. Mes sujets incluent les plugins Backstage, Kubernetes, la revue de code et la documentation assistées par IA et les mises à jour multi-dépôts."),
+                ("2024–2025 · HelloWork",
+                "J’ai développé des fonctionnalités TypeScript et Node.js et travaillé sur leur déploiement sur AWS avec CloudFormation et l’intégration continue."),
+                ("2020–2024 · Royal Canin via Galilée",
+                "J’ai développé des applications internationales en React avec une approche orientée métier et des tests de bout en bout."),
+                ("Autres projets",
+                "J’ai travaillé sur la première application Cosmo Connected avec React Native et des plugins natifs, le site Michel Paris et le produit Drivn, du frontend React au backend Python et à l’exploitation."),
+            ],
+            related: ("/fr#projects", "Voir les cas concrets"),
+        },
+    ],
 ];
