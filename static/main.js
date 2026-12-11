@@ -28,8 +28,6 @@
     brief.hidden = false;
   }
   const root = document.documentElement;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer = window.matchMedia("(pointer: fine)");
   const sceneColors = {
     signal: "#b9ff4a",
     flow: "#b9ff4a",
@@ -41,24 +39,6 @@
     hellowork: "#4de4ff",
     royalcanin: "#ff8c5a",
   };
-
-  if (finePointer.matches && !reducedMotion.matches) {
-    document.body.classList.add("has-pointer");
-    let rafPending = false;
-    window.addEventListener(
-      "pointermove",
-      (event) => {
-        if (rafPending) return;
-        rafPending = true;
-        requestAnimationFrame(() => {
-          root.style.setProperty("--pointer-x", `${event.clientX}px`);
-          root.style.setProperty("--pointer-y", `${event.clientY}px`);
-          rafPending = false;
-        });
-      },
-      { passive: true },
-    );
-  }
 
   const sections = [...document.querySelectorAll("[data-scene]")];
   const sectionsInBand = new Set();

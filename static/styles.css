@@ -50,27 +50,6 @@ button {
 .skip-link:focus {
   top: 1rem;
 }
-.pointer-light {
-  position: fixed;
-  z-index: 0;
-  width: 32rem;
-  height: 32rem;
-  left: var(--pointer-x, -40rem);
-  top: var(--pointer-y, -40rem);
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(77, 228, 255, 0.08),
-    transparent 65%
-  );
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.has-pointer .pointer-light {
-  opacity: 1;
-}
 .concept-nav {
   position: fixed;
   z-index: 50;
@@ -619,14 +598,6 @@ details[open] summary span {
     animation: none !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
-  }
-  .pointer-light {
-    display: none;
-  }
-}
-@media (pointer: coarse) {
-  .pointer-light {
-    display: none;
   }
 }
 
