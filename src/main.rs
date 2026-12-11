@@ -12,9 +12,9 @@ use tower_http::{compression::CompressionLayer, services::ServeDir};
 
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
-const LAST_MODIFIED: &str = "2026-12-11";
+const LAST_MODIFIED: &str = "2026-12-12";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-12-11-1";
+const ASSET_VERSION: &str = "2026-12-12-1";
 
 #[derive(Template)]
 #[template(path = "index.html")]
@@ -755,7 +755,7 @@ mod tests {
                     entry.contains(&format!("<loc>https://antoinelaborderie.com{path}</loc>"))
                 })
                 .unwrap();
-            assert!(entry.contains("<lastmod>2026-12-11</lastmod>"));
+            assert!(entry.contains("<lastmod>2026-12-12</lastmod>"));
             for (lang, target) in [("en", en), ("fr", fr), ("x-default", en)] {
                 assert!(entry.contains(&format!(
                     "hreflang=\"{lang}\" href=\"https://antoinelaborderie.com{target}\""

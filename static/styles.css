@@ -130,7 +130,6 @@ button {
 .concept-nav a:focus-visible {
   color: var(--scene);
   border-color: var(--scene);
-
 }
 
 .brand, .actions, .references {
@@ -180,7 +179,20 @@ button {
   text-underline-offset: .32rem;
 }
 .text-link:hover, .references a:hover { color: var(--signal); }
-.automation { width: 100%; height: auto; }
+.featured { text-align: center; }
+.automation { display: block; width: 90%; height: auto; margin: auto; }
+.featured a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .3rem 1rem;
+  padding: .6rem 0;
+  min-height: 2.75rem;
+  font-weight: bold;
+}
+.featured span { color: var(--signal); }
+.featured a:hover span { text-decoration: underline; }
 .references {
   border-top: 1px solid var(--line);
   padding: 1.65rem var(--edge);
@@ -198,6 +210,11 @@ button {
   .threshold { grid-template-columns: 1fr; }
   .threshold h1 { font-size: 11vw; }
   .automation { display: none; }
+  .featured { text-align: left; font-size: .9rem; }
+  .threshold { padding: 6rem var(--edge) 1.65rem; }
+  .threshold .scene-number { font-size: .7rem; letter-spacing: .04em; text-wrap: balance; }
+  .references { padding-block: 1rem; }
+  .project-stage .stage-layout { margin-top: 1.5rem; }
   .references span { width: 100%; }
   .concept-nav-actions { gap: .25rem; }
   .nav-cta { padding: .7rem; }
@@ -356,7 +373,7 @@ button {
   color: var(--muted);
   transition:
     color 0.3s,
-    translate 0.3s;
+    padding 0.3s;
 }
 .stage-index a span {
   font:
@@ -367,7 +384,7 @@ button {
 }
 .stage-index a.is-active {
   color: var(--scene);
-  translate: 0.5rem 0;
+  padding-left: 0.5rem;
 }
 .stage-meter {
   height: 10rem;
@@ -413,7 +430,16 @@ button {
   line-height: 1;
   letter-spacing: -.075em;
   font-weight: bold;
-
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stat::after {
+  content: "";
+  width: 32%;
+  height: .7em;
+  background: radial-gradient(circle, #bcff60 20%, transparent 25%) 0 0 / .1em .1em;
+  mask-image: linear-gradient(90deg, transparent, black);
 }
 .work-scene:first-child {
   background: linear-gradient(120deg, #163926, var(--ink));
@@ -572,7 +598,7 @@ details[open] summary span {
     padding: 0 1rem;
   }
   .concept-section {
-    padding: 5rem 1rem;
+    padding: 3rem 1rem;
   }
   .work-scene {
     padding: 1.25rem;
@@ -658,3 +684,8 @@ details[open] summary span {
   color: var(--muted);
 }
 .method strong { display: block; margin-bottom: .6rem; color: var(--signal); }
+.final-grid ::placeholder { color: #a7b3aa; }
+@media (max-width: 370px) {
+  .stat::after { display: none; }
+  .references a { font-size: .9rem; }
+}
