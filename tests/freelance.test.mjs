@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { chromium } from "playwright-core";
 
-test("mobile project enquiries on the rendered site", async (t) => {
+async function launchSite(t) {
   const server = spawn("cargo", ["run", "--quiet", "--locked"], {
     env: { ...process.env, LISTEN_ADDR: "127.0.0.1:0", POSTHOG_KEY: "phc_test", CALENDLY_URL: "" },
     stdio: ["ignore", "pipe", "inherit"],
@@ -18,6 +18,45 @@ test("mobile project enquiries on the rendered site", async (t) => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME });
   t.after(() => browser.close());
 
+  return { base, browser };
+}
+
+test("the workflow respects pause, visibility and changes to reduced motion", async (t) => {
+  const { base, browser } = await launchSite(t);
+  const page = await browser.newPage({ reducedMotion: "no-preference" });
+  await page.route("**/*", (route) =>
+    route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
+  );
+  await page.goto(base + "/fr");
+  const button = page.locator(".playback");
+  const waitForPlayback = (state) => page.waitForFunction((expected) => {
+    const animations = document.querySelector(".automation").getAnimations({ subtree: true });
+    return animations.length > 0 && animations.every((a) => a.playState === expected);
+  }, state, { timeout: 5000 });
+
+  await waitForPlayback("running");
+  await button.focus();
+  await page.keyboard.press("Space");
+  await waitForPlayback("paused");
+  assert.equal(await button.getAttribute("aria-pressed"), "true");
+  await button.click();
+  await waitForPlayback("running");
+  await page.evaluate(() => document.querySelector("#scene-peaksys").scrollIntoView({ behavior: "instant" }));
+  await waitForPlayback("paused");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await waitForPlayback("running");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await button.waitFor({ state: "hidden" });
+  assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a instanceof CSSAnimation).length), 0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await waitForPlayback("running");
+  await page.mouse.move(70, 180);
+  assert.equal(await page.locator(".pointer-light").count(), 0);
+});
+
+test("mobile project enquiries on the rendered site", async (t) => {
+  const { base, browser } = await launchSite(t);
   for (const [home, study] of [["/fr", "/fr/realisations/peaksys"], ["/", "/work/peaksys"]]) {
     const page = await browser.newPage({
       viewport: { width: 375, height: 812 },
@@ -32,6 +71,8 @@ test("mobile project enquiries on the rendered site", async (t) => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base + home);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(await page.locator(".automation").isVisible());
+    assert.ok(await page.locator(".playback").isHidden());
     await page.locator(".featured a").click();
     await page.locator("#scene-peaksys .text-link").click();
     assert.equal(page.url(), base + study);
