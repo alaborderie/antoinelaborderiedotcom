@@ -26,8 +26,16 @@
       t("Le modèle génère les manifestes Kubernetes et les pipelines d’intégration et de déploiement continus.", "The template generates Kubernetes manifests and continuous integration and delivery pipelines."), () => editor(true)],
     [6, 45, "CI / CD", t("Du commit au cluster", "From commit to cluster"),
       t("La CI teste le code et publie l’image. La CD prépare les ressources demandées et déploie les pods.", "CI tests the code and publishes the image. CD provisions the requested resources and deploys the pods."), deploy],
-    [0, 184, "Relay", t("Relay est en production", "Relay is in production"),
-      t("Les sondes sont au vert. Cette première version liste les colis.", "Health checks pass. This first version lists parcels."), result],
+    [3, 184, "v1.0", t("Relay est en production", "Relay is in production"),
+      t("Les sondes sont au vert. Cette première version liste les colis. Les équipes veulent maintenant les suivre sur une carte.", "Health checks pass. This first version lists parcels. Now the team wants to track them on a map."), () => preview(0)],
+    [5, 192, "Jira", t("Deux tickets, un prompt", "Two tickets, one prompt"),
+      t("Depuis Backstage, je confie les spécifications Jira à mes agents cloud.", "From Backstage, I hand the Jira requirements to my cloud agents."), prompt],
+    [6, 203, "REL-42", t("Les trajets apparaissent", "Routes come to life"),
+      t("Les agents développent la carte et testent le suivi. Après validation de la PR, le pipeline déploie la version 1.1.", "Agents build and test parcel tracking. Once the PR is approved, the pipeline rolls out version 1.1."), () => workbench(0)],
+    [6, 298, "REL-43", t("Le tableau devient interactif", "The dashboard becomes interactive"),
+      t("Une deuxième PR ajoute les filtres par statut. L’image 1.2 remplace la précédente sans couper le service.", "A second PR adds status filters. Image 1.2 replaces the previous release without interrupting service."), () => workbench(1)],
+    [0, 381, "Relay", t("À vous de jouer", "Try it yourself"),
+      t("Filtrez les envois et sélectionnez un colis pour afficher son trajet sur la carte.", "Filter shipments and select a parcel to display its route on the map."), result],
   ];
   const last = steps.length - 1;
   let index = 0;
@@ -36,6 +44,8 @@
   let frame;
   let previousTime;
   let opening = [];
+  let selected = 0;
+  let filter = "all";
 
   const chapters = steps.map((step, i) => {
     const button = document.createElement("button");
@@ -82,11 +92,16 @@
     // With reduced motion the visitor can inspect the completed state of each chapter.
     const progress = reduced.matches ? 1 : fraction;
     if (index === 1 || index === 2) scrollCode(progress);
-    if (index === 3) updateJobs(progress);
+    if (index === 3 || index === 6 || index === 7) updateJobs(progress);
+    if (index === 5) typePrompt(progress);
   }
 
   function show(next, run = playing) {
     const hadFocus = stage.contains(document.activeElement);
+    if (index === last) {
+      selected = 0;
+      filter = "all";
+    }
     index = next;
     elapsed = 0;
     const [, , name, title, caption, render] = steps[index];
@@ -298,23 +313,139 @@
       row.dataset.status = status;
       row.firstElementChild.textContent = status === "done" ? "✓" : status === "current" ? "●" : "·";
     });
+    if (index >= 6 && done === rows.length && !find(".released")) {
+      const target = find(".release");
+      target.classList.add("released");
+      target.innerHTML = preview(index - 5);
+    }
+  }
+
+  const instruction = t(
+    "Suis les spécifications Jira REL-42 et REL-43. Ajoute la carte de suivi et les filtres à Relay, puis ouvre les PR avec leurs tests.",
+    "Follow Jira specs REL-42 and REL-43. Add live tracking and status filters to Relay, then open PRs with tests.",
+  );
+
+  function prompt() {
+    return `<div class="studio-panel prompt">
+      <div class="panel-top"><span class="code-symbol">✳</span> Backstage <span>/</span> Cloud agents</div>
+      <div class="tickets">
+        <div><code>Jira · REL-42</code>${t("Carte de suivi", "Tracking map")}</div>
+        <div><code>Jira · REL-43</code>${t("Filtres de livraison", "Delivery filters")}</div>
+      </div>
+      <div class="instruction"><span aria-hidden="true"></span><span class="spoken">${instruction}</span></div>
+      <div class="console-bar">⑂ relay-api <span>→</span> Backstage · AI workflow</div>
+    </div>`;
+  }
+
+  function typePrompt(progress) {
+    const line = find(".instruction span");
+    const text = instruction.slice(0, Math.ceil(instruction.length * Math.min(1, progress * 1.23)));
+    if (line.textContent !== text) line.textContent = text;
+  }
+
+  function workbench(version) {
+    const ticket = version ? "REL-43" : "REL-42";
+    return `<div class="workbench">
+      <div class="studio-panel agents">
+        <div class="panel-top">✳ Backstage <span>/</span> ${ticket}</div>
+        ${jobs([
+          ["API agent", version ? "?status=" : "GET /route"],
+          ["UI agent", version ? "Filters.tsx" : "RouteMap.tsx"],
+          ["QA agent", "E2E + .NET"],
+          [t("PR validée", "PR approved"), version ? "#3" : "#2"],
+          ["CI / CD", "rollout v1." + (version + 1)],
+        ])}
+      </div>
+      <div class="release">${preview(version)}</div>
+    </div>`;
+  }
+
+  const statuses = {
+    all: t("Tous", "All"),
+    moving: t("En route", "In transit"),
+    delivered: t("Livrés", "Delivered"),
+  };
+  const parcels = [
+    { city: "Paris", status: "moving", route: "M32 137L80 97H125L177 45H251L287 19", end: [287,19], at: [154,68] },
+    { city: "Lyon", status: "delivered", route: "M32 137L80 97H133L159 123H235L277 81H306", end: [306,81], at: [306,81] },
+    { city: "Nantes", status: "moving", route: "M32 137L80 97V62L45 27H17", end: [17,27], at: [80,73] },
+  ];
+
+  function routeMap(parcel) {
+    return `<div class="route-map">
+      <svg viewBox="0 0 330 162" role="img" aria-label="Bordeaux → ${parcel.city}" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <pattern id="road-grid" width="38" height="31" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+            <path d="M0 0H38V31M19 0V31" stroke="#fff" stroke-width="2"/>
+          </pattern>
+        </defs>
+        <rect width="330" height="162" fill="#e1e9ee"/>
+        <path d="M0 0h105l-47 41H0ZM330 100l-56 62h56ZM169 162l-31-30-47 30" fill="#b9e2ca"/>
+        <rect width="330" height="162" fill="url(#road-grid)"/>
+        <path d="M185-15Q126 31 182 74T188 197" stroke="#96c9fd" stroke-width="15"/>
+        <path d="M0 137h32l48-40h45l52-52h74l36-26h43M80 162V62L18 0M125 97h8l26 26h76l42-42h53M235 123l48 48" stroke="#fff" stroke-width="7"/>
+        <path d="${parcel.route}" stroke="white" stroke-width="8"/>
+        <path class="trip-line" d="${parcel.route}" stroke="#3a4bdf" stroke-width="4" pathLength="1"/>
+        <g fill="#2836ba" stroke="white" stroke-width="3">
+          <circle cx="32" cy="137" r="6"/>
+          <circle cx="${parcel.end[0]}" cy="${parcel.end[1]}" r="6"/>
+        </g>
+        <g transform="translate(${parcel.at.join(" ")})">
+          <circle class="trip-marker" r="15" fill="#3946f1" opacity=".22"/>
+          <circle r="8" fill="#3a4bdf" stroke="white" stroke-width="3"/>
+        </g>
+      </svg>
+      <strong>Bordeaux → ${parcel.city}</strong>
+    </div>`;
+  }
+
+  function preview(version) {
+    const final = index === last;
+    const tabs = Object.entries(statuses).map(([id, label]) =>
+      `<button data-filter="${id}" aria-pressed="${id === filter}" ${final ? "" : "disabled"}>${label}</button>`
+    ).join("");
+    const list = parcels.map((parcel, i) => {
+      if (filter !== "all" && parcel.status !== filter) return "";
+      return `<button class="shipment" data-parcel="${i}" aria-pressed="${version > 0 && selected === i}" ${final ? "" : "disabled"}>
+        <span><small>RL-10${i + 1}</small>${parcel.city}</span>
+        <small class="${parcel.status}">${parcel.status === "delivered" ? t("Livré", "Delivered") : statuses.moving}</small>
+      </button>`;
+    }).join("");
+    return `<div class="app-window" data-version="1.${version}">
+      <div class="browser-bar"><i></i><i></i><i></i><code>relay.example</code><b>● PROD · v1.${version}</b></div>
+      <div class="app-inner">
+        <div class="app-heading">
+          <strong><span>◩</span> Relay</strong>
+          <span>${t("Expéditions", "Shipments")}</span>
+        </div>
+        ${version >= 2 ? `<div class="filters">${tabs}</div>` : ""}
+        <div class="app-data">
+          <div class="parcels">${list}</div>
+          ${version >= 1 ? routeMap(parcels[selected]) : ""}
+        </div>
+      </div>
+    </div>`;
   }
 
   function result() {
-    return `<div class="app-window">
-      <div class="browser-bar"><code>relay.example</code><b>● PROD · v1.0</b></div>
-      <div class="app-inner">
-        <div class="app-heading"><strong>Relay</strong></div>
-        <div class="parcels">
-          <div class="shipment">RL-101 · Paris</div>
-          <div class="shipment">RL-102 · Lyon</div>
-          <div class="shipment">RL-103 · Nantes</div>
-        </div>
-      </div>
-    </div>
-    <div class="result-actions">
-      <button data-do="replay">↻ ${t("Rejouer", "Replay")}</button>
-      <button data-do="contact" class="demo-primary">${t("Parler de mon projet", "Discuss my project")} ↗</button>
-    </div>`;
+    return `${preview(2)}
+      <div class="result-actions">
+        <button data-do="replay">↻ ${t("Rejouer", "Replay")}</button>
+        <button data-do="contact" class="demo-primary">${t("Parler de mon projet", "Discuss my project")} ↗</button>
+      </div>`;
   }
+
+  stage.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-filter], [data-parcel]");
+    if (index !== last || !control) return;
+    if (control.dataset.filter) {
+      filter = control.dataset.filter;
+      selected = parcels.findIndex((parcel) => filter === "all" || parcel.status === filter);
+    } else {
+      selected = Number(control.dataset.parcel);
+    }
+    const selector = control.dataset.filter ? `[data-filter="${filter}"]` : `[data-parcel="${selected}"]`;
+    find(".app-window").outerHTML = preview(2);
+    find(selector).focus({ preventScroll: true });
+  });
 })();
