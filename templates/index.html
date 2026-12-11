@@ -19,6 +19,7 @@
     />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <style>{{ styles|safe }}</style>
+    <style>{{ DEMO_CSS|safe }}</style>
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Antoine Laborderie" />
     <meta property="og:locale" content="{{ og_locale }}" />
@@ -56,6 +57,8 @@
   <body data-locale="{{ lang }}">
     {% if is_french %}{% include "content/fr.html" %}{% else %}{% include
     "content/en.html" %}{% endif %}
+    {% include "demo.html" %}
     <script>{{ script|safe }}</script>
+    <script>{{ DEMO_JS|safe }}</script>
   </body>
 </html>

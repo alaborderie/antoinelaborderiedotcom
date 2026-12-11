@@ -10,11 +10,13 @@ use axum::{
 };
 use tower_http::{compression::CompressionLayer, services::ServeDir};
 
+const DEMO_CSS: &str = include_str!("../static/demo.css");
+const DEMO_JS: &str = include_str!("../static/demo.js");
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
 const LAST_MODIFIED: &str = "2026-12-12";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-12-12-2";
+const ASSET_VERSION: &str = "2026-12-12-3";
 
 #[derive(Template)]
 #[template(path = "index.html")]
