@@ -27,6 +27,29 @@ const OLD_LINKS = [
   ["/concept-spatial/fr/", "/fr"],
 ];
 
+// Every detail page of src/pages.rs. `sections` counts the article sections: three, or five on the profile (four of text and the open source list).
+const PROFILE = ["/#projects", "/fr#projects"];
+const SERVICES = ["/#services", "/fr#services"];
+const PEAKSYS = ["/work/peaksys", "/fr/realisations/peaksys"];
+const HELLOWORK = ["/work/hellowork", "/fr/realisations/hellowork"];
+const DETAIL_PAGES = [
+  { en: "/work/peaksys", fr: "/fr/realisations/peaksys", related: SERVICES },
+  { en: "/work/hellowork", fr: "/fr/realisations/hellowork", related: SERVICES },
+  { en: "/devex-audit", fr: "/fr/audit-devex", related: HELLOWORK },
+  { en: "/agentic-coding", fr: "/fr/agentic-coding", related: PEAKSYS },
+  { en: "/ai-integration", fr: "/fr/integration-ia", related: HELLOWORK },
+  { en: "/backstage", fr: "/fr/backstage", related: PEAKSYS },
+  { en: "/automation", fr: "/fr/automatisation", related: PEAKSYS },
+  { en: "/full-stack-developer", fr: "/fr/developpeur-fullstack", related: HELLOWORK },
+  { en: "/experience", fr: "/fr/parcours", related: PROFILE, sections: 5 },
+  { en: "/guides/ai-feature-cost", fr: "/fr/guides/cout-integration-ia", related: ["/ai-integration", "/fr/integration-ia"] },
+  { en: "/guides/coding-agents", fr: "/fr/guides/agents-de-code", related: ["/agentic-coding", "/fr/agentic-coding"] },
+  { en: "/guides/choosing-backstage", fr: "/fr/guides/choisir-backstage", related: ["/backstage", "/fr/backstage"] },
+  { en: "/guides/migrating-repositories", fr: "/fr/guides/migration-multi-depots", related: PEAKSYS },
+  { en: "/guides/ai-roi", fr: "/fr/guides/roi-ia", related: ["/devex-audit", "/fr/audit-devex"] },
+];
+const DETAIL_PATHS = DETAIL_PAGES.flatMap((page) => [page.en, page.fr]);
+
 const HTML_CACHE = "public, max-age=300";
 const ASSET_CACHE = "public, max-age=86400";
 const HSTS = "max-age=31536000";
@@ -81,7 +104,7 @@ const home = {
       async run(t) {
         await eachLocale(async (lang, locale) => {
           const page = await indexablePage(t, locale.home, lang, HOME_ALTERNATES[lang], HOME_ALTERNATES);
-          for (const id of ["services", "about", "skills", "projects", "experience", "contact"]) {
+          for (const id of ["projects", "services", "about", "skills", "experience", "faq", "guides", "contact"]) {
             assert.equal(await page.locator(`#${id}`).count(), 1, `section #${id}`);
           }
           await t.shot(page, lang);
@@ -95,7 +118,7 @@ const home = {
           const page = await t.page();
           await page.open(locale.home);
           const nav = page.getByRole("navigation", { name: locale.nav });
-          for (const hash of ["#services", "#skills", "#projects", "#contact"]) {
+          for (const hash of ["#projects", "#services", "#about", "#guides", "#contact"]) {
             await nav.locator(`a[href="${hash}"]`).click();
             const top = await t.until(async () => {
               const box = await page.locator(hash).boundingBox();
@@ -105,7 +128,7 @@ const home = {
           }
           await page.evaluate(() => window.scrollTo(0, 0));
           await scrollSettled(t, page);
-          await page.locator('header a.button-secondary[href="#services"]').click();
+          await page.locator('header a.text-link[href="#services"]').click();
           await t.until(async () => (await page.locator("#services").boundingBox()).y < 400, "the hero link to scroll to #services");
           t.note(`${lang}: hero link to #services scrolls to the section`);
         });
@@ -120,7 +143,8 @@ const home = {
           const visible = await page.locator("#services article h3").allTextContents();
           const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
           const structured = data["@graph"].filter((item) => item["@type"] === "Service").map((item) => item.name);
-          assert.equal(visible.length, 5, "five service cards");
+          assert.equal(visible.length, 6, "six service cards");
+          assert.equal(await page.locator('#services article a.text-link[href^="/"]').count(), 6, "each card links to its own page");
           assert.deepEqual([...structured].sort(), [...visible].sort(), "JSON-LD services match the visible cards");
           t.note(`${lang}: ${visible.join(" | ")}`);
         });
@@ -148,13 +172,16 @@ const home = {
           const page = await t.page();
           await page.open(locale.home);
           const mailto = await page.locator('a[href^="mailto:"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-          assert.equal(mailto.length, 3, "nav, hero and closing calls to action");
-          assert.equal(new Set(mailto).size, 1, "every call to action opens the same email draft");
+          assert.equal(mailto.length, 1, "one email link, in the closing section");
+          assert.match(mailto[0], /^mailto:[^?]+$/);
+          assert.equal(await page.locator('a[href="#contact"]').count() > 0, true, "the navigation and hero lead to #contact");
           const malt = page.locator('a[href^="https://www.malt.fr/profile/"]');
-          assert.equal(await malt.count(), 1, "one Malt profile link");
-          assert.equal(await malt.getAttribute("target"), "_blank");
-          assert.equal(await page.locator("form, input, textarea").count(), 0, "the site has no form");
-          t.note(`${lang}: 3 mailto links with one address and subject, Malt link ${await malt.getAttribute("href")}`);
+          assert.equal(await malt.count(), 2, "a Malt profile link in the contact and the about sections");
+          assert.equal(new Set(await malt.evaluateAll((links) => links.map((link) => link.href))).size, 1, "both go to the same profile");
+          const form = page.locator("form#brief");
+          assert.ok(await form.isVisible(), "the enquiry form is shown when JavaScript runs");
+          assert.equal(await page.locator("form").count(), 1, "one form");
+          t.note(`${lang}: ${mailto[0]}, Malt link ${await malt.first().getAttribute("href")}, form#brief visible`);
         });
       },
     },
@@ -165,9 +192,13 @@ const home = {
         await page.open("/");
         const state = await page.evaluate(() => ({
           classes: document.documentElement.className,
-          hidden: [...document.querySelectorAll(".reveal, #services article, .work-scene, #contact a")].filter((element) => getComputedStyle(element).opacity !== "1" || getComputedStyle(element).visibility !== "visible").length,
+          hidden: [...document.querySelectorAll("#services article, .work-scene, #faq details, #guides a, #contact a")].filter((element) => getComputedStyle(element).opacity !== "1" || getComputedStyle(element).visibility !== "visible").length,
+          launchShown: document.querySelector(".launch").getBoundingClientRect().height > 0,
+          formShown: document.querySelector("form#brief").getBoundingClientRect().height > 0,
         }));
         assert.equal(state.classes, "studio-no-js");
+        assert.equal(state.launchShown, false, "the demo button waits for JavaScript");
+        assert.equal(state.formShown, false, "the enquiry form waits for JavaScript");
         assert.equal(state.hidden, 0, "no content waits for JavaScript to appear");
         await page.locator("#scene-peaksys summary").click();
         assert.equal(await page.locator("#scene-peaksys details").getAttribute("open"), "");
@@ -199,39 +230,6 @@ const interactions = {
   id: "interactions",
   checks: [
     {
-      id: "capability-filter",
-      async run(t) {
-        const page = await t.page();
-        await page.open("/");
-        const pressed = () => page.locator('button[data-capability][aria-pressed="true"]').evaluateAll((buttons) => buttons.map((button) => button.dataset.capability));
-        const marks = () => page.locator("[data-capabilities]").evaluateAll((items) => items.map((item) => ({
-          capabilities: item.dataset.capabilities.split(" "),
-          related: item.classList.contains("is-related"),
-          dimmed: item.classList.contains("is-dimmed"),
-        })));
-        assert.equal(await page.locator("button[data-capability]").count(), 6);
-
-        await page.locator('button[data-capability="platform"]').click();
-        assert.deepEqual(await pressed(), ["platform"]);
-        let items = await marks();
-        for (const item of items) {
-          assert.equal(item.related, item.capabilities.includes("platform"), `is-related on an item with ${item.capabilities.join(" ")}`);
-          assert.equal(item.dimmed, !item.related, `is-dimmed on an item with ${item.capabilities.join(" ")}`);
-        }
-        t.note(`platform: ${items.filter((item) => item.related).length} related, ${items.filter((item) => item.dimmed).length} dimmed`);
-        await t.shot(page, "platform");
-
-        await page.locator('button[data-capability="cloud"]').click();
-        assert.deepEqual(await pressed(), ["cloud"]);
-        items = await marks();
-        assert.ok(items.every((item) => item.related === item.capabilities.includes("cloud")));
-
-        await page.locator('button[data-capability="cloud"]').click();
-        assert.deepEqual(await pressed(), []);
-        assert.ok((await marks()).every((item) => !item.related && !item.dimmed), "a second click clears the filter");
-      },
-    },
-    {
       id: "selected-work-index",
       async run(t) {
         await eachLocale(async (lang, locale) => {
@@ -240,7 +238,7 @@ const interactions = {
             const page = await t.page();
             await page.open(locale.home);
             const elsewhere = stage === "peaksys" ? "royalcanin" : "peaksys";
-            await page.locator(`#scene-${elsewhere} h2`).scrollIntoViewIfNeeded();
+            await page.evaluate((id) => document.querySelector(`#scene-${id}`).scrollIntoView({ block: "start", behavior: "instant" }), elsewhere);
             await t.until(async () => (await current(page)).join() === elsewhere, `the ${elsewhere} link to be current before the click`);
             await scrollSettled(t, page);
             await page.locator(`a[data-stage-link="${stage}"]`).click();
@@ -276,7 +274,7 @@ const interactions = {
           }
           await scrollSettled(t, page);
           await record();
-          assert.deepEqual(trail, ["signal", "flow", "capability", "work:peaksys", "work:hellowork", "work:royalcanin", "lab", "timeline", "contact"]);
+          assert.deepEqual(trail, ["signal", "work:peaksys", "work:hellowork", "work:royalcanin", "signal", "flow", "faq", "guides", "contact"]);
           t.note(`${lang}: wheel to the bottom -> ${trail.join(" > ")}`);
           await t.shot(page, `${lang}-bottom`);
         });
@@ -293,6 +291,34 @@ const interactions = {
         await t.shot(page, "open");
         await details.locator("summary").click();
         await details.locator(".evidence-grid").waitFor({ state: "hidden" });
+      },
+    },
+    {
+      id: "workflow-animation",
+      async run(t) {
+        const page = await t.page({ reducedMotion: "no-preference" });
+        await page.open("/");
+        const button = page.locator(".playback");
+        const waitFor = (state) => t.until(() => page.evaluate((expected) => {
+          const animations = document.querySelector(".automation").getAnimations({ subtree: true });
+          return animations.length > 0 && animations.every((animation) => animation.playState === expected);
+        }, state), `the workflow animations to be ${state}`);
+        await waitFor("running");
+        assert.equal(await button.getAttribute("aria-pressed"), "false");
+        await t.shot(page, "running");
+        await button.click();
+        await waitFor("paused");
+        assert.equal(await button.getAttribute("aria-pressed"), "true");
+        await button.click();
+        await waitFor("running");
+        await page.evaluate(() => document.querySelector("#scene-peaksys").scrollIntoView({ behavior: "instant" }));
+        await waitFor("paused");
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+        await waitFor("running");
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await button.waitFor({ state: "hidden" });
+        assert.equal(await page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSAnimation).length), 0, "no CSS animation runs under reduced motion");
+        t.note("play, pause, pause when off screen, and no animation under reduced motion");
       },
     },
     {
@@ -315,6 +341,425 @@ const interactions = {
           await page.waitForTimeout(500);
           assert.deepEqual(page.seen.errors, []);
           assert.equal(await attribute(page, "html", "class"), "studio-no-js studio-js");
+        });
+      },
+    },
+  ],
+};
+
+const decode = (text) => text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16))).replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+const tag = (html, pattern) => html.match(pattern)?.[1];
+
+const detailPages = {
+  id: "detail-pages",
+  checks: [
+    {
+      id: "detail-metadata",
+      async run(t) {
+        for (const page of DETAIL_PAGES) {
+          for (const lang of ["en", "fr"]) {
+            const route = page[lang];
+            const res = await t.get(route);
+            assert.equal(res.status, 200, route);
+            assert.equal(res.headers["cache-control"], HTML_CACHE, route);
+            const html = res.text;
+            assert.equal(tag(html, /<html lang="(\w+)"/), lang, `${route} lang`);
+            assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${route} has one h1`);
+            const h1 = decode(tag(html, /<h1[^>]*>(.*?)<\/h1>/s));
+            assert.equal(decode(tag(html, /<title>(.*?)<\/title>/s)), `${h1} | Antoine Laborderie`, `${route} title`);
+            assert.ok(decode(tag(html, /<meta name="description" content="(.*?)"/s)).length > 40, `${route} description`);
+            assert.equal(tag(html, /<link rel="canonical" href="(.*?)"/), `${PROD}${route}`, `${route} canonical`);
+            const alternates = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([\w-]+)" href="(.*?)"/g)].map((match) => [match[1], match[2]]));
+            assert.deepEqual(alternates, { en: `${PROD}${page.en}`, fr: `${PROD}${page.fr}`, "x-default": `${PROD}${page.en}` }, `${route} alternates`);
+            assert.equal(tag(html, /<meta property="og:url" content="(.*?)"/), `${PROD}${route}`, `${route} og:url`);
+            assert.equal(tag(html, /<meta property="og:type" content="(.*?)"/), "article");
+            assert.match(tag(html, /<meta property="og:image" content="(.*?)"/), /^https:\/\/antoinelaborderie\.com\/static\/og-image\.png\?v=[\w-]+$/);
+            assert.ok(!html.includes('name="robots"'), `${route} is indexable`);
+            assert.ok(!html.includes("application/ld+json"), `${route} carries no structured data`);
+          }
+        }
+        t.note(`${DETAIL_PATHS.length} pages: 200, one h1, title, description, own canonical, alternates, og tags, indexable`);
+      },
+    },
+    {
+      id: "detail-links",
+      async run(t) {
+        for (const page of DETAIL_PAGES) {
+          for (const [index, lang] of ["en", "fr"].entries()) {
+            const route = page[lang];
+            const html = (await t.get(route)).text;
+            const article = html.slice(html.indexOf('<article class="detail">'), html.indexOf("</article>"));
+            const sections = (article.match(/<section>/g) ?? []).length;
+            assert.equal(sections, page.sections ?? 3, `${route} sections`);
+            assert.equal(tag(article, /<a class="scene-number" href="(.*?)"/), LOCALES[lang].home, `${route} back link`);
+            assert.equal(tag(article, /<a class="button-primary" href="(.*?)"/), `${LOCALES[lang].home}#contact`, `${route} contact link`);
+            const related = decode(tag(article, /<a class="text-link" href="(.*?)"/));
+            assert.equal(related, page.related[index], `${route} related link`);
+            const target = related.split("#")[0] || "/";
+            const resolved = await t.get(target);
+            assert.equal(resolved.status, 200, `${route} related target ${target}`);
+            if (related.includes("#")) assert.ok(resolved.text.includes(`id="${related.split("#")[1]}"`), `${related} exists on its page`);
+            assert.equal(tag(html, /<a href="(.*?)" lang="\w+" hreflang="\w+">(?:EN|FR)<\/a>/), page[lang === "en" ? "fr" : "en"], `${route} language switch`);
+            if (page.sections === 5) assert.equal((article.match(/href="https:\/\/github\.com\/alaborderie\//g) ?? []).length, 3, `${route} open source links`);
+          }
+        }
+        for (const [lang, locale] of Object.entries(LOCALES)) {
+          const home = (await t.get(locale.home)).text;
+          for (const page of DETAIL_PAGES) {
+            assert.ok(home.includes(`href="${page[lang]}"`), `${locale.home} links to ${page[lang]}`);
+          }
+        }
+        t.note("each page: back link, contact link, related link that resolves, language switch to its twin; each home page links all 14 of its detail pages");
+      },
+    },
+    {
+      id: "detail-navigation",
+      async run(t) {
+        const page = await t.page();
+        await page.open("/");
+        await page.locator('#services a.text-link[href="/devex-audit"]').click();
+        await t.until(() => pathOf(page) === "/devex-audit", "the audit page from the service card");
+        assert.equal(await page.locator("h1").count(), 1);
+        await t.shot(page, "audit-en");
+        await page.getByRole("navigation", { name: LOCALES.en.nav }).getByRole("link", { name: "FR", exact: true }).click();
+        await t.until(() => pathOf(page) === "/fr/audit-devex", "the French audit page");
+        await page.locator(".detail .actions a.text-link").click();
+        await t.until(() => pathOf(page) === "/fr/realisations/hellowork", "the related case study");
+        await page.locator(".detail .button-primary").click();
+        await t.until(() => pathOf(page) === "/fr" && new URL(page.url()).hash === "#contact", "the French contact section");
+        await page.locator("#guides a").first().click();
+        await t.until(() => pathOf(page) === "/fr/guides/cout-integration-ia", "the first French guide");
+        t.note("/ -> /devex-audit -> /fr/audit-devex -> /fr/realisations/hellowork -> /fr#contact -> /fr/guides/cout-integration-ia");
+      },
+    },
+  ],
+};
+
+const DEMO = {
+  en: { exit: "Exit demo", back: "Back to site", build: /Create a \.NET app/ },
+  fr: { exit: "Quitter la démo", back: "Retour au site", build: null },
+};
+
+// The demo is a dialog on the home pages. Under reduced motion it starts paused
+// and each chapter shows its finished state, so a check can step through it.
+async function openDemo(t, lang, options = {}) {
+  const page = await t.page({ reducedMotion: "reduce", ...options });
+  await page.open(LOCALES[lang].home);
+  const dialog = page.locator("#production-demo");
+  const press = (name) => dialog.locator(`[data-do="${name}"]`).click();
+  const step = () => dialog.getAttribute("data-step").then(Number);
+  const stage = dialog.locator(".show-stage");
+  await page.locator(".launch").waitFor({ state: "visible" });
+  return { page, dialog, press, step, stage, launch: page.locator(".launch") };
+}
+
+const launchHasFocus = (launch) => launch.evaluate((element) => document.activeElement === element);
+
+const demo = {
+  id: "demo",
+  checks: [
+    {
+      id: "demo-launch-and-exit",
+      async run(t) {
+        await eachLocale(async (lang, locale) => {
+          const { page, dialog, press, step, launch } = await openDemo(t, lang);
+          assert.match(await launch.innerText(), lang === "en" ? /Push to prod/ : /Push to prod/);
+          assert.equal(await launch.getAttribute("aria-controls"), "production-demo");
+          await launch.click();
+          await dialog.waitFor({ state: "visible" });
+          assert.equal(await step(), 0);
+          assert.ok(await dialog.evaluate((element) => element.matches(":modal")), "the demo is modal");
+          assert.ok(await dialog.locator(".show-tag").isVisible(), "the simulation label is shown");
+          await t.shot(page, `${lang}-open`);
+          await page.keyboard.press("Escape");
+          await dialog.waitFor({ state: "hidden" });
+          assert.ok(await launchHasFocus(launch), "Escape returns focus to the launch button");
+          await launch.click();
+          await dialog.locator(".show-bar").getByRole("button", { name: DEMO[lang].exit }).click();
+          await dialog.waitFor({ state: "hidden" });
+          assert.ok(await launchHasFocus(launch), "the exit button returns focus to the launch button");
+          await launch.click();
+          await press("skip");
+          assert.equal(await step(), 8);
+          assert.ok(await dialog.locator(".back-to-site").isVisible(), "the last chapter offers a return");
+          assert.ok(await dialog.locator('[data-do="skip"]').isHidden(), "the skip button is gone on the last chapter");
+          await dialog.locator(".back-to-site").click();
+          await dialog.waitFor({ state: "hidden" });
+          assert.ok(await launchHasFocus(launch));
+          assert.equal(pathOf(page), locale.home);
+          assert.deepEqual(page.seen.errors, []);
+          t.note(`${lang}: open, Escape, exit button, skip then "${DEMO[lang].back}": the dialog closes, focus returns to the launch button, the address does not change`);
+        });
+      },
+    },
+    {
+      id: "demo-chapters",
+      async run(t) {
+        await eachLocale(async (lang) => {
+          const { page, dialog, press, step, stage } = await openDemo(t, lang);
+          await page.locator(".launch").click();
+          await dialog.waitFor({ state: "visible" });
+          assert.ok(await dialog.locator('[data-do="previous"]').isDisabled(), "no chapter before the first");
+          await press("build");
+          const clocks = [];
+          for (let index = 1; index <= 8; index += 1) {
+            if (index > 1) await press("next");
+            assert.equal(await step(), index);
+            assert.match(await dialog.locator(".show-kicker").innerText(), new RegExp(`^0${index + 1}\\s*/\\s*09`), `chapter ${index + 1} of 9`);
+            const clock = await dialog.locator(".show-clock output").innerText();
+            assert.match(clock, /^\+\d\d:\d\d$/);
+            clocks.push(clock);
+            const text = await stage.innerText();
+            if (index === 3) assert.match(text, /push relay-api:1\.0/);
+            if (index === 4) {
+              assert.equal(await dialog.locator(".app-window").getAttribute("data-version"), "1.0");
+              assert.equal(await dialog.locator(".route-map").count(), 0, "release 1.0 has no route map");
+            }
+            if (index === 5) assert.match(text, /Jira · REL-42/);
+            if (index === 6) {
+              assert.ok(await dialog.locator(".route-map").isVisible(), "REL-42 adds the route map");
+              assert.equal(await dialog.locator(".filters").count(), 0);
+            }
+            if (index === 7) assert.ok(await dialog.locator(".filters").isVisible(), "REL-43 adds the filters");
+            if (index >= 6 && index <= 7) assert.equal(await dialog.locator('.job:not([data-status="done"])').count(), 0, "reduced motion shows every job done");
+          }
+          assert.deepEqual([...clocks].sort(), clocks, "the simulated clock only moves forward");
+          assert.equal(await dialog.locator(".app-window").getAttribute("data-version"), "1.2");
+          assert.ok(await dialog.locator('[data-do="next"]').isDisabled(), "no chapter after the last");
+          assert.equal(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth), 0, "no horizontal overflow");
+          await t.shot(page, `${lang}-result`);
+          await press("previous");
+          assert.equal(await step(), 7);
+          t.note(`${lang}: nine chapters, clock ${clocks.join(" ")}, releases 1.0, 1.1 and 1.2`);
+        });
+      },
+    },
+    {
+      id: "demo-configuration",
+      async run(t) {
+        for (const [lang, existing] of [["en", false], ["fr", true]]) {
+          const { page, dialog, press, step, stage } = await openDemo(t, lang);
+          await page.locator(".launch").click();
+          await dialog.waitFor({ state: "visible" });
+          assert.equal(await dialog.locator("select").inputValue(), "new", "a new namespace is the default");
+          assert.ok(await dialog.locator("[name=db]").isChecked() && await dialog.locator("[name=kafka]").isChecked(), "PostgreSQL and Kafka are on by default");
+          if (existing) {
+            await dialog.locator("select").selectOption("existing");
+            await dialog.locator("[name=kafka]").uncheck();
+            await dialog.locator("[name=db]").uncheck();
+          }
+          await press("build");
+          assert.equal((await stage.innerText()).includes("ParcelConsumer"), !existing);
+          assert.equal((await stage.innerText()).includes("ParcelDb"), !existing);
+          await press("next");
+          assert.match(await stage.innerText(), existing ? /logistics/ : /relay-prod/);
+          await press("next");
+          const pipeline = await stage.innerText();
+          assert.match(pipeline, existing ? /use logistics/ : /create relay-prod/);
+          assert.equal(pipeline.includes("PostgreSQL"), !existing);
+          assert.equal(pipeline.includes("Kafka"), !existing);
+          assert.match(pipeline, /push relay-api:1\.0/);
+          assert.equal(await step(), 3);
+          t.note(`${lang}: ${existing ? "existing namespace, no database, no Kafka" : "new namespace, database and Kafka"} -> the generated files and the pipeline follow the choice`);
+        }
+      },
+    },
+    {
+      id: "demo-tracker",
+      async run(t) {
+        await eachLocale(async (lang) => {
+          const { page, dialog, press, step } = await openDemo(t, lang);
+          await page.locator(".launch").click();
+          await press("skip");
+          assert.equal(await step(), 8);
+          assert.equal(await dialog.locator(".shipment").count(), 3);
+          const route = dialog.locator(".route-map strong");
+          assert.match(await route.innerText(), /Paris/);
+          await dialog.locator('[data-filter="delivered"]').click();
+          assert.equal(await dialog.locator(".shipment").count(), 1);
+          assert.match(await route.innerText(), /Lyon/);
+          assert.equal(await dialog.locator('[data-filter="delivered"]').getAttribute("aria-pressed"), "true");
+          await dialog.locator('[data-filter="moving"]').click();
+          assert.equal(await dialog.locator(".shipment").count(), 2);
+          await dialog.locator('[data-filter="all"]').click();
+          await dialog.locator('[data-parcel="2"]').click();
+          assert.match(await route.innerText(), /Nantes/);
+          await t.shot(page, `${lang}-tracker`);
+          await press("replay");
+          assert.equal(await step(), 0);
+          await press("skip");
+          assert.equal(await dialog.locator(".shipment").count(), 3, "a replayed run ends on the full tracker");
+          t.note(`${lang}: filters delivered 1, moving 2, all 3; the route follows the parcel; replay restarts at chapter 1`);
+        });
+      },
+    },
+    {
+      id: "demo-mobile-exit",
+      async run(t) {
+        for (const [lang, width] of [["fr", 320], ["en", 390]]) {
+          const locale = LOCALES[lang];
+          const { page, dialog, launch } = await openDemo(t, lang, { viewport: { width, height: 640 }, isMobile: true, hasTouch: true });
+          for (const last of [false, true]) {
+            await launch.tap();
+            if (last) await dialog.locator('[data-do="skip"]').tap();
+            const name = last ? DEMO[lang].back : DEMO[lang].exit;
+            const button = dialog.getByRole("button", { name, exact: true });
+            assert.ok(await button.isVisible(), name);
+            assert.ok(await dialog.locator(".show-tag").isVisible(), "the simulation label stays next to the exit control");
+            const box = await button.boundingBox();
+            assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= 640, `${name} is a 44px target on screen`);
+            assert.ok(box.x >= 0 && box.x + box.width <= width, `${name} fits the ${width}px width`);
+            await button.tap();
+            await dialog.waitFor({ state: "hidden" });
+            assert.ok(await launchHasFocus(launch));
+            assert.equal(page.url(), `${new URL(page.url()).origin}${locale.home}`);
+          }
+          await launch.tap();
+          await dialog.locator("[name=db]").uncheck();
+          await dialog.locator('[data-do="skip"]').tap();
+          await dialog.locator('[data-do="contact"]').tap();
+          await dialog.waitFor({ state: "hidden" });
+          await scrollSettled(t, page);
+          assert.ok(await page.locator("#brief textarea").evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            return document.activeElement === element && box.top >= 0 && box.bottom <= innerHeight;
+          }), "the enquiry field is focused and in view");
+          await t.shot(page, `${lang}-contact`);
+          t.note(`${lang} at ${width}x640 with touch: exit and return controls are 44px targets on screen, and the contact exit lands on the focused enquiry field`);
+        }
+      },
+    },
+    {
+      id: "demo-offline",
+      async run(t) {
+        const { page, dialog, press, step, launch } = await openDemo(t, "en");
+        const requests = [];
+        page.on("request", (request) => requests.push(request.url()));
+        const siteOnly = () => requests.filter((url) => !new URL(url).hostname.endsWith("posthog.com"));
+        await page.context().setOffline(true);
+        await launch.click();
+        await press("build");
+        for (let index = 2; index <= 8; index += 1) await press("next");
+        assert.equal(await step(), 8);
+        await dialog.locator('[data-filter="delivered"]').click();
+        await press("replay");
+        await press("skip");
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "hidden" });
+        assert.deepEqual(siteOnly(), [], "the demo makes no request (the page's own PostHog calls, answered by the driver, are not the demo's)");
+        assert.deepEqual(page.seen.errors, []);
+        t.note("offline after load: the whole demo runs with no request and no script error");
+      },
+    },
+    {
+      id: "demo-playback",
+      async run(t) {
+        const { page, dialog, step, launch } = await openDemo(t, "en", { reducedMotion: "no-preference" });
+        await launch.click();
+        await dialog.waitFor({ state: "visible" });
+        const toggle = dialog.locator('[data-do="toggle"]');
+        await t.until(async () => (await toggle.getAttribute("aria-label")) === "Pause", "the demo to play on its own");
+        await t.until(async () => (await step()) >= 1, "the demo to reach its second chapter without a click", 20000);
+        await toggle.click();
+        assert.equal(await toggle.getAttribute("aria-label"), "Play");
+        const held = await step();
+        await page.waitForTimeout(2500);
+        assert.equal(await step(), held, "a paused demo stays on its chapter");
+        await t.shot(page, "paused");
+        await toggle.click();
+        assert.equal(await toggle.getAttribute("aria-label"), "Pause");
+        await page.keyboard.press("Escape");
+        await dialog.waitFor({ state: "hidden" });
+        t.note(`autoplay reached chapter ${held + 1}, pause held it, Escape closed it`);
+      },
+    },
+  ],
+};
+
+const enquiry = {
+  id: "enquiry",
+  checks: [
+    {
+      id: "brief-form",
+      async run(t) {
+        await eachLocale(async (lang, locale) => {
+          const page = await t.page();
+          await page.open(locale.home);
+          const form = page.locator("form#brief");
+          await form.waitFor({ state: "visible" });
+          for (const field of ["project", "budget", "deadline"]) assert.equal(await form.locator(`[name=${field}]`).count(), 1, field);
+          assert.equal(await form.locator("textarea[name=project]").getAttribute("required"), "");
+          const booking = page.locator("a.booking");
+          if (await booking.count()) {
+            assert.match(await booking.getAttribute("href"), /^https:\/\/calendly\.com\/[\w-]+(\/[\w-]+)*$/);
+            assert.equal(await form.locator("[name=slot]").count(), 0, "a booking link replaces the time proposal");
+            t.note(`${lang}: booking link ${await booking.getAttribute("href")}`);
+          } else {
+            assert.equal(await form.locator("input[type=datetime-local][name=slot]").count(), 1, "without a booking link the form proposes a time");
+            t.note(`${lang}: no booking link, the form proposes a time`);
+          }
+          const mailto = page.locator('a.final-primary[href^="mailto:"]');
+          assert.equal(await mailto.count(), 1, "the plain email link stays");
+          await t.shot(page, lang);
+        });
+        const page = await t.page({ js: false });
+        await page.open("/");
+        assert.ok(await page.locator("form#brief").isHidden(), "without JavaScript the form stays hidden");
+        assert.ok(await page.locator('a.final-primary[href^="mailto:"]').isVisible(), "without JavaScript the email link is the way to write");
+      },
+    },
+    {
+      id: "brief-validation",
+      async run(t) {
+        const page = await t.page();
+        await page.open("/");
+        await page.evaluate(() => document.querySelector("#brief").addEventListener("submit", () => (window.submitted = true)));
+        await page.locator("#brief button[type=submit]").click();
+        assert.ok(await page.locator("[name=project]").evaluate((element) => element.validity.valueMissing), "an empty project is refused");
+        assert.equal(await page.evaluate(() => window.submitted === true), false, "the form did not submit");
+        assert.equal(pathOf(page), "/");
+        const slot = page.locator("[name=slot]");
+        if (await slot.count()) {
+          await page.fill("[name=project]", "A project");
+          await slot.fill("2000-01-01T09:00");
+          await page.locator("#brief button[type=submit]").click();
+          assert.ok(await slot.evaluate((element) => element.validity.rangeUnderflow), "a time in the past is refused");
+          assert.equal(await page.evaluate(() => window.submitted === true), false);
+        }
+        assert.deepEqual(page.seen.errors, []);
+      },
+    },
+    {
+      id: "brief-mailto",
+      async run(t) {
+        await eachLocale(async (lang, locale) => {
+          const page = await t.page({ timezoneId: "Europe/Paris" });
+          await page.open(locale.home);
+          const contact = (await page.locator('a.final-primary[href^="mailto:"]').getAttribute("href")).slice("mailto:".length);
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send("Page.enable");
+          const requests = [];
+          page.on("request", (request) => {
+            if (!request.url().startsWith("mailto:") && !new URL(request.url()).hostname.endsWith("posthog.com")) requests.push(`${request.method()} ${request.url()} ${request.postData() ?? ""}`);
+          });
+          const values = { project: "React & IA ? #1", budget: "2 500 €", deadline: "Juin" };
+          for (const [name, value] of Object.entries(values)) await page.fill(`[name=${name}]`, value);
+          const hasSlot = (await page.locator("[name=slot]").count()) === 1;
+          if (hasSlot) await page.fill("[name=slot]", "2099-04-04T15:00");
+          const navigation = new Promise((resolve) => cdp.on("Page.frameRequestedNavigation", (event) => event.url.startsWith("mailto:") && resolve(event.url)));
+          await page.locator("#brief button[type=submit]").click();
+          const email = new URL(await Promise.race([navigation, new Promise((_, reject) => setTimeout(() => reject(new Error("no mailto: navigation")), 5000))]));
+          assert.equal(email.pathname, contact, "the draft goes to the address of the page's own email link");
+          assert.equal(email.searchParams.get("subject"), lang === "en" ? "Freelance project" : "Projet freelance");
+          const body = email.searchParams.get("body");
+          for (const value of Object.values(values)) assert.ok(body.includes(value), value);
+          assert.ok(body.includes(lang === "en" ? "Deadline · Juin" : "Échéance · Juin"), "the deadline line is labelled in the page's language");
+          if (hasSlot) assert.ok(body.includes(lang === "en" ? "Proposed time · 2099-04-04 15:00 (Europe/Paris)" : "Créneau proposé · 2099-04-04 15:00 (Europe/Paris)"), "the time carries its zone");
+          assert.equal(pathOf(page), locale.home);
+          assert.deepEqual(requests, [], "submitting sends nothing to the site or to any other server");
+          assert.equal(page.seen.bodies.some((body) => Object.values(values).some((value) => body.includes(value))), false, "no typed value reaches PostHog");
+          assert.deepEqual(page.seen.errors, []);
+          t.note(`${lang}: mailto:${email.pathname}?subject=${email.searchParams.get("subject")}, body lines ${body.split("\r\n\r\n").length}, no request sent`);
         });
       },
     },
@@ -355,8 +800,8 @@ const legalNotice = {
         await t.until(() => pathOf(page) === "/fr/mentions-legales", "the French legal notice from the French home");
         await page.getByRole("navigation", { name: LOCALES.fr.nav }).getByRole("link", { name: "EN", exact: true }).click();
         await t.until(() => pathOf(page) === "/legal-notice", "the English legal notice");
-        await page.getByRole("navigation", { name: LOCALES.en.nav }).locator("a.concept-mark").click();
-        await t.until(() => pathOf(page) === "/", "the English home from the AL/26 mark");
+        await page.getByRole("navigation", { name: LOCALES.en.nav }).locator("a.brand").click();
+        await t.until(() => pathOf(page) === "/", "the English home from the brand link");
         t.note("/ -> /legal-notice -> /fr/mentions-legales -> /fr -> /fr/mentions-legales -> /legal-notice -> /");
       },
     },
@@ -384,6 +829,20 @@ const redirects = {
           const res = await t.get(`${from}${query}`);
           assert.equal(res.headers.location, `${to}${query}`, from);
         }
+      },
+    },
+    {
+      id: "detail-trailing-slash",
+      async run(t) {
+        const query = "?ref=portfolio";
+        for (const path of DETAIL_PATHS) {
+          const res = await t.get(`${path}/${query}`);
+          assert.equal(res.status, 308, path);
+          assert.equal(res.headers.location, `${path}${query}`, path);
+        }
+        const www = await t.www("/work/peaksys?x=1");
+        assert.equal(www.status, 301);
+        assert.equal(www.headers.location, `${PROD}/work/peaksys?x=1`);
       },
     },
     {
@@ -443,6 +902,17 @@ const notFound = {
       },
     },
     {
+      id: "not-found-trimmed-urls",
+      async run(t) {
+        for (const [route, lang] of [["/work", "en"], ["/work/missing", "en"], ["/guides", "en"], ["/fr/guides", "fr"], ["/fr/realisations", "fr"], ["/fr/guides/missing", "fr"]]) {
+          const res = await t.get(route);
+          assert.equal(res.status, 404, route);
+          assert.equal(res.headers["cache-control"], "no-store", route);
+          assert.ok(res.text.includes(`<html lang="${lang}"`), `${route} in ${lang}`);
+        }
+      },
+    },
+    {
       id: "not-found-static",
       async run(t) {
         for (const [route, lang] of [["/static/missing.css", "en"], ["/static/fr/missing.css", "fr"]]) {
@@ -476,7 +946,9 @@ const crawlersAndAssets = {
         assert.equal(res.status, 200);
         assert.equal(res.headers["content-type"], "application/xml; charset=utf-8");
         const entries = res.text.split("<url>").slice(1);
-        assert.equal(entries.length, 4);
+        assert.equal(entries.length, 4 + DETAIL_PATHS.length, "home and legal pages, then every detail page");
+        const listed = entries.map((entry) => entry.match(/<loc>(.*?)<\/loc>/)[1].slice(PROD.length));
+        assert.deepEqual(listed.sort(), ["/", "/fr", "/legal-notice", "/fr/mentions-legales", ...DETAIL_PATHS].sort(), "the sitemap lists exactly the known pages");
         for (const entry of entries) {
           const loc = entry.match(/<loc>(.*?)<\/loc>/)[1];
           assert.ok(loc.startsWith(PROD), loc);
@@ -525,7 +997,7 @@ const crawlersAndAssets = {
     {
       id: "transport-and-cache-policy",
       async run(t) {
-        for (const [route, cache] of [["/", HTML_CACHE], ["/fr", HTML_CACHE], ["/legal-notice", HTML_CACHE], ["/fr/mentions-legales", HTML_CACHE], ["/robots.txt", HTML_CACHE], ["/en", HTML_CACHE], ["/static/styles.css", ASSET_CACHE], ["/missing", "no-store"]]) {
+        for (const [route, cache] of [["/", HTML_CACHE], ["/fr", HTML_CACHE], ["/legal-notice", HTML_CACHE], ["/fr/mentions-legales", HTML_CACHE], ["/robots.txt", HTML_CACHE], ["/en", HTML_CACHE], ["/work/peaksys", HTML_CACHE], ["/fr/guides/roi-ia", HTML_CACHE], ["/sitemap.xml", HTML_CACHE], ["/static/styles.css", ASSET_CACHE], ["/static/demo.js", ASSET_CACHE], ["/missing", "no-store"]]) {
           const res = await t.get(route);
           assert.equal(res.headers["strict-transport-security"], HSTS, route);
           assert.equal(res.headers["cache-control"], cache, route);
@@ -566,6 +1038,45 @@ const analytics = {
           assert.deepEqual(page.seen.events, ["$pageview"], "one page view and no other event on load");
           t.note(`${lang}: SDK loaded; requests: ${[...new Set(page.seen.analytics)].join(", ")}; events: ${page.seen.events.join(", ")}`);
         });
+      },
+    },
+    {
+      id: "analytics-on-detail-pages",
+      async run(t) {
+        for (const route of ["/work/hellowork", "/fr/guides/roi-ia", "/experience"]) {
+          const page = await t.page();
+          await page.open(route);
+          await sdkLoaded(t, page);
+          assert.equal(await page.evaluate(() => window.posthog.config.cookieless_mode), "always");
+          await t.until(() => page.seen.events.includes("$pageview"), "a $pageview event", 20000);
+          assert.deepEqual(page.seen.events, ["$pageview"], `${route}: one page view and no other event on load`);
+          t.note(`${route}: SDK loaded, events: ${page.seen.events.join(", ")}`);
+        }
+      },
+    },
+    {
+      id: "analytics-events",
+      async run(t) {
+        const page = await t.page({ reducedMotion: "reduce" });
+        await page.open("/");
+        await sdkLoaded(t, page);
+        await t.until(() => page.seen.events.includes("$pageview"), "a $pageview event", 20000);
+        const named = () => page.seen.events.filter((event) => event !== "$pageview");
+        await page.locator(".launch").click();
+        await page.keyboard.press("Escape");
+        await t.until(() => named().includes("demo_exited"), "demo_started and demo_exited", 20000);
+        await page.locator(".launch").click();
+        await page.locator('#production-demo [data-do="skip"]').click();
+        await page.locator('#production-demo [data-do="contact"]').click();
+        await t.until(() => named().includes("demo_contact_clicked"), "demo_contact_clicked", 20000);
+        await page.fill("[name=project]", "A secret project name");
+        await page.context().newCDPSession(page).then((cdp) => cdp.send("Page.enable"));
+        await page.locator("#brief button[type=submit]").click();
+        await t.until(() => named().includes("email_prepared"), "email_prepared", 20000);
+        const names = named();
+        assert.deepEqual(names, ["demo_started", "demo_exited", "demo_started", "demo_skipped", "demo_result_viewed", "demo_contact_clicked", "contact_opened", "email_prepared"]);
+        assert.equal(page.seen.bodies.some((body) => body.includes("A secret project name")), false, "no form value reaches PostHog");
+        t.note(`events posted: ${names.join(", ")}`);
       },
     },
     {
@@ -614,11 +1125,13 @@ const buildAndDeploy = {
       id: "image-serves",
       targets: ["image"],
       async run(t) {
-        for (const route of ["/", "/fr", "/static/styles.css", "/static/og-image.png"]) {
+        for (const route of ["/", "/fr", "/work/peaksys", "/fr/guides/roi-ia", "/static/styles.css", "/static/og-image.png"]) {
           assert.equal((await t.get(route)).status, 200, route);
         }
-        const served = await t.get("/static/main.js");
-        assert.ok(served.bytes.equals(fs.readFileSync(path.join(t.root, "static/main.js"))), "the image carries static/ from this checkout");
+        for (const file of ["main.js", "demo.js", "demo.css"]) {
+          const served = await t.get(`/static/${file}`);
+          assert.ok(served.bytes.equals(fs.readFileSync(path.join(t.root, "static", file))), `the image carries static/${file} from this checkout`);
+        }
       },
     },
     {
@@ -642,7 +1155,7 @@ const buildAndDeploy = {
       targets: ["prod"],
       async run(t) {
         t.run("git", ["fetch", "--quiet", "origin", "main"]);
-        for (const file of ["static/styles.css", "static/main.js"]) {
+        for (const file of ["static/styles.css", "static/main.js", "static/demo.js", "static/demo.css"]) {
           const live = await t.get(`/${file}`);
           assert.ok(live.bytes.equals(t.originMain(file)), `${file} differs from origin/main`);
         }
@@ -658,4 +1171,4 @@ const buildAndDeploy = {
   ],
 };
 
-export const FEATURES = [home, interactions, legalNotice, redirects, notFound, crawlersAndAssets, analytics, buildAndDeploy];
+export const FEATURES = [home, interactions, detailPages, demo, enquiry, legalNotice, redirects, notFound, crawlersAndAssets, analytics, buildAndDeploy];
