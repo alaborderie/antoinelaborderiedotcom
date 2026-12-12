@@ -187,6 +187,10 @@ test("mobile visitors can exit the demo at any time without opening contact", as
     );
     await page.goto(base + home);
     const dialog = page.locator("#production-demo");
+    await page.evaluate(() => {
+      window.events = [];
+      window.posthog.capture = (...args) => window.events.push(args);
+    });
     for (const last of [false, true]) {
       await page.locator(".launch").tap();
       if (last) await dialog.locator('[data-do="skip"]').tap();
@@ -201,6 +205,16 @@ test("mobile visitors can exit the demo at any time without opening contact", as
       assert.ok(await page.locator(".launch").evaluate((el) => el.getBoundingClientRect().top < innerHeight));
       assert.equal(page.url(), base + home);
     }
+    await page.locator(".launch").tap();
+    await dialog.locator('[name="db"]').uncheck();
+    await dialog.locator('[data-do="skip"]').tap();
+    await dialog.locator('[data-do="contact"]').tap();
+    await page.waitForFunction(() => window.events.some(([name]) => name === "demo_contact_clicked"));
+    assert.deepEqual(await page.evaluate(() => window.events), [
+      ["demo_started"], ["demo_exited"],
+      ["demo_started"], ["demo_skipped"], ["demo_result_viewed"], ["demo_exited"],
+      ["demo_started"], ["demo_skipped"], ["demo_result_viewed"], ["demo_contact_clicked"], ["contact_opened"],
+    ]);
     await page.close();
   }
 });

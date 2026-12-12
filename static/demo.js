@@ -124,6 +124,9 @@
     find('[data-do="skip"]').hidden = index === last;
     find(".back-to-site").hidden = index !== last;
     stage.innerHTML = render();
+    if (index === last && from !== last) {
+      dialog.dispatchEvent(new Event("demo:result", { bubbles: true }));
+    }
     jobRows = stage.querySelectorAll(".job");
     completedJobs = -1;
     if (!reduced.matches) enterScene(from);
@@ -160,6 +163,7 @@
 
   // Pull the visible pieces of the portfolio into a single point before opening the stage.
   function open() {
+    dialog.returnValue = "";
     dialog.showModal();
     start();
     if (reduced.matches) return;
@@ -220,7 +224,7 @@
       case "build": show(1, !reduced.matches); break;
       case "replay": start(); break;
       case "contact":
-        dialog.close();
+        dialog.close("contact");
         document.querySelector("#contact").scrollIntoView();
         document.querySelector("#brief textarea").focus({ preventScroll: true });
         break;
