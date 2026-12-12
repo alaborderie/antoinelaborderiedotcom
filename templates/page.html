@@ -11,7 +11,7 @@
   <body>
     <a class="skip-link" href="#main">{% if is_french %}Aller au contenu{% else %}Skip to content{% endif %}</a>
     <nav class="concept-nav page-nav" aria-label="{% if is_french %}Navigation principale{% else %}Primary navigation{% endif %}">
-      <a class="concept-mark" href="{% if is_french %}/fr{% else %}/{% endif %}">AL<span>/</span>26</a>
+      <a class="brand" href="{% if is_french %}/fr{% else %}/{% endif %}">Antoine Laborderie</a>
       <div class="concept-nav-actions">{% block language_switch %}{% endblock %}</div>
     </nav>
     <main id="main" class="info-page">

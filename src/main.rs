@@ -1,3 +1,4 @@
+mod pages;
 use askama::Template;
 use axum::{
     extract::{OriginalUri, Request, State},
@@ -9,11 +10,13 @@ use axum::{
 };
 use tower_http::{compression::CompressionLayer, services::ServeDir};
 
+const DEMO_CSS: &str = include_str!("../static/demo.css");
+const DEMO_JS: &str = include_str!("../static/demo.js");
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
-const LAST_MODIFIED: &str = "2026-11-02";
+const LAST_MODIFIED: &str = "2026-12-12";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-10-23-1";
+const ASSET_VERSION: &str = "2026-12-12-4";
 
 #[derive(Template)]
 #[template(path = "index.html")]
@@ -30,6 +33,7 @@ struct IndexTemplate {
     is_french: bool,
     json_ld: &'static str,
     posthog_key: Option<&'static str>,
+    calendly_url: Option<&'static str>,
 }
 
 #[derive(Template)]
@@ -64,8 +68,28 @@ fn posthog_key(raw: Option<String>) -> Option<&'static str> {
     Some(Box::leak(key.into_boxed_str()))
 }
 
-fn app(posthog_key: Option<&'static str>) -> Router {
+#[derive(Clone, Copy, Default)]
+struct Settings {
+    posthog_key: Option<&'static str>,
+    calendly_url: Option<&'static str>,
+}
+
+fn booking_link(raw: &str) -> Option<&str> {
+    let url = raw.trim();
+    let path = url.strip_prefix("https://calendly.com/")?;
+    (!path.is_empty()
+        && path.split('/').all(|segment| {
+            !segment.is_empty()
+                && segment
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+        }))
+    .then_some(url)
+}
+
+fn app(settings: Settings) -> Router {
     Router::new()
+        .merge(pages::routes())
         .route("/", get(english))
         .route("/fr", get(french))
         .route("/legal-notice", get(legal_english))
@@ -111,7 +135,7 @@ fn app(posthog_key: Option<&'static str>) -> Router {
         .fallback(not_found)
         .layer(CompressionLayer::new())
         .layer(middleware::from_fn(http_policy))
-        .with_state(posthog_key)
+        .with_state(settings)
 }
 
 async fn http_policy(request: Request, next: Next) -> Response {
@@ -175,7 +199,8 @@ async fn http_policy(request: Request, next: Next) -> Response {
 
 #[tokio::main]
 async fn main() {
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+    let addr = std::env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".into());
+    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     println!(
         "Server running at http://{}",
         listener.local_addr().unwrap()
@@ -185,39 +210,53 @@ async fn main() {
         "PostHog analytics {}",
         if posthog_key.is_some() { "on" } else { "off" }
     );
-    axum::serve(listener, app(posthog_key)).await.unwrap();
+    let calendly_url = std::env::var("CALENDLY_URL").ok().and_then(|raw| {
+        booking_link(raw.trim_end_matches('/'))
+            .map(|url| &*Box::leak(url.to_owned().into_boxed_str()))
+    });
+    axum::serve(
+        listener,
+        app(Settings {
+            posthog_key,
+            calendly_url,
+        }),
+    )
+    .await
+    .unwrap();
 }
 
-async fn english(State(posthog_key): State<Option<&'static str>>) -> Response {
+async fn english(State(settings): State<Settings>) -> Response {
     render(IndexTemplate {
         script: include_str!("../static/main.js"),
         styles: include_str!("../static/styles.css"),
         asset_version: ASSET_VERSION,
         lang: "en",
-        title: "Freelance DevEx & AI Engineer, Agentic Coding | Antoine Laborderie",
-        description: "Freelance full-stack engineer in Bordeaux, France: agentic coding workflows, AI integration, developer tooling. Fixed-price projects, English or French.",
+        title: "Freelance DevEx & AI Engineer in Bordeaux | Antoine Laborderie",
+        description: "Freelance full-stack engineer in Bordeaux, France. I automate reviews and migrations, build developer portals and integrate AI into products. Fixed-price projects.",
         canonical: "https://antoinelaborderie.com/",
         og_locale: "en_GB",
         og_image_alt: "Antoine Laborderie — Full-stack engineer · DevEx & AI · Agentic coding",
         is_french: false,
         json_ld: include_str!("structured_data/en.json"),
-        posthog_key,
+        posthog_key: settings.posthog_key,
+        calendly_url: settings.calendly_url,
     })
 }
-async fn french(State(posthog_key): State<Option<&'static str>>) -> Response {
+async fn french(State(settings): State<Settings>) -> Response {
     render(IndexTemplate {
         script: include_str!("../static/main.js"),
         styles: include_str!("../static/styles.css"),
         asset_version: ASSET_VERSION,
         lang: "fr",
-        title: "Développeur freelance Bordeaux · DevEx & IA, agentic coding | Antoine Laborderie",
-        description: "Développeur Full Stack freelance à Bordeaux\u{a0}: workflows d’agentic coding, intégration IA, outillage DevEx (Backstage, Kubernetes). Projets au forfait.",
+        title: "Développeur freelance à Bordeaux · DevEx & IA | Antoine Laborderie",
+        description: "Développeur full stack à Bordeaux, j’automatise vos revues de code et vos migrations, crée vos outils internes et intègre l’IA à vos applications. Au forfait.",
         canonical: "https://antoinelaborderie.com/fr",
         og_locale: "fr_FR",
         og_image_alt: "Antoine Laborderie — Développeur Full Stack · DevEx & IA · Agentic coding",
         is_french: true,
         json_ld: include_str!("structured_data/fr.json"),
-        posthog_key,
+        posthog_key: settings.posthog_key,
+        calendly_url: settings.calendly_url,
     })
 }
 
@@ -265,14 +304,11 @@ async fn robots() -> impl IntoResponse {
     )
 }
 async fn sitemap() -> impl IntoResponse {
-    let entries = [
-        ("/", "/", "/fr"),
-        ("/fr", "/", "/fr"),
-        ("/legal-notice", "/legal-notice", "/fr/mentions-legales"),
-        ("/fr/mentions-legales", "/legal-notice", "/fr/mentions-legales"),
-    ].map(|(path, en, fr)| format!(
+    let pairs = [("/", "/fr"), ("/legal-notice", "/fr/mentions-legales")];
+    let entries = pairs.into_iter().chain(pages::PAGES.iter().map(|[en,fr]| (en.path, fr.path)))
+    .flat_map(|(en, fr)| [en, fr].map(|path| format!(
         r#"<url><loc>{SITE_URL}{path}</loc><lastmod>{LAST_MODIFIED}</lastmod><xhtml:link rel="alternate" hreflang="en" href="{SITE_URL}{en}"/><xhtml:link rel="alternate" hreflang="fr" href="{SITE_URL}{fr}"/><xhtml:link rel="alternate" hreflang="x-default" href="{SITE_URL}{en}"/></url>"#
-    )).join("\n");
+    ))).collect::<Vec<_>>().join("\n");
     (
         [(header::CONTENT_TYPE, "application/xml; charset=utf-8")],
         format!(
@@ -307,10 +343,13 @@ mod tests {
         posthog_key: Option<&'static str>,
         path: &str,
     ) -> (StatusCode, axum::http::HeaderMap, String) {
-        let response = app(posthog_key)
-            .oneshot(Request::get(path).body(Body::empty()).unwrap())
-            .await
-            .unwrap();
+        let response = app(Settings {
+            posthog_key,
+            ..Default::default()
+        })
+        .oneshot(Request::get(path).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
         let status = response.status();
         let headers = response.headers().clone();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
@@ -334,6 +373,8 @@ mod tests {
             assert!(!html.contains("href=\"/static/styles.css"), "{path}");
             if path == "/" || path == "/fr" {
                 assert!(html.contains(include_str!("../static/main.js")), "{path}");
+                assert!(html.contains(DEMO_JS), "{path}");
+                assert!(html.contains(DEMO_CSS), "{path}");
                 assert!(!html.contains("src=\"/static/main.js"), "{path}");
             }
         }
@@ -354,10 +395,8 @@ mod tests {
         let (status, _, en) = request("/").await;
         assert_eq!(status, StatusCode::OK);
         assert!(en.contains("<html lang=\"en\""));
-        assert!(
-            en.contains("Freelance DevEx &#38; AI Engineer, Agentic Coding | Antoine Laborderie")
-        );
-        assert!(en.contains("I build agentic coding workflows and internal tools"));
+        assert!(en.contains("Freelance DevEx &#38; AI Engineer in Bordeaux | Antoine Laborderie"));
+        assert!(en.contains("Less repetitive"));
         assert!(en.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/\""));
         assert!(en.contains("property=\"og:type\" content=\"profile\""));
         assert!(en.contains("name=\"twitter:card\" content=\"summary_large_image\""));
@@ -369,10 +408,10 @@ mod tests {
         let (status, _, fr) = request("/fr").await;
         assert_eq!(status, StatusCode::OK);
         assert!(fr.contains("<html lang=\"fr\""));
-        assert!(fr.contains(
-            "Développeur freelance Bordeaux · DevEx &#38; IA, agentic coding | Antoine Laborderie"
-        ));
-        assert!(fr.contains("Je conçois des workflows d’agentic coding"));
+        assert!(
+            fr.contains("Développeur freelance à Bordeaux · DevEx &#38; IA | Antoine Laborderie")
+        );
+        assert!(fr.contains("Moins de tâches"));
         assert!(fr.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/fr\""));
         assert!(fr.contains("property=\"og:locale\" content=\"fr_FR\""));
         assert!(fr.contains("href=\"/\""));
@@ -491,8 +530,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn home_pages_load_cookieless_posthog_eu_analytics_with_a_key() {
-        for path in ["/", "/fr"] {
+    async fn public_content_loads_cookieless_posthog_eu_analytics_with_a_key() {
+        for path in [
+            "/",
+            "/fr",
+            "/fr/automatisation",
+            "/work/hellowork",
+            "/guides/ai-roi",
+        ] {
             let (_, _, body) = request_with(Some("phc_test-key_1"), path).await;
             for text in [
                 "posthog.init(\"phc_test-key_1\"",
@@ -506,6 +551,8 @@ mod tests {
                 "capture_exceptions: false",
                 "disable_session_recording: true",
                 "disable_surveys: true",
+                "email_prepared",
+                "booking_clicked",
             ] {
                 assert!(body.contains(text), "{path}: missing {text}");
             }
@@ -524,6 +571,8 @@ mod tests {
     #[tokio::test]
     async fn no_page_loads_analytics_without_a_key() {
         for path in [
+            "/fr/automatisation",
+            "/work/hellowork",
             "/",
             "/fr",
             "/legal-notice",
@@ -533,6 +582,7 @@ mod tests {
         ] {
             let (_, _, body) = request(path).await;
             assert!(!body.contains("i.posthog.com"), "{path}: loads PostHog");
+            assert!(!body.contains("email_prepared"));
             assert!(!body.contains("posthog.init"), "{path}: starts PostHog");
             assert!(!body.contains("phc_"), "{path}: embeds a PostHog key");
             assert!(!body.contains("umami"), "{path}: still loads Umami");
@@ -573,7 +623,7 @@ mod tests {
             "WWW.ANTOINELABORDERIE.COM",
             "www.antoinelaborderie.com:443",
         ] {
-            let response = app(None)
+            let response = app(Settings::default())
                 .oneshot(
                     Request::get("/fr?source=www&lang=fr")
                         .header(header::HOST, host)
@@ -597,7 +647,7 @@ mod tests {
             "localhost:3000",
             "www.antoinelaborderie.com.attacker.example",
         ] {
-            let response = app(None)
+            let response = app(Settings::default())
                 .oneshot(
                     Request::get("/")
                         .header(header::HOST, host)
@@ -647,7 +697,7 @@ mod tests {
         }
 
         for asset in ["styles.css", "main.js", "og-image.png"] {
-            let response = app(None)
+            let response = app(Settings::default())
                 .oneshot(
                     Request::get(format!("/static/{asset}?v={version}"))
                         .body(Body::empty())
@@ -667,7 +717,7 @@ mod tests {
     async fn negotiates_gzip_and_brotli_for_html_and_styles() {
         for path in ["/", "/static/styles.css"] {
             for encoding in ["gzip", "br"] {
-                let response = app(None)
+                let response = app(Settings::default())
                     .oneshot(
                         Request::get(path)
                             .header(header::ACCEPT_ENCODING, encoding)
@@ -692,7 +742,7 @@ mod tests {
     #[tokio::test]
     async fn sitemap_lists_localized_pages_with_lastmod_and_reciprocal_alternates() {
         let (_, _, xml) = request("/sitemap.xml").await;
-        assert_eq!(xml.matches("<url>").count(), 4);
+        assert_eq!(xml.matches("<url>").count(), 4 + 2 * pages::PAGES.len());
         for (path, en, fr) in [
             ("/", "/", "/fr"),
             ("/fr", "/", "/fr"),
@@ -709,7 +759,7 @@ mod tests {
                     entry.contains(&format!("<loc>https://antoinelaborderie.com{path}</loc>"))
                 })
                 .unwrap();
-            assert!(entry.contains("<lastmod>2026-11-02</lastmod>"));
+            assert!(entry.contains("<lastmod>2026-12-12</lastmod>"));
             for (lang, target) in [("en", en), ("fr", fr), ("x-default", en)] {
                 assert!(entry.contains(&format!(
                     "hreflang=\"{lang}\" href=\"https://antoinelaborderie.com{target}\""
@@ -726,11 +776,12 @@ mod tests {
                 "Full-stack engineer · DevEx & AI · Agentic coding",
                 "Discuss your project",
                 [
-                    "DevEx & AI audit",
-                    "Agentic coding kit for your team",
-                    "AI integration in your product (MVP)",
-                    "Internal tooling / Backstage portal",
-                    "Multi-repository automation",
+                    "Find out what slows developers down",
+                    "Bring agents into code review",
+                    "Add an AI feature to your product",
+                    "Bring your services into Backstage",
+                    "Roll out changes across repositories",
+                    "Ship a first version of your application",
                 ],
                 "/legal-notice",
             ),
@@ -739,11 +790,12 @@ mod tests {
                 "Développeur Full Stack · DevEx & IA · Agentic coding",
                 "Discuter de votre projet",
                 [
-                    "Audit DevEx & IA",
-                    "Kit agentic coding pour votre équipe",
-                    "Intégration IA dans votre produit (MVP)",
-                    "Outillage interne / portail Backstage",
-                    "Automatisation multi-repos",
+                    "Identifiez ce qui ralentit vos développeurs",
+                    "Intégrez des agents à vos revues de code",
+                    "Ajoutez une fonctionnalité IA à votre produit",
+                    "Réunissez vos services dans Backstage",
+                    "Déployez une migration sur plusieurs dépôts",
+                    "Livrez une première version de votre application",
                 ],
                 "/fr/mentions-legales",
             ),
@@ -763,7 +815,13 @@ mod tests {
             ] {
                 assert!(!body.contains(forbidden), "{path}: {forbidden}");
             }
-            assert!(body.contains("Cosmo Connected"));
+            let profile = if path == "/" {
+                "/experience"
+            } else {
+                "/fr/parcours"
+            };
+            assert!(body.contains(&format!("href=\"{profile}\"")));
+            assert!(request(profile).await.2.contains("Cosmo Connected"));
             let hero = body
                 .split("<header class=\"threshold\"")
                 .nth(1)
@@ -771,8 +829,8 @@ mod tests {
                 .split("</header>")
                 .next()
                 .unwrap();
-            assert!(hero.contains("href=\"mailto:antoine.laborderie@gmail.com"));
-            assert!(hero.contains(title));
+            assert!(hero.contains("href=\"#contact\""));
+            assert!(hero.contains("DevEx"));
             let primary = body
                 .split("class=\"final-primary\"")
                 .nth(1)
@@ -789,7 +847,7 @@ mod tests {
                 .iter()
                 .filter(|item| item["@type"] == "Service")
                 .collect();
-            assert_eq!(offered.len(), 5);
+            assert_eq!(offered.len(), services.len());
             let visible_services = body
                 .split("id=\"services\"")
                 .nth(1)
@@ -797,7 +855,10 @@ mod tests {
                 .split("</section>")
                 .next()
                 .unwrap();
-            assert_eq!(visible_services.matches("<article>").count(), 5);
+            assert_eq!(
+                visible_services.matches("<article>").count(),
+                services.len()
+            );
             for service in services {
                 assert!(
                     visible_services.contains(&format!("<h3>{service}</h3>")),
@@ -805,6 +866,54 @@ mod tests {
                 );
                 assert!(offered.iter().any(|item| item["name"] == service));
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn localized_details_have_reciprocal_routes_and_metadata() {
+        let (_, _, sitemap) = request("/sitemap.xml").await;
+        for [en, fr] in pages::PAGES {
+            for (page, lang, other) in [(en, "en", fr), (fr, "fr", en)] {
+                let (status, _, html) = request(page.path).await;
+                assert_eq!(status, StatusCode::OK);
+                assert!(html.contains(&format!("<html lang=\"{lang}\"")));
+                assert_eq!(html.matches("<h1").count(), 1);
+                assert!(html.contains(&format!(
+                    "rel=\"canonical\" href=\"{SITE_URL}{}\"",
+                    page.path
+                )));
+                assert!(html.contains(&format!("href=\"{}\"", other.path)));
+                assert!(sitemap.contains(&format!("<loc>{SITE_URL}{}</loc>", page.path)));
+                let (status, headers, _) = request(&format!("{}/?ref=portfolio", page.path)).await;
+                assert_eq!(status, StatusCode::PERMANENT_REDIRECT);
+                assert_eq!(
+                    headers[header::LOCATION],
+                    format!("{}?ref=portfolio", page.path)
+                );
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn booking_uses_only_configured_calendly_links() {
+        assert_eq!(booking_link("https://calendly.com.evil.example/me"), None);
+        assert_eq!(booking_link("javascript:alert(1)"), None);
+        let url = "https://calendly.com/test-user/20min";
+        for path in ["/", "/fr"] {
+            let (_, _, html) = request(path).await;
+            assert!(html.contains("type=\"datetime-local\""));
+            assert!(!html.contains("calendly.com"));
+            let response = app(Settings {
+                calendly_url: booking_link(url),
+                ..Default::default()
+            })
+            .oneshot(Request::get(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+            let html = String::from_utf8(body.to_vec()).unwrap();
+            assert!(html.contains(url));
+            assert!(!html.contains("type=\"datetime-local\""));
         }
     }
 

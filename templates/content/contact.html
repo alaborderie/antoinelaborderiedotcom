@@ -1,0 +1,32 @@
+<section id="contact" class="concept-section" data-scene="contact">
+  <p class="scene-number">06 / Contact</p>
+  <h2>{% if is_french %}Discuter de votre projet{% else %}Discuss your project{% endif %}</h2>
+  <div class="final-grid">
+    <div>
+      <strong>{% if is_french %}Disponible en freelance · Bordeaux et à distance{% else %}Available for freelance work · Bordeaux and remote{% endif %}</strong>
+      <p>{% if is_french %}Que voulez-vous changer pour votre équipe ? Décrivez votre besoin ou proposez un premier échange de 20 minutes.{% else %}What would you like to change for your team? Tell me about your project or suggest a time for a 20-minute introductory call.{% endif %}</p>
+      {% if let Some(url) = calendly_url %}
+      <a class="booking text-link" href="{{ url }}">{% if is_french %}Réserver 20 minutes{% else %}Book a 20-minute call{% endif %} ↗</a>
+      {% endif %}
+      <p><a class="final-primary" href="mailto:antoine.laborderie@gmail.com">antoine.laborderie@gmail.com</a></p>
+      <a class="text-link" href="https://www.malt.fr/profile/antoinelaborderie">{% if is_french %}Me contacter sur Malt{% else %}Contact me on Malt{% endif %} ↗</a>
+    </div>
+    <form id="brief" hidden>
+      <label>{% if is_french %}Votre projet{% else %}Your project{% endif %}
+        <textarea name="project" rows="4" required maxlength="800" placeholder="{% if is_french %}Nous avons 80 dépôts à migrer…{% else %}We have 80 repositories to migrate…{% endif %}"></textarea>
+      </label>
+      <div class="contact-fields">
+        <label>Budget<input name="budget" maxlength="60" placeholder="{% if is_french %}Facultatif{% else %}Optional{% endif %}" /></label>
+        <label>{% if is_french %}Échéance{% else %}Deadline{% endif %}<input name="deadline" maxlength="60" placeholder="{% if is_french %}Facultative{% else %}Optional{% endif %}" /></label>
+      </div>
+      {% if calendly_url.is_none() %}
+      <label>{% if is_french %}Proposer un créneau de 20 min{% else %}Suggest a 20-minute call{% endif %}
+        <input type="datetime-local" name="slot" aria-describedby="slot-hint" />
+      </label>
+      <small id="slot-hint">{% if is_french %}Facultatif · Heure locale · À confirmer par e-mail{% else %}Optional · Your local time · Subject to email confirmation{% endif %}</small>
+      {% endif %}
+      <button class="button-primary" type="submit">{% if is_french %}Préparer mon e-mail{% else %}Prepare email{% endif %} ↗</button>
+      <small>{% if is_french %}Votre messagerie s’ouvrira. Vous pourrez relire et envoyer le message.{% else %}Your email app will open. Review and send the message there.{% endif %}</small>
+    </form>
+  </div>
+</section>

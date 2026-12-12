@@ -296,13 +296,13 @@ const interactions = {
       },
     },
     {
-      id: "pointer-light",
+      id: "no-pointer-light",
       async run(t) {
         const page = await t.page();
         await page.open("/");
-        assert.ok(await page.evaluate(() => document.body.classList.contains("has-pointer")), "a fine pointer enables the light");
         await page.mouse.move(321, 234);
-        await t.until(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pointer-x") === "321px" && document.documentElement.style.getPropertyValue("--pointer-y") === "234px"), "the light to follow the pointer");
+        assert.equal(await page.locator(".pointer-light").count(), 0);
+        assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--pointer-x")), "");
       },
     },
     {

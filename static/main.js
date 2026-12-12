@@ -1,14 +1,68 @@
 (() => {
+  const brief = document.querySelector("#brief");
+  if (brief) {
+    const fr = document.documentElement.lang === "fr";
+    const slot = brief.elements.namedItem("slot");
+    const updateMinimum = () => {
+      const now = new Date();
+      const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      slot.min = local.toISOString().slice(0, 16);
+    };
+    if (slot) {
+      updateMinimum();
+      slot.addEventListener("focus", updateMinimum);
+    }
+    brief.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const { project, budget, deadline } = brief.elements;
+      const lines = [
+        project.value.trim(),
+        budget.value && `Budget · ${budget.value}`,
+        deadline.value && `${fr ? "Échéance" : "Deadline"} · ${deadline.value}`,
+        slot?.value && `${fr ? "Créneau proposé" : "Proposed time"} · ${slot.value.replace("T", " ")} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`,
+      ];
+      const subject = fr ? "Projet freelance" : "Freelance project";
+      const body = lines.filter(Boolean).join("\r\n\r\n");
+      location.href = `mailto:antoine.laborderie@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+    brief.hidden = false;
+  }
+
+  const pipeline = document.querySelector(".pipeline");
+  if (pipeline) {
+    const button = pipeline.querySelector(".playback");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () => {
+      button.hidden = reduced.matches;
+    };
+    button.addEventListener("click", () => {
+      const paused = pipeline.classList.toggle("paused");
+      button.setAttribute("aria-pressed", String(paused));
+    });
+    reduced.addEventListener("change", updateMotion);
+    updateMotion();
+    pipeline.classList.add("ready");
+    new IntersectionObserver(([entry]) => {
+      pipeline.classList.toggle("in-view", entry.isIntersecting);
+    }).observe(pipeline);
+  }
+
+  // Animate once on entry, without hiding content or changing the scroll targets.
+  const entrance = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("entered");
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -8%" });
+  document.querySelectorAll(".work-scene, .services-grid article, .profile, .method li")
+    .forEach((item) => entrance.observe(item));
+
   const root = document.documentElement;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer = window.matchMedia("(pointer: fine)");
   const sceneColors = {
     signal: "#b9ff4a",
     flow: "#b9ff4a",
-    capability: "#b9ff4a",
     work: "#b9ff4a",
-    lab: "#4de4ff",
-    timeline: "#4de4ff",
     contact: "#ff8c5a",
   };
   const stageColors = {
@@ -16,24 +70,6 @@
     hellowork: "#4de4ff",
     royalcanin: "#ff8c5a",
   };
-
-  if (finePointer.matches && !reducedMotion.matches) {
-    document.body.classList.add("has-pointer");
-    let rafPending = false;
-    window.addEventListener(
-      "pointermove",
-      (event) => {
-        if (rafPending) return;
-        rafPending = true;
-        requestAnimationFrame(() => {
-          root.style.setProperty("--pointer-x", `${event.clientX}px`);
-          root.style.setProperty("--pointer-y", `${event.clientY}px`);
-          rafPending = false;
-        });
-      },
-      { passive: true },
-    );
-  }
 
   const sections = [...document.querySelectorAll("[data-scene]")];
   const sectionsInBand = new Set();
@@ -98,26 +134,4 @@
     { rootMargin: "-18% 0px -45%", threshold: [0, 0.2, 0.5] },
   );
   workScenes.forEach((scene) => stageObserver.observe(scene));
-
-  const capabilityButtons = [...document.querySelectorAll("[data-capability]")];
-  const relatedItems = [...document.querySelectorAll("[data-capabilities]")];
-  capabilityButtons.forEach((button) =>
-    button.addEventListener("click", () => {
-      const capability = button.dataset.capability;
-      const willActivate = button.getAttribute("aria-pressed") !== "true";
-      capabilityButtons.forEach((candidate) =>
-        candidate.setAttribute(
-          "aria-pressed",
-          String(willActivate && candidate === button),
-        ),
-      );
-      relatedItems.forEach((item) => {
-        const isRelated =
-          willActivate &&
-          item.dataset.capabilities.split(" ").includes(capability);
-        item.classList.toggle("is-related", isRelated);
-        item.classList.toggle("is-dimmed", willActivate && !isRelated);
-      });
-    }),
-  );
 })();
