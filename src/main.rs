@@ -373,6 +373,8 @@ mod tests {
             assert!(!html.contains("href=\"/static/styles.css"), "{path}");
             if path == "/" || path == "/fr" {
                 assert!(html.contains(include_str!("../static/main.js")), "{path}");
+                assert!(html.contains(DEMO_JS), "{path}");
+                assert!(html.contains(DEMO_CSS), "{path}");
                 assert!(!html.contains("src=\"/static/main.js"), "{path}");
             }
         }

@@ -105,3 +105,70 @@ test("mobile project enquiries on the rendered site", async (t) => {
     await page.close();
   }
 });
+
+test("Push to prod builds only the requested resources and releases two usable features", async (t) => {
+  const { base, browser } = await launchSite(t);
+  for (const [home, width] of [["/fr", 390], ["/", 1280]]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/*", (route) =>
+      route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
+    );
+    await page.goto(base + home);
+    const requests = [];
+    page.on("request", (req) => requests.push(req.url()));
+    const dialog = page.locator("#production-demo");
+    const action = (name) => dialog.locator(`[data-do="${name}"]`).click();
+    const stage = dialog.locator(".show-stage");
+    const next = () => action("next");
+
+    await page.locator(".launch").click();
+    assert.ok(await dialog.isVisible());
+    assert.match(await stage.innerText(), /Create a .NET app/);
+    const existing = home === "/fr";
+    if (existing) {
+      await dialog.locator("select").selectOption("existing");
+      await dialog.locator("[name=kafka]").uncheck();
+      await dialog.locator("[name=db]").uncheck();
+    }
+    await action("build");
+    assert.equal((await stage.innerText()).includes("ParcelConsumer"), !existing);
+    assert.equal((await stage.innerText()).includes("ParcelDb"), !existing);
+    await next();
+    assert.match(await stage.innerText(), existing ? /logistics/ : /relay-prod/);
+    await next();
+    const pipeline = await stage.innerText();
+    assert.match(pipeline, existing ? /use logistics/ : /create relay-prod/);
+    assert.equal(pipeline.includes("PostgreSQL"), !existing);
+    assert.equal(pipeline.includes("Kafka"), !existing);
+    assert.match(pipeline, /push relay-api:1.0/);
+    await next();
+    assert.equal(await dialog.locator(".route-map").count(), 0);
+    await next();
+    assert.match(await stage.innerText(), /Jira · REL-42/);
+    await next();
+    assert.ok(await dialog.locator(".route-map").isVisible());
+    assert.equal(await dialog.locator(".filters").count(), 0);
+    await next();
+    assert.ok(await dialog.locator(".filters").isVisible());
+    await next();
+    assert.equal(await dialog.locator(".app-window").getAttribute("data-version"), "1.2");
+    await dialog.locator('[data-filter="delivered"]').click();
+    assert.equal(await dialog.locator(".shipment").count(), 1);
+    assert.match(await dialog.locator(".route-map strong").innerText(), /Lyon/);
+    await dialog.locator('[data-filter="all"]').click();
+    await dialog.locator('[data-parcel="2"]').click();
+    assert.match(await dialog.locator(".route-map strong").innerText(), /Nantes/);
+    assert.equal(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+    await action("replay");
+    await action("skip");
+    assert.equal(await dialog.locator(".shipment").count(), 3);
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.ok(await page.locator(".launch").evaluate((el) => document.activeElement === el));
+    assert.deepEqual(errors, []);
+    assert.deepEqual(requests, []);
+    await page.close();
+  }
+});
