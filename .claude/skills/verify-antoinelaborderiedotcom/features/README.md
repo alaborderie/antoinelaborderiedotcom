@@ -6,7 +6,7 @@ This directory is the maintained source for verifying what visitors, crawlers an
 
 - Run every command from the repository root. `V` is `.claude/skills/verify-antoinelaborderiedotcom/verify.mjs`.
 - `$V launch` built this checkout and `$V doctor` reports `healthy`. For production, `$V doctor --target prod` reports `healthy`.
-- The site has no accounts, no stored data and no form. Every page is reachable without state, so no recipe needs seed data or a reset.
+- The site has no accounts and no stored data. Its one form only prepares an email in the visitor's mail client. Every page is reachable without state, so no recipe needs seed data or a reset.
 - Never drive an instance that `launch` did not start. Production is the one exception, and only with GET requests.
 
 ## Driving conventions
@@ -15,8 +15,8 @@ This directory is the maintained source for verifying what visitors, crawlers an
 - `$V drive <feature>` runs every check of that feature. Add `--target prod` to run them against production.
 - Checks that say `local only`, `image only` or `prod only` print `N/A` on the other targets.
 - Prefer ARIA roles and accessible names, then `href`, then the `data-*` attributes that `static/main.js` reads. Do not use coordinates or tab order.
-- English pages are `/` and `/legal-notice`. French pages are `/fr` and `/fr/mentions-legales`. A check that names both locales runs the journey once per locale.
-- A page counts as open at `DOMContentLoaded`. Each page carries its own CSS and JavaScript, and the `load` event also waits for the PostHog script from another host. One production drive on 2026-11-13 timed out waiting for `load`.
+- English pages are `/`, `/legal-notice` and the 14 detail pages. French pages are `/fr`, `/fr/mentions-legales` and their 14 twins. `DETAIL_PAGES` in `features.mjs` lists them. A check that names both locales runs the journey once per locale.
+- A page counts as open at `DOMContentLoaded`. Each page carries its own CSS (and the home pages their JavaScript), and the `load` event also waits for the PostHog script from another host. One production drive on 2026-11-13 timed out waiting for `load`.
 - Canonical links, alternates, the sitemap and the www redirect name `https://antoinelaborderie.com` on every target, including a local instance.
 
 ## Proof and skip reporting
@@ -41,10 +41,13 @@ Keep implementation details out of the map. Name only user paths, stable handles
 ## Features
 
 - [Home page](./home.md) covers the English and French home pages, their navigation, services, contact links, social preview and the page without JavaScript.
-- [Home page interactions](./interactions.md) covers the capability filter, the selected work index, the scroll highlight, project details and the pointer light.
+- [Home page interactions](./interactions.md) covers the selected work index, the scroll highlight, project details, the workflow animation and the absence of a pointer light.
+- [Detail pages](./detail-pages.md) covers the 28 case study, offer, profile and guide pages and the links between them.
+- [Push to prod demo](./demo.md) covers the simulated release dialog on the home pages.
+- [Project enquiry](./enquiry.md) covers the form that prepares an email.
 - [Legal notice](./legal-notice.md) covers both legal pages and the links between them and the home pages.
 - [Redirects](./redirects.md) covers old links, trailing slashes, query strings and the www host.
 - [Not found](./not-found.md) covers the bilingual 404 page for pages and static files.
-- [Crawlers and assets](./crawlers-and-assets.md) covers robots.txt, the sitemap, the favicon, static files, compression and cache and transport headers.
-- [Analytics](./analytics.md) covers cookieless PostHog on the home pages and its absence everywhere else.
+- [Crawlers and assets](./crawlers-and-assets.md) covers robots.txt, the 32-page sitemap, the favicon, static files, compression and cache and transport headers.
+- [Analytics](./analytics.md) covers cookieless PostHog on the home and detail pages, its events, and its absence from the legal and 404 pages.
 - [Build and deploy](./build-and-deploy.md) covers the CI commands, the Docker image, the deploy pipeline on `main` and the release that production serves.
