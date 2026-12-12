@@ -210,6 +210,10 @@ test("mobile visitors can exit the demo at any time without opening contact", as
     await dialog.locator('[data-do="skip"]').tap();
     await dialog.locator('[data-do="contact"]').tap();
     await page.waitForFunction(() => window.events.some(([name]) => name === "demo_contact_clicked"));
+    assert.ok(await page.locator("#brief textarea").evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return document.activeElement === el && box.top >= 0 && box.bottom <= innerHeight;
+    }));
     assert.deepEqual(await page.evaluate(() => window.events), [
       ["demo_started"], ["demo_exited"],
       ["demo_started"], ["demo_skipped"], ["demo_result_viewed"], ["demo_exited"],

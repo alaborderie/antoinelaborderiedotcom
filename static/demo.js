@@ -225,7 +225,7 @@
       case "replay": start(); break;
       case "contact":
         dialog.close("contact");
-        document.querySelector("#contact").scrollIntoView();
+        document.querySelector("#brief").scrollIntoView();
         document.querySelector("#brief textarea").focus({ preventScroll: true });
         break;
     }
