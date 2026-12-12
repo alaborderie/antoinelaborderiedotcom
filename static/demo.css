@@ -257,7 +257,7 @@ body:has(#production-demo[open]) .automation * { animation-play-state: paused; }
 .cinema .demo-primary:hover { background: #e0ffb3; }
 .editor-grid { display: grid; grid-template-columns: 30% minmax(0, 1fr); background: #0a1312; }
 .source, .file-tree { font: clamp(.72rem, 1.25vw, .93rem)/1.8 var(--mono); }
-.source { height: clamp(11rem, 35vh, 20rem); overflow: hidden; color: #e3efe9; }
+.source { --editor-height: clamp(11rem, 35vh, 20rem); height: var(--editor-height); overflow: hidden; color: #e3efe9; }
 .source-lines { white-space: pre; padding: 1rem 0; }
 .source span { color: #739387; display: inline-block; padding: 0 1.2rem; }
 .source b { color: #bf9aff; }
@@ -424,7 +424,10 @@ body:has(#production-demo[open]) .automation * { animation-play-state: paused; }
     radial-gradient(#292638 1px, transparent 1px) center / 21px 21px, #0c0c14;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .source-lines { will-change: transform; }
+  .source-lines { animation: code-scroll var(--duration) linear forwards; }
+  @keyframes code-scroll {
+    90%, 100% { transform: translateY(min(0px, var(--editor-height) - 100%)); }
+  }
   .editor .file-tree div, .tickets > div, .released .filters, .released .route-map {
     animation: attach .5s var(--ease);
   }

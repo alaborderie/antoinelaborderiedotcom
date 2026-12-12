@@ -44,6 +44,8 @@
   let frame;
   let previousTime;
   let opening = [];
+  let jobRows;
+  let completedJobs;
   let selected = 0;
   let filter = "all";
 
@@ -92,8 +94,7 @@
     chapters[index].style.setProperty("--progress", `${fraction * 100}%`);
     // With reduced motion the visitor can inspect the completed state of each chapter.
     const progress = reduced.matches ? 1 : fraction;
-    if (!reduced.matches && (index === 1 || index === 2)) scrollCode(progress);
-    if (index === 3 || index === 6 || index === 7) updateJobs(progress);
+    if (jobRows.length) updateJobs(progress);
     if (index === 5) typePrompt(progress);
   }
 
@@ -123,6 +124,8 @@
     find('[data-do="skip"]').hidden = index === last;
     find(".back-to-site").hidden = index !== last;
     stage.innerHTML = render();
+    jobRows = stage.querySelectorAll(".job");
+    completedJobs = -1;
     if (!reduced.matches) enterScene(from);
     find(".show-body").scrollTop = 0;
     if (hadFocus || !dialog.contains(document.activeElement)) toggle.focus({ preventScroll: true });
@@ -191,6 +194,7 @@
     playback(false);
     clearOpening();
     stage.replaceChildren();
+    jobRows = null;
     if (!document.querySelector("#contact").contains(document.activeElement)) {
       launch.focus({ preventScroll: true });
     }
@@ -296,16 +300,10 @@
       <div class="panel-top"><span class="code-symbol">⑂</span> relay-api <span>/</span> main <code>${infra ? "k8s + pipelines" : "dotnet-boilerplate"}</code></div>
       <div class="editor-grid">
         <div class="file-tree">▾ relay-api${tree}</div>
-        <div class="source"><div class="source-lines">${code}</div></div>
+        <div class="source" style="--duration: ${steps[index][0]}s"><div class="source-lines">${code}</div></div>
       </div>
       <div class="console-bar"><span>$</span> ${infra ? "git push origin main" : "git commit -m 'Initial scaffold'"}<b>▊</b></div>
     </div>`;
-  }
-
-  function scrollCode(progress) {
-    const lines = find(".source-lines");
-    const distance = lines.offsetHeight - lines.parentNode.clientHeight;
-    lines.style.transform = `translateY(${-Math.max(0, distance) * Math.min(progress * 1.1, 1)}px)`;
   }
 
   function jobs(entries) {
@@ -347,15 +345,17 @@
   }
 
   function updateJobs(progress) {
-    const rows = stage.querySelectorAll(".job");
+    const rows = jobRows;
     const duration = index === 3 ? .85 : .72;
     const done = Math.floor(Math.min(progress / duration, 1) * rows.length);
-    if (index === 3) {
+    if (index === 3 && (done !== completedJobs || done === 2)) {
       // The registry hands the image to the deployment workflow after the third job.
       const transfer = Math.min(1, Math.max(0, progress * rows.length / duration - 2));
       find(".image-box").style.transform = `translateX(${(transfer - 1) * 55}px)`;
       find(".pods").style.opacity = done >= rows.length - 1 ? 1 : .15;
     }
+    if (completedJobs === done) return;
+    completedJobs = done;
     rows.forEach((row, i) => {
       const status = done > i ? "done" : done === i ? "current" : "pending";
       if (row.dataset.status === status) return;
