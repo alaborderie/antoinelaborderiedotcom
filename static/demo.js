@@ -121,6 +121,7 @@
     find('[data-do="previous"]').disabled = index === 0;
     find('[data-do="next"]').disabled = index === last;
     find('[data-do="skip"]').hidden = index === last;
+    find(".back-to-site").hidden = index !== last;
     stage.innerHTML = render();
     if (!reduced.matches) enterScene(from);
     find(".show-body").scrollTop = 0;

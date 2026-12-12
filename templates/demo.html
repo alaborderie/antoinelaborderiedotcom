@@ -4,7 +4,7 @@
       <strong id="demo-name"><span aria-hidden="true">▶</span> Push to prod</strong>
       <span class="show-tag">Simulation</span>
       <span class="show-clock">{% if is_french %}Temps simulé{% else %}Simulated time{% endif %} <output role="presentation"></output></span>
-      <button type="button" data-do="close" autofocus aria-label="{% if is_french %}Fermer la démo{% else %}Close demo{% endif %}">×</button>
+      <button type="button" data-do="close" autofocus><span aria-hidden="true">×</span> {% if is_french %}Quitter la démo{% else %}Exit demo{% endif %}</button>
     </header>
     <div class="show-body">
       <div class="show-copy" aria-live="polite" aria-atomic="true">
@@ -20,6 +20,7 @@
       <div class="show-track"></div>
       <button type="button" data-do="next" aria-label="{% if is_french %}Étape suivante{% else %}Next step{% endif %}">→</button>
       <button type="button" data-do="skip">{% if is_french %}Voir l’app{% else %}Try app{% endif %} ↗</button>
+      <button type="button" data-do="close" class="back-to-site" hidden><span aria-hidden="true">←</span> {% if is_french %}Retour au site{% else %}Back to site{% endif %}</button>
     </footer>
   </div>
 </dialog>

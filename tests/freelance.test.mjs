@@ -172,3 +172,35 @@ test("Push to prod builds only the requested resources and releases two usable f
     await page.close();
   }
 });
+
+test("mobile visitors can exit the demo at any time without opening contact", async (t) => {
+  const { base, browser } = await launchSite(t);
+  for (const [home, width, back, exit] of [
+    ["/fr", 320, "Retour au site", "Quitter la démo"],
+    ["/", 390, "Back to site", "Exit demo"],
+  ]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    });
+    await page.route("**/*", (route) =>
+      route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
+    );
+    await page.goto(base + home);
+    const dialog = page.locator("#production-demo");
+    for (const last of [false, true]) {
+      await page.locator(".launch").tap();
+      if (last) await dialog.locator('[data-do="skip"]').tap();
+      const button = dialog.getByRole("button", { name: last ? back : exit, exact: true });
+      assert.ok(await button.isVisible(), last ? back : exit);
+      const box = await button.boundingBox();
+      assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= 640);
+      assert.ok(box.x >= 0 && box.x + box.width <= width);
+      await button.tap();
+      await dialog.waitFor({ state: "hidden" });
+      assert.ok(await page.locator(".launch").evaluate((el) => document.activeElement === el));
+      assert.ok(await page.locator(".launch").evaluate((el) => el.getBoundingClientRect().top < innerHeight));
+      assert.equal(page.url(), base + home);
+    }
+    await page.close();
+  }
+});

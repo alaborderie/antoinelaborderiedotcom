@@ -102,7 +102,16 @@ body:has(#production-demo[open]) .automation * { animation-play-state: paused; }
   line-height: 1;
   border-radius: 50%;
 }
-.show-bar button { font-size: 1.65rem; border: 1px solid var(--rule); }
+.show-bar button, .show-controls .back-to-site {
+  padding: .6rem .9rem;
+  font-size: .9rem;
+  font-weight: bold;
+  white-space: nowrap;
+  border-radius: .55rem;
+  border: 1px solid #72887c;
+}
+.show-bar button span { font-size: 1.15rem; vertical-align: -.05em; }
+.show-controls .back-to-site { color: var(--mint); border-color: currentColor; }
 .show-bar button:hover, .show-controls button:not(:disabled):hover { background-color: #263d33; }
 .show-body {
   display: flex;
@@ -153,6 +162,9 @@ body:has(#production-demo[open]) .automation * { animation-play-state: paused; }
 @media (max-width: 650px), (max-height: 630px) {
   .show-bar, .show-controls { gap: .25rem; padding-inline: .55rem; }
   .show-bar strong { font-size: .98rem; }
+  .show-bar button, .show-controls .back-to-site { padding-inline: .55rem; font-size: .8rem; }
+  .show-bar { padding-top: max(.25rem, env(safe-area-inset-top)); }
+  .show-clock { margin-right: .25rem; }
   .show-tag { font-size: .62rem; }
   .show-clock { font-size: 0; }
   .show-clock output { font-size: .78rem; }
@@ -162,8 +174,14 @@ body:has(#production-demo[open]) .automation * { animation-play-state: paused; }
   .show-copy h2 { font-size: clamp(1.6rem, 6.9vw, 2.05rem); }
   .show-copy p { font-size: .9rem; line-height: 1.4; }
   .show-kicker { font-size: .66rem; }
-  .show-controls, .show-bar { padding-block: .25rem; }
+  .show-controls { padding-block: .25rem; }
+  .show-bar { padding-bottom: .25rem; }
   .show-controls { padding-bottom: max(.25rem, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 430px) {
+  .show-tag { display: none; }
+  .show-bar strong span { display: none; }
 }
 
 /* Backstage, repository and infrastructure */
