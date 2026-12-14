@@ -1,10 +1,11 @@
 # Home page interactions
 
-The home page reacts to the visitor. The index beside the case studies marks the project being read, the accent color follows the section in view, then the project in view, and a meter under the index shows how far through the three projects the visitor is. Project details open in place. A workflow drawing animates, can be paused, and stops when it leaves the screen. Only the details and the jump from an index link work without JavaScript. Nothing follows the pointer.
+The experience index shows an icon and a short description for each mission. The current mission and section follow the visitor as they scroll. Visitors can expand project details and browse six offers by dragging the carousel or using its buttons. Without JavaScript, the mission links and project details still work and the six offers appear together. The workflow drawing can be paused and stops when it leaves the screen.
 
 ## Sub-features
 
-- `selected-work-index` scrolls to a project from its index link, after which that link is the current one and the meter shows its position.
+- `selected-work-index` checks each mission’s icon and summary and follows its link to the corresponding project.
+- `service-carousel` wraps between offers, drags to the next offer and jumps to an offer by name.
 - `scroll-follows-reading` moves the active scene and the current index link in page order while the visitor scrolls.
 - `work-details` opens and closes the details of a project.
 - `workflow-animation` plays the workflow drawing, pauses it from its button and off screen, and drops every animation under reduced motion.
@@ -15,6 +16,7 @@ The home page reacts to the visitor. The index beside the case studies marks the
 
 - Open `/` or `/fr` in a browser with JavaScript on.
 - Choose `Peaksys`, `HelloWork` or `Royal Canin` in the index beside the case studies (`#projects`), under the label `Experience`.
+- Open `#services` and use the arrows, drag a card or select a dot below the cards.
 - Scroll the page with the wheel, the keyboard or touch.
 - Choose `Explore the system` (`Explorer le système`) or `View practices and stack` under a project.
 - Watch the workflow drawing in the hero and press its play or pause button.
@@ -27,13 +29,14 @@ Preconditions:
 - `$V doctor` reports `healthy`.
 - The browser is the full Chromium build at 1280x800. `workflow-animation` sets motion allowed itself and then switches to reduced motion.
 
-- **Jump from the index.** On a fresh page, scroll another project to the top of the viewport until its link is the current one, then choose `a[data-stage-link="peaksys"]`. Repeat on fresh pages for `hellowork` and `royalcanin`, in both locales. Run `$V drive interactions`, check `selected-work-index`. When the scroll ends, the chosen link is the only one with `aria-current`, `body[data-active-scene]` is `work`, `#scene-<stage>` is in the upper half of the viewport, and `--stage-progress` on `.stage-meter i` is 33%, 67% or 100% for the first, second or third project.
+- **Jump from the index.** On a fresh page, scroll another project to the top of the viewport until its link is the current one, then choose `a[data-stage-link="peaksys"]`. Repeat on fresh pages for `hellowork` and `royalcanin`, in both locales. Run `$V drive interactions`, check `selected-work-index`. Each link has an icon and a mission summary. When the scroll ends, the chosen link is the only one with `aria-current`, `body[data-active-scene]` is `work` and `#scene-<stage>` is in the upper half of the viewport.
+- **Browse the offers.** Check `service-carousel` in both languages with reduced motion. From the first offer, choose the previous arrow to reach the last, then the next arrow to return. Drag the first card toward the card on its left. The second offer comes into focus and the home page stays open. Choose the dot named for the fourth offer. At each step the active heading matches the selected dot’s accessible name.
 - **Scroll to the bottom.** Move the pointer over the page and turn the wheel 200 px at a time to the end, in both locales. Check `scroll-follows-reading`. The sequence of active scenes is `signal`, then `work` with the current link going `peaksys`, `hellowork`, `royalcanin`, then `signal` (services), `flow` (about), `faq`, `guides` and `contact`, with no step backward.
 - **Open project details.** Choose the `summary` of `#scene-peaksys`, then choose it again. Check `work-details`. The `.evidence-grid` becomes visible, then hidden.
 - **Watch the workflow.** Check `workflow-animation`. Under allowed motion `.pipeline .automation` runs animations and `.playback` has `aria-pressed="false"`. The button pauses them (`true`) and resumes them. Scrolling `#scene-peaksys` to the top pauses them, scrolling back resumes them, and emulating reduced motion hides the button and leaves no CSS animation on the page.
 - **Move the pointer.** Move the mouse to (321, 234). Check `no-pointer-light`. No overlay or pointer coordinates appear.
 - **Watch for errors.** Open each locale and scroll to the bottom. Check `no-script-errors`. The page reports no uncaught error and `html` has the classes `studio-no-js studio-js`.
-- **Proof.** `interactions.scroll-follows-reading.en-bottom.png`, `interactions.scroll-follows-reading.fr-bottom.png`, `interactions.work-details.open.png` and `interactions.workflow-animation.running.png`, with the `interactions/` blocks of `run.log`.
+- **Proof.** `interactions.service-carousel.en.png`, `interactions.service-carousel.fr.png`, `interactions.scroll-follows-reading.en-bottom.png`, `interactions.scroll-follows-reading.fr-bottom.png`, `interactions.work-details.open.png` and `interactions.workflow-animation.running.png`, with the `interactions/` blocks of `run.log`.
 
 ## Gotchas
 

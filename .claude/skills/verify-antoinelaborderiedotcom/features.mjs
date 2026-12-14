@@ -234,22 +234,52 @@ const interactions = {
       async run(t) {
         await eachLocale(async (lang, locale) => {
           const current = (page) => page.locator("[data-stage-link][aria-current]").evaluateAll((links) => links.map((link) => link.dataset.stageLink));
-          for (const [index, stage] of ["peaksys", "hellowork", "royalcanin"].entries()) {
+          for (const stage of ["peaksys", "hellowork", "royalcanin"]) {
             const page = await t.page();
             await page.open(locale.home);
             const elsewhere = stage === "peaksys" ? "royalcanin" : "peaksys";
             await page.evaluate((id) => document.querySelector(`#scene-${id}`).scrollIntoView({ block: "start", behavior: "instant" }), elsewhere);
             await t.until(async () => (await current(page)).join() === elsewhere, `the ${elsewhere} link to be current before the click`);
             await scrollSettled(t, page);
-            await page.locator(`a[data-stage-link="${stage}"]`).click();
+            const link = page.locator(`a[data-stage-link="${stage}"]`);
+            assert.ok(await link.locator("svg use").isVisible(), `${stage} has a mission icon`);
+            assert.ok((await link.locator("small").innerText()).trim(), `${stage} has a mission summary`);
+            await link.click();
             await t.until(async () => (await current(page)).join() === stage, `the ${stage} link to be the only current one`);
             await scrollSettled(t, page);
             assert.ok(Math.abs((await page.locator(`#scene-${stage}`).boundingBox()).y) < 400, `#scene-${stage} is at the top of the viewport`);
             assert.equal(await page.locator("body").getAttribute("data-active-scene"), "work");
-            const progress = await page.locator(".stage-meter i").evaluate((bar) => parseFloat(bar.style.getPropertyValue("--stage-progress")));
-            assert.equal(Math.round(progress), Math.round(((index + 1) / 3) * 100), "the stage meter shows the position in the index");
           }
-          t.note(`${lang}: from another project, each stage link scrolls to its project, becomes the only current link and moves the meter`);
+          t.note(`${lang}: each mission has an icon and summary, scrolls to its project and becomes the only current link`);
+        });
+      },
+    },
+    {
+      id: "service-carousel",
+      async run(t) {
+        await eachLocale(async (lang, locale) => {
+          const page = await t.page({ reducedMotion: "reduce" });
+          await page.open(locale.home);
+          const services = page.locator("#services");
+          const cards = services.locator("article");
+          const titles = await cards.locator("h3").allTextContents();
+          const active = services.locator('article:not([aria-hidden])');
+          const check = async (index) => {
+            assert.equal(await active.locator("h3").innerText(), titles[index]);
+            assert.equal(await services.locator("button[aria-current]").getAttribute("aria-label"), titles[index]);
+          };
+          await check(0);
+          await services.getByRole("button", { name: lang === "fr" ? "Offre précédente" : "Previous service" }).click();
+          await check(5);
+          await services.getByRole("button", { name: lang === "fr" ? "Offre suivante" : "Next service" }).click();
+          await check(0);
+          await active.dragTo(cards.last());
+          await check(1);
+          assert.equal(pathOf(page), locale.home);
+          await services.getByRole("button", { name: titles[3], exact: true }).click();
+          await check(3);
+          t.note(`${lang}: arrows wrap, dragging left selects the next offer without navigating, and the dot selects ${titles[3]}`);
+          await t.shot(page, lang);
         });
       },
     },
