@@ -1,6 +1,6 @@
 ---
 name: verify-antoinelaborderiedotcom
-description: Drive antoinelaborderie.com the way a visitor, a crawler and the deploy pipeline do, and keep the proof. Launches the real release binary or the Docker image of this checkout, or reads production, then runs the feature map in `features/` over HTTP and in Chromium. Use to prove a change to pages, routes, redirects, client script, analytics, build or deployment, and as the target of /maintain-verification-skill. The three other verify-* skills are formal checks of one property each and have no feature map.
+description: Drive antoinelaborderie.com the way a visitor, a crawler and the deploy pipeline do, and keep the proof. Launches the real release binary or the Docker image of this checkout, or reads production, then runs the feature map in `features/` over HTTP and in Chromium: the home pages, the 28 detail pages, the Push to prod demo, the enquiry form, redirects, crawlers, analytics and deployment. Use to prove a change to pages, routes, redirects, client script, analytics, build or deployment, and as the target of /maintain-verification-skill. The three other verify-* skills are formal checks of one property each and have no feature map.
 ---
 
 # verify-antoinelaborderiedotcom
@@ -22,8 +22,8 @@ $V drive all --target prod   # production, GET requests only
 
 | Target | What runs | Address | Use it for |
 |---|---|---|---|
-| `local` | `target/release/antoinelaborderiedotcom`, unmodified, from the repository root | `http://127.0.0.1:3000` | The default. Also runs the CI commands. |
-| `image` | The image `Dockerfile` builds, the same build the `deploy` job pushes | `http://127.0.0.1:<random port>` | A change to `Dockerfile`, `.dockerignore` or `static/`, or when port 3000 is taken. |
+| `local` | `target/release/antoinelaborderiedotcom`, unmodified, from the repository root | `http://127.0.0.1:<free port>` | The default. Also runs the CI commands. |
+| `image` | The image `Dockerfile` builds, the same build the `deploy` job pushes | `http://127.0.0.1:<random port>` | A change to `Dockerfile`, `.dockerignore` or `static/`. |
 | `prod` | `https://antoinelaborderie.com` | | After a merge to `main`, and in every maintenance pass. Read-only. |
 
 A full pass is `drive all` on `local`, then `drive all --target prod`. Add `image` when the diff touches the image. A check that does not run on the current target prints `N/A` and counts as not run, never as passed.
@@ -34,19 +34,19 @@ A full pass is `drive all` on `local`, then `drive all --target prod`. Add `imag
 
 1. Refuses when `instance.json` already records an instance. Run `cleanup` first.
 2. Runs `npm ci` when `node_modules/playwright-core` is missing, and `npx playwright-core install chromium` when the full Chromium build is missing. Set `CHROME=/path/to/chrome` to use another full Chromium.
-3. `local`: refuses when something already listens on port 3000, runs `cargo build --release`, then starts the binary detached with the repository root as working directory. `image`: runs `docker build`, then `docker run --detach --publish 127.0.0.1::3000`. Both start the server with `POSTHOG_KEY=phc_verify_placeholder`, which replaces any value in your environment, so the home pages carry the PostHog snippet.
-4. Records the instance in `target/verify-antoinelaborderiedotcom/instance.json`.
+3. `local`: runs `cargo build --release`, picks a free port, then starts the binary detached with the repository root as working directory and `LISTEN_ADDR=127.0.0.1:<port>`. `image`: runs `docker build`, then `docker run --detach --publish 127.0.0.1::3000`. Both start the server with `POSTHOG_KEY=phc_verify_placeholder` and no `CALENDLY_URL`, which replace any value in your environment, so the pages carry the PostHog snippet and the enquiry form proposes a time.
+4. Records the instance, with its port for `local`, in `target/verify-antoinelaborderiedotcom/instance.json`.
 5. Waits until `GET /` and `GET /static/styles.css` both answer 200, then prints the address. The second request proves the process found `static/`, which it reads from its working directory at run time. When the instance never answers, `launch` runs `cleanup` and fails.
 
 The site has no database, no seed data and no login. Needs: `cargo`, Node 22 or later, and for `image` a working `docker`. A cold `launch` took 13 s for `local` and 18 s for `image` on jarvis with warm caches.
 
-Isolation. The binary binds `0.0.0.0:3000` and has no port setting, so one `local` instance runs per machine and it is reachable from the network while it runs. `launch` never stops a process it did not start. Each checkout records one instance, so two worktrees can each run an `image` instance at the same time.
+Isolation. A `local` instance listens on a free port of `127.0.0.1` only, so it never collides with another process on port 3000 and is not reachable from the network. `launch` never stops a process it did not start. Each checkout records one instance, so two worktrees can each run a `local` or an `image` instance at the same time.
 
 ## Doctor
 
 `$V doctor` is read-only and exits non-zero when the instance is not worth driving. Run it before the first drive and after any drive that failed in a way you did not expect.
 
-- `local`: the recorded process is alive, its executable is `target/release/antoinelaborderiedotcom`, its working directory is the repository root, port 3000 belongs to it, and the binary is newer than `src/`, `templates/`, `static/main.js`, `static/styles.css`, `static/favicon.svg`, `Cargo.toml` and `Cargo.lock`. Templates, CSS and JavaScript are compiled into the binary, so an edit to any of them makes the instance stale. Run `cleanup`, then `launch`.
+- `local`: the recorded process is alive, its executable is `target/release/antoinelaborderiedotcom`, its working directory is the repository root, its port belongs to it, and the binary is newer than `src/`, `templates/`, `static/main.js`, `static/styles.css`, `static/demo.js`, `static/demo.css`, `static/favicon.svg`, `Cargo.toml` and `Cargo.lock`. Templates, CSS and JavaScript, the demo included, are compiled into the binary, so an edit to any of them makes the instance stale. Run `cleanup`, then `launch`.
 - `image`: the container runs from the image this run built, with `/app` as working directory, the checkout is still at the commit the image was built from, and no build input, file of `static/`, `Dockerfile` or `.dockerignore` changed after the build.
 - Both, and `--target prod`: `GET /` answers 200 with this site's canonical link.
 
@@ -58,7 +58,7 @@ Isolation. The binary binds `0.0.0.0:3000` and has no port setting, so one `loca
 - Browser checks use Playwright with Chromium at 1280x800, one fresh browser context per check. They click real links and buttons by ARIA role and name, `href`, or the `data-*` attributes the client script reads.
 - The feature files in `features/` describe each journey and the end state that proves it. Read `features/README.md` first.
 
-The driver never sends anything but GET requests to the site. In the browser it lets the PostHog script load and answers every request to `eu.i.posthog.com` itself, so no drive adds a page view to the analytics project, on any target.
+The driver never sends anything but GET requests to the site. The enquiry form's `mailto:` navigation is caught in the browser and goes nowhere. In the browser it lets the PostHog script load and answers every request to `eu.i.posthog.com` itself, so no drive adds a page view to the analytics project, on any target.
 
 ## Evidence
 
@@ -88,4 +88,5 @@ Proof standards for a claim that a feature works:
 - PostHog drops page views from automated browsers. The SDK checks `navigator.webdriver` and the `HeadlessChrome` brand. The driver starts the full Chromium build with `--disable-blink-features=AutomationControlled` and removes `Headless` from the user agent, so the SDK behaves as it does for a visitor. The headless shell that `npm test` uses cannot drive the analytics checks.
 - The analytics checks need outbound HTTPS to `eu-assets.i.posthog.com`. Without it they fail with a timeout that names the SDK.
 - Chromium 156.0.8078.4, the build pinned by `playwright-core` 1.64.1, can crash the page when a second stage link is clicked on the same page after the first smooth scroll. Chromium 158.0.8127.18 and Firefox 157 run the same clicks without a crash, and so does Chromium 156 with reduced motion. The `selected-work-index` check opens a fresh page for each link for that reason. A `Target crashed` error anywhere else is new information.
-- `launch --target local` fails when port 3000 is busy. Use `--target image` and leave the other process alone.
+- Port 3000 may be taken by someone's own `cargo run`. `launch --target local` does not use it, and the driver never touches that process.
+- A check that clicks the demo, a contact link or the enquiry form makes the page post an event to the stubbed PostHog endpoint. The driver answers it itself, so nothing reaches the project, on `prod` too. The only requests the driver sends to the site are GET.

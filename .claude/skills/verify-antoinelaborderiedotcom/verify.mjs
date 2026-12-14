@@ -15,11 +15,10 @@ const WORK = path.join(ROOT, "target/verify-antoinelaborderiedotcom");
 const RUNS = path.join(WORK, "runs");
 const INSTANCE = path.join(WORK, "instance.json");
 const BINARY = path.join(ROOT, "target/release/antoinelaborderiedotcom");
-const PORT = 3000;
 // Not a real key. It turns the home pages' analytics on so the checks have a
 // snippet to drive; the driver answers every request to eu.i.posthog.com itself.
 const POSTHOG_KEY = "phc_verify_placeholder";
-const BUILD_INPUTS = ["src", "templates", "static/main.js", "static/styles.css", "static/favicon.svg", "Cargo.toml", "Cargo.lock"];
+const BUILD_INPUTS = ["src", "templates", "static/main.js", "static/styles.css", "static/demo.js", "static/demo.css", "static/favicon.svg", "Cargo.toml", "Cargo.lock"];
 const IMAGE_INPUTS = [...BUILD_INPUTS, "static", "Dockerfile", ".dockerignore"];
 
 const USAGE = `usage: verify.mjs <command>
@@ -99,11 +98,16 @@ function pidAlive(pid) {
   }
 }
 
-function portBusy(port) {
-  return new Promise((resolve) => {
-    const socket = net.connect(port, "127.0.0.1");
-    socket.once("connect", () => (socket.destroy(), resolve(true)));
-    socket.once("error", () => resolve(false));
+// The binary reads LISTEN_ADDR, so a local instance takes a free loopback port
+// and never collides with whatever already listens on 3000.
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
   });
 }
 
@@ -126,16 +130,13 @@ async function ready(base) {
 const TARGETS = {
   local: {
     async launch(dir) {
-      if (await portBusy(PORT)) {
-        const owner = sh("ss", ["-ltnpH", `sport = :${PORT}`]).out;
-        throw new Error(`port ${PORT} is already in use; this app cannot bind another port. Owner: ${owner || "unknown"}. Use --target image, or stop that process yourself.`);
-      }
       console.log("cargo build --release");
       must("cargo", ["build", "--release"]);
+      const port = await freePort();
       const log = fs.openSync(path.join(dir, "server.log"), "a");
-      const child = spawn(BINARY, [], { cwd: ROOT, detached: true, stdio: ["ignore", log, log], env: { ...process.env, POSTHOG_KEY } });
+      const child = spawn(BINARY, [], { cwd: ROOT, detached: true, stdio: ["ignore", log, log], env: { ...process.env, POSTHOG_KEY, CALENDLY_URL: "", LISTEN_ADDR: `127.0.0.1:${port}` } });
       child.unref();
-      return { pid: child.pid, base: `http://127.0.0.1:${PORT}` };
+      return { pid: child.pid, port, base: `http://127.0.0.1:${port}` };
     },
     doctor(instance) {
       const link = (name) => {
@@ -150,7 +151,7 @@ const TARGETS = {
         [`process ${instance.pid} is alive`, pidAlive(instance.pid)],
         [`process runs ${path.relative(ROOT, BINARY)}`, link("exe") === BINARY],
         ["process works from the repository root", link("cwd") === ROOT],
-        [`port ${PORT} belongs to that process`, sh("ss", ["-ltnpH", `sport = :${PORT}`]).out.includes(`pid=${instance.pid},`)],
+        [`port ${instance.port} belongs to that process`, sh("ss", ["-ltnpH", `sport = :${instance.port}`]).out.includes(`pid=${instance.pid},`)],
         [`binary is newer than its inputs (newest: ${newest.file})`, fs.statSync(BINARY).mtimeMs >= newest.mtime],
       ];
     },
@@ -361,10 +362,10 @@ function makeToolkit({ base, target, dir, name, notes, contexts, browser, userAg
       if (res.status) throw new Error(`git show origin/main:${name} exited ${res.status}`);
       return res.stdout;
     },
-    async page({ js = true } = {}) {
-      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: js, userAgent });
+    async page({ js = true, viewport = { width: 1280, height: 800 }, ...options } = {}) {
+      const context = await browser.newContext({ viewport, javaScriptEnabled: js, userAgent, ...options });
       contexts.push(context);
-      const seen = { errors: [], analytics: [], events: [] };
+      const seen = { errors: [], analytics: [], events: [], bodies: [] };
       await context.route((url) => url.hostname.endsWith("posthog.com"), (route) => {
         const url = new URL(route.request().url());
         seen.analytics.push(`${url.host}${url.pathname}`);
@@ -376,6 +377,7 @@ function makeToolkit({ base, target, dir, name, notes, contexts, browser, userAg
         try {
           payload = body && JSON.parse(body[0] === 0x1f && body[1] === 0x8b ? zlib.gunzipSync(body) : body);
         } catch {}
+        if (payload) seen.bodies.push(JSON.stringify(payload));
         if (payload) seen.events.push(...(payload.batch ?? [payload]).map((event) => event.event).filter(Boolean));
         return route.fulfill({ status: 200, contentType: "application/json", body: '{"status":"Ok"}' });
       });
