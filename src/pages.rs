@@ -56,13 +56,13 @@ pub static PAGES: &[[Page; 2]] = &[
     [
         Page {
             path: "/work/peaksys",
-            title: "Peaksys · Updating 1,700+ repositories",
-            summary: "At Cdiscount’s technology subsidiary, I work on developer tooling, from the Backstage portal to Shepherd, which manages updates across more than 1,700 repositories.",
+            title: "Peaksys · Updating 9,000 repositories",
+            summary: "At Peaksys, Cdiscount’s technology subsidiary, I work on Shepherd. It maintains all 9,000 of the company’s repositories across Azure DevOps and GitHub.",
             sections: &[
                 ("One change, many codebases",
                 "A shared convention changes. How do you identify the services it affects, apply the change and let each team review it? Repeating the same edit by hand makes it hard to see what is left."),
                 ("Where Shepherd fits",
-                "Shepherd centralizes repository management and updates. My work at Peaksys also covers Backstage plugins, a service catalog and project templates. These tools address two different needs. Existing repositories need updates, while new services can start with the current conventions."),
+                "Shepherd centralizes updates across the company’s repositories. I also work on Backstage plugins, the service catalog and project templates that help teams follow current conventions from the start."),
                 ("What I would check for your migration",
                 "I would start with a sample of repositories that differ in age, build tools and ownership. Before extending the rollout, we would check the proposed changes, test results and recovery procedure with the owners."),
             ],
@@ -70,13 +70,13 @@ pub static PAGES: &[[Page; 2]] = &[
         },
         Page {
             path: "/fr/realisations/peaksys",
-            title: "Peaksys · Mettre à jour plus de 1 700 dépôts",
-            summary: "Chez Peaksys, filiale tech de Cdiscount, je travaille sur les outils des développeurs, du portail Backstage à Shepherd, qui gère les mises à jour de plus de 1 700 dépôts.",
+            title: "Peaksys · Mettre à jour 9 000 dépôts",
+            summary: "Chez Peaksys, filiale tech de Cdiscount, je travaille sur Shepherd. Cet outil maintient les 9 000 dépôts de l’entreprise, répartis entre Azure DevOps et GitHub.",
             sections: &[
                 ("Un changement, plusieurs équipes à coordonner",
                 "Une convention commune évolue. Quels services sont concernés ? Qui peut valider la modification ? Quand chaque équipe répète le même changement à la main, il devient difficile de savoir ce qui reste à faire."),
                 ("Le rôle de Shepherd",
-                "Shepherd centralise la gestion et la mise à jour des dépôts. Chez Peaksys, je travaille aussi sur les plugins Backstage, le catalogue de services et les modèles de projets. Les deux approches se complètent. On peut faire évoluer le parc existant et donner aux nouveaux projets les bonnes conventions dès leur création."),
+                "Shepherd centralise les mises à jour des dépôts de l’entreprise. Je travaille aussi sur les plugins Backstage, le catalogue de services et les modèles de projets. Ces modèles permettent aux équipes d’appliquer les conventions en vigueur dès la création d’un service."),
                 ("Comment aborder votre migration ?",
                 "Je commencerais par un échantillon de dépôts d’âges différents, avec plusieurs chaînes de compilation et responsables. Avant de généraliser la transformation, nous vérifierions ensemble les modifications proposées, les tests et la procédure de retour en arrière."),
             ],
