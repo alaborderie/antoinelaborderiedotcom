@@ -55,6 +55,7 @@
     {% include "analytics.html" %}
   </head>
   <body data-locale="{{ lang }}">
+    {% include "content/icons.svg" %}
     {% if is_french %}{% include "content/fr.html" %}{% else %}{% include
     "content/en.html" %}{% endif %}
     {% include "demo.html" %}

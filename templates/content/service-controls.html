@@ -1,0 +1,12 @@
+<div class="service-controls" hidden>
+  <button type="button" class="previous" aria-label="{% if is_french %}Offre précédente{% else %}Previous service{% endif %}">←</button>
+  <div class="service-dots"></div>
+  <button type="button" class="next" aria-label="{% if is_french %}Offre suivante{% else %}Next service{% endif %}">→</button>
+  <button type="button" class="rotation" aria-label="{% if is_french %}Défilement automatique{% else %}Automatic rotation{% endif %}" aria-pressed="true">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+      <path class="pause" d="M8 5v14m8-14v14"/>
+      <path class="play" d="M6 4v16l13-8Z"/>
+    </svg>
+  </button>
+  <span class="service-status" aria-live="polite" aria-atomic="true"></span>
+</div>

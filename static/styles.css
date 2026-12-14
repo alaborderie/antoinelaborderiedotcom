@@ -297,15 +297,16 @@ button {
   color: var(--ink);
 }
 .services {
+  overflow: clip;
   background: var(--ink-2);
 }
 .services-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
-  gap: 2rem;
-  margin: 3rem 0;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
 }
 .concept-section > h2,
 .services-heading h2,
@@ -315,32 +316,158 @@ button {
   letter-spacing: -0.05em;
   margin: 0;
 }
-.services-heading p,
-.services-grid p {
+.services-heading p, .service-cards p {
+  margin: 0;
   color: var(--muted);
 }
-.services-grid {
+.service-cards {
   display: grid;
+  gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
 }
-.services-grid article {
-  padding: 2rem;
-  border-bottom: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+.service-cards article {
+  --accent: var(--signal);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: clamp(1.5rem, 2.5vw, 2.4rem);
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--ink));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 10%, #10221b), var(--ink) 80%);
 }
-.service-number {
-  color: var(--signal);
-  font-family: ui-monospace, monospace;
+.service-cards article:nth-child(3n+2) { --accent: var(--cyan); }
+.service-cards article:nth-child(3n) { --accent: var(--orange); }
+.service-cards article::before {
+  position: absolute;
+  right: 8%;
+  width: 36%;
+  color: var(--accent);
 }
-.services-grid h3 {
-  margin: 1.5rem 0 1rem;
+.service-cards .icon {
+  color: var(--accent);
+  font-size: 1.9rem;
+  stroke-width: 1.4;
+}
+.service-cards h3 {
+  margin: 1.75rem 0 1rem;
+  font-size: clamp(1.4rem, 2.1vw, 1.95rem);
+  letter-spacing: -.04em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.service-cards p { margin-bottom: 1.5rem; }
+.service-cards .text-link {
+  margin-top: auto;
+  color: var(--accent);
+}
+.service-cards .text-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+}
+.service-cards .text-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Keep the track as tall as the longest offer in each language. */
+.service-cards.is-carousel {
+  grid-template-columns: min(81vw, clamp(21rem, 32vw, 27rem));
+  justify-content: center;
+  --spread: 111%;
+  perspective: 80rem;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.is-carousel article {
+  --distance: max(var(--offset), calc(-1 * var(--offset)));
+  --tilt: clamp(-1, var(--offset), 1);
+  transform: translateX(calc(var(--offset) * var(--spread)))
+    translateZ(calc(min(var(--distance), 2) * -13rem))
+    rotateY(calc(var(--tilt) * -34deg));
+  opacity: min(calc(1 - .27 * var(--distance)), calc(.73 * (2 - var(--distance))));
+  z-index: calc(3 - var(--distance));
+  transition-property: none;
+  grid-area: 1 / 1;
+  box-shadow: 0 1.5rem 2.8rem -1.6rem #000b;
+}
+.is-carousel [data-position="0"] {
+  border-color: var(--accent);
+}
+.is-carousel article, .is-carousel .text-link::after { cursor: grab; }
+.is-carousel.is-dragging article, .is-carousel.is-dragging .text-link::after {
+  cursor: grabbing;
+  transition: none;
+}
+.is-carousel article[aria-hidden] a { pointer-events: none; }
+.is-carousel article[data-away] { pointer-events: none; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .is-carousel:not(.is-dragging) article:not([data-away]):hover {
+    scale: 1.055;
+    opacity: 1;
+    border-color: var(--accent);
+  }
+}
+.service-controls:not([hidden]), .service-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 560px) {
+  .service-cards.is-carousel { --spread: 107%; }
+}
+.service-controls {
+  margin-top: 2.5rem;
+  gap: clamp(.25rem, 1.5vw, 1rem);
+}
+.service-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
   font-size: 1.4rem;
-  line-height: 1.25;
+  background: transparent;
+  color: var(--paper);
+  padding: 0;
+  cursor: pointer;
 }
-.services-grid p {
-  margin: 0;
+.service-controls button:is(:hover, :focus-visible) {
+  color: var(--signal);
+  border-color: currentColor;
+}
+.service-dots button {
+  width: clamp(1.5rem, 4vw, 2rem);
+  border: none;
+}
+.service-dots button::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border-radius: 1rem;
+  background: currentColor;
+  opacity: .45;
+  transition: width .3s;
+}
+.service-dots [aria-current]::after {
+  width: 1.2rem;
+  background: var(--signal);
+  opacity: 1;
+}
+.service-controls .rotation { font-size: 1rem; }
+.rotation[aria-pressed="true"] .play,
+.rotation[aria-pressed="false"] .pause,
+.service-controls button[hidden] { display: none; }
+.service-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .page-nav {
   grid-template-columns: 1fr auto;
@@ -388,63 +515,73 @@ button {
   border-top: 1px solid var(--line);
   isolation: isolate;
 }
+.icon {
+  width: 1.3em;
+  height: 1.3em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.project-stage > h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.project-stage > h2::after {
+  width: 20%;
+  color: var(--scene);
+}
+.project-stage > h2::after,
+.service-cards article::before {
+  content: "";
+  height: 2rem;
+  background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 0 0 / 10px 10px;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
 .stage-layout {
   display: grid;
-  grid-template-columns: minmax(12rem, 0.32fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  margin-top: 4rem;
+  grid-template-columns: minmax(14rem, .36fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(1.75rem, 4vw, 4rem);
 }
 .stage-index {
   position: sticky;
   top: 7rem;
   height: max-content;
-  display: flex;
-  flex-direction: column;
-}
-.stage-index > p {
-  margin: 0 0 1.5rem;
-  color: var(--muted);
-  font:
-    700 0.65rem/1 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
 }
 .stage-index a {
+  --local: var(--signal);
   display: flex;
-  gap: 1rem;
-  padding: 0.9rem 0;
+  align-items: start;
+  gap: .75rem;
+  padding: 1.45rem 0;
   border-bottom: 1px solid var(--line);
+  font-size: clamp(1.1rem, 1.65vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.3;
   color: var(--muted);
-  transition:
-    color 0.3s,
-    padding 0.3s;
+  transition: color .25s, border-color .25s;
 }
-.stage-index a span {
-  font:
-    700 0.62rem/2 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
+.stage-index a:first-child { padding-top: 0; }
+.stage-index [data-stage-link="hellowork"] { --local: var(--cyan); }
+.stage-index [data-stage-link="royalcanin"] { --local: var(--orange); }
+.stage-index .icon, .stage-index a:is(.is-active, :hover, :focus-visible) {
+  color: var(--local);
 }
-.stage-index a.is-active {
-  color: var(--scene);
-  padding-left: 0.5rem;
-}
-.stage-meter {
-  height: 10rem;
-  width: 1px;
-  margin: 2rem 0 0;
-  background: var(--line);
-}
-.stage-meter i {
+.stage-index a.is-active { border-color: var(--local); }
+.stage-index small {
   display: block;
-  height: var(--stage-progress, 33%);
-  background: var(--scene);
-  transition: height 0.6s var(--ease);
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .94rem;
+  font-weight: 400;
+  letter-spacing: normal;
 }
+.stage-index .is-active small { color: var(--paper); }
 .stage-scenes {
   display: grid;
   gap: 1.4rem;
@@ -630,7 +767,20 @@ details[open] summary span {
     grid-template-columns: 1fr;
   }
   .stage-index {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .6rem;
+    position: static;
+  }
+  .stage-index a {
+    flex-direction: column;
+    padding: 0 0 .75rem;
+    font-size: clamp(.85rem, 3.5vw, 1.15rem);
+    gap: .4rem;
+  }
+  .stage-index small {
+    font-size: clamp(.75rem, 2.6vw, .9rem);
+    overflow-wrap: anywhere;
   }
   .work-scene {
     min-height: auto;
@@ -668,15 +818,6 @@ details[open] summary span {
     transition-duration: 0.01ms !important;
   }
 }
-
-.services-grid article {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-}
-.services-grid p { margin-bottom: 1.25rem; }
-.services-grid .text-link { margin-top: auto; color: var(--signal); }
-.services-grid article:hover { background: #1b2b21; }
 
 .profile {
   display: grid;
@@ -752,8 +893,10 @@ details[open] summary span {
   .threshold .actions { animation-delay: .16s; }
   .pipeline { animation-delay: .12s; }
 
+  .is-carousel article {
+    transition: transform .6s var(--ease), opacity .4s, scale .3s var(--ease), border-color .3s;
+  }
   .work-scene.entered .work-heading,
-  .services-grid article.entered > *,
   .profile.entered > div,
   .method li.entered,
   details[open] > :not(summary) {
@@ -769,9 +912,7 @@ details[open] summary span {
     animation: trace 1.35s var(--ease) both;
   }
   .entered .stat::after { animation: propagate 1.6s .12s var(--ease) backwards; }
-  .services-grid article.entered p { animation-delay: .08s; }
-  .services-grid article.entered a { animation-delay: .14s; }
-  .services-grid article, .guides a, .button-primary, .guides a span,
+  .guides a, .button-primary, .guides a span,
   .featured a span, summary span {
     transition: color .25s, background-color .25s, translate .3s var(--ease), rotate .3s var(--ease);
   }
