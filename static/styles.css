@@ -379,31 +379,33 @@ button {
   --spread: 111%;
   perspective: 80rem;
   touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .is-carousel article {
+  --distance: max(var(--offset), calc(-1 * var(--offset)));
+  --tilt: clamp(-1, var(--offset), 1);
+  transform: translateX(calc(var(--offset) * var(--spread)))
+    translateZ(calc(min(var(--distance), 2) * -13rem))
+    rotateY(calc(var(--tilt) * -34deg));
+  opacity: min(calc(1 - .27 * var(--distance)), calc(.73 * (2 - var(--distance))));
+  z-index: calc(3 - var(--distance));
   transition-property: none;
   grid-area: 1 / 1;
   box-shadow: 0 1.5rem 2.8rem -1.6rem #000b;
 }
 .is-carousel [data-position="0"] {
-  z-index: 2;
   border-color: var(--accent);
 }
-.is-carousel article[aria-hidden] {
-  --side: 1;
-  transform: translateX(calc(var(--side) * var(--spread))) translateZ(-13rem) rotateY(calc(var(--side) * -34deg));
-  opacity: .73;
-  cursor: pointer;
+.is-carousel article, .is-carousel .text-link::after { cursor: grab; }
+.is-carousel.is-dragging article, .is-carousel.is-dragging .text-link::after {
+  cursor: grabbing;
+  transition: none;
 }
-.is-carousel article[data-position^="-"] { --side: -1; }
 .is-carousel article[aria-hidden] a { pointer-events: none; }
-.is-carousel article[data-away] {
-  transform: translateX(calc(var(--side) * 155%)) translateZ(-22rem) rotateY(calc(var(--side) * -55deg));
-  opacity: 0;
-  pointer-events: none;
-}
+.is-carousel article[data-away] { pointer-events: none; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .is-carousel article:not([data-away]):hover {
+  .is-carousel:not(.is-dragging) article:not([data-away]):hover {
     scale: 1.055;
     opacity: 1;
     border-color: var(--accent);

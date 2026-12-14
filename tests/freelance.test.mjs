@@ -266,6 +266,49 @@ test("mission links and service carousel work in both languages", async (t) => {
   }
 });
 
+test("dragging service cards follows the mouse and snaps without opening links", async (t) => {
+  const { base, browser } = await launchSite(t);
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  await page.route("https://**", (route) => route.abort());
+  await page.goto(base + "/#services");
+  const cards = page.locator(".service-cards article");
+  const first = cards.first();
+  const box = await first.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 120, y, { steps: 6 });
+  assert.ok((await first.boundingBox()).x < box.x - 60);
+  assert.equal(await first.getAttribute("data-position"), "0");
+  await page.mouse.up();
+  assert.equal(await cards.nth(1).getAttribute("data-position"), "0");
+  assert.equal(page.url(), base + "/#services");
+
+  // Pull the previous card in from the left, then wrap past the first offer.
+  const left = await first.boundingBox();
+  await page.mouse.move(left.x + left.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y, { steps: 8 });
+  await page.mouse.up();
+  assert.equal(await first.getAttribute("data-position"), "0");
+  await page.mouse.down();
+  await page.mouse.move(x + 150, y, { steps: 5 });
+  await page.mouse.up();
+  assert.equal(await cards.last().getAttribute("data-position"), "0");
+
+  // A short drag springs back. A fresh click must still follow the link.
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y);
+  await page.mouse.up();
+  assert.equal(await cards.last().getAttribute("data-position"), "0");
+  assert.equal(page.url(), base + "/#services");
+  await page.mouse.click(x, y);
+  await page.waitForURL(base + "/full-stack-developer", { timeout: 3000 });
+});
+
 test("swiping a mobile service changes cards without opening the link", async (t) => {
   const { base, browser } = await launchSite(t);
   const page = await browser.newPage({
@@ -276,6 +319,13 @@ test("swiping a mobile service changes cards without opening the link", async (t
   const cdp = await page.context().newCDPSession(page);
   const box = await page.locator('[data-position="0"]').boundingBox();
   const y = box.y + box.height / 2;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 280, y }] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 160, y }] });
+  const first = page.locator(".service-cards article").first();
+  assert.ok((await first.boundingBox()).x < box.x - 60);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  assert.equal((await first.boundingBox()).x, box.x);
+
   for (const [type, x] of [["touchStart", 280], ["touchMove", 160], ["touchMove", 90], ["touchEnd"]]) {
     await cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x ? [{ x, y }] : [] });
   }
