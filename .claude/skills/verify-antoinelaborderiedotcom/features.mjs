@@ -284,6 +284,59 @@ const interactions = {
       },
     },
     {
+      id: "service-rotation",
+      async run(t) {
+        await eachLocale(async (lang, locale) => {
+          const page = await t.page({ reducedMotion: "no-preference" });
+          // A controllable clock proves the 7 second turns and the holds without waiting them out.
+          await page.clock.install();
+          await page.open(locale.home);
+          const services = page.locator("#services");
+          const titles = await services.locator("article h3").allTextContents();
+          const selected = () => services.locator("button[aria-current]").getAttribute("aria-label");
+          const rotation = services.getByRole("button", { name: lang === "fr" ? "Défilement automatique" : "Automatic rotation" });
+          const turns = async (index, what) => {
+            await page.clock.runFor(7000);
+            assert.equal(await selected(), titles[index], what);
+          };
+          const holds = async (index, what) => {
+            await page.clock.runFor(15000);
+            assert.equal(await selected(), titles[index], what);
+          };
+          const leave = () => page.mouse.move(5, 10);
+          await services.locator(".service-cards").evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+          // The IntersectionObserver that starts the timer runs on a real frame, not on the clock.
+          await page.waitForTimeout(500);
+          assert.equal(await selected(), titles[0]);
+          await turns(1, "the cards turn by themselves");
+          await services.locator("article:not([aria-hidden])").hover();
+          await holds(1, "a hovering pointer holds the offer");
+          await leave();
+          await turns(2, "the cards turn again when the pointer leaves");
+          await rotation.click();
+          await leave();
+          assert.equal(await rotation.getAttribute("aria-pressed"), "false");
+          await holds(2, "the pause button holds the offer");
+          await rotation.click();
+          await leave();
+          assert.equal(await rotation.getAttribute("aria-pressed"), "true");
+          await turns(3, "the play button restarts the turns");
+          await page.keyboard.press("ArrowRight");
+          await holds(4, "the right arrow key selects the next offer and stops the turns");
+          assert.equal(await rotation.getAttribute("aria-pressed"), "false");
+          await page.keyboard.press("ArrowLeft");
+          assert.equal(await selected(), titles[3], "the left arrow key selects the previous offer");
+          const side = services.locator('article[data-position="1"]');
+          const { width, height } = await side.boundingBox();
+          await side.click({ position: { x: width - 30, y: height / 2 } });
+          assert.equal(await selected(), titles[4], "a click on a side card selects it");
+          assert.equal(pathOf(page), locale.home, "a click on a side card opens no page");
+          await t.shot(page, lang);
+          t.note(`${lang}: turns every 7 s, holds under the pointer and when paused, arrow keys and a side card select without leaving the page`);
+        });
+      },
+    },
+    {
       id: "scroll-follows-reading",
       async run(t) {
         await eachLocale(async (lang, locale) => {
@@ -466,8 +519,8 @@ const detailPages = {
 };
 
 const DEMO = {
-  en: { exit: "Exit demo", back: "Back to site", build: /Create a \.NET app/ },
-  fr: { exit: "Quitter la démo", back: "Retour au site", build: null },
+  en: { exit: "Exit demo", back: "Back to site" },
+  fr: { exit: "Quitter la démo", back: "Retour au site" },
 };
 
 // The demo is a dialog on the home pages. Under reduced motion it starts paused

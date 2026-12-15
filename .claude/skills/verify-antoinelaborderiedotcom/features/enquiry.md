@@ -1,12 +1,12 @@
 # Project enquiry
 
-At the end of each home page a visitor describes a project in a short form (project, budget, deadline, and a proposed time when no booking link is configured) and the page opens a prepared email in their mail client. There is no server side: the form never posts, and a plain email link and a Malt link stay available for visitors without JavaScript. A booking link to a 20-minute call replaces the time proposal when the server has `CALENDLY_URL`.
+At the end of each home page a visitor describes a project in a short form (project, budget, deadline, and a proposed time when no booking link is configured) and the page opens a prepared email in their mail client. There is no server side: the form never posts, and a plain email link, a Malt link and any booking link stay available for visitors without JavaScript. A booking link to a 20-minute call replaces the time proposal when the server has `CALENDLY_URL`.
 
 ## Sub-features
 
-- `brief-form` shows the form with JavaScript on, shows either the booking link or the time field, and leaves only the email link without JavaScript.
+- `brief-form` shows the form with JavaScript on, shows either the booking link or the time field, and hides it without JavaScript while the email link stays.
 - `brief-validation` refuses an empty project and a time in the past.
-- `brief-mailto` builds the email draft from the typed values in the page's language and sends nothing to any server.
+- `brief-mailto` builds the email draft from the typed values in the page's language and sends no typed value to any server.
 
 ## How to get to it (user POV)
 
@@ -22,7 +22,7 @@ Preconditions:
 
 - **Look at the form.** Run `$V drive enquiry`, check `brief-form`. In both locales `form#brief` is visible with `textarea[name=project]` (required), `budget` and `deadline`. Either `a.booking` holds an `https://calendly.com/...` link and there is no `slot` field, or there is one `input[type=datetime-local][name=slot]`. The plain `mailto:` link `a.final-primary` is there. With JavaScript off the form is hidden and the email link is visible.
 - **Submit nothing.** Check `brief-validation`. Press `Prepare email` with an empty project: the field is invalid, no submit event fires and the address stays `/`. With a time in 2000 the field is invalid too.
-- **Prepare the email.** Check `brief-mailto`, in both locales with the time zone `Europe/Paris`. Type `React & IA ? #1`, `2 500 €`, `Juin` and `2099-04-04T15:00`, then submit. The browser navigates to a `mailto:` URL for the address of the page's email link, with the subject `Freelance project` (`Projet freelance`), and a body that holds every typed value, `Deadline · Juin` (`Échéance · Juin`) and `Proposed time · 2099-04-04 15:00 (Europe/Paris)` (`Créneau proposé · ...`). The page stays where it is, no request goes to the site or any other host, and no typed value reaches PostHog.
+- **Prepare the email.** Check `brief-mailto`, in both locales with the time zone `Europe/Paris`. Type `React & IA ? #1`, `2 500 €`, `Juin` and `2099-04-04T15:00`, then submit. The browser navigates to a `mailto:` URL for the address of the page's email link, with the subject `Freelance project` (`Projet freelance`), and a body that holds every typed value, `Deadline · Juin` (`Échéance · Juin`) and `Proposed time · 2099-04-04 15:00 (Europe/Paris)` (`Créneau proposé · ...`). The page stays where it is, no request goes to the site or any host other than PostHog, and no typed value reaches it.
 - **Proof.** `enquiry.brief-form.en.png` and `enquiry.brief-form.fr.png`, with the `enquiry/` blocks of `run.log`.
 
 ## Gotchas
