@@ -24,7 +24,7 @@ Preconditions:
 
 - **Open a missing page.** Open `/missing`, then `/fr/missing`. Run `$V drive not-found`, check `not-found-page`. Each answers 404 with `Cache-Control: no-store`, `html[lang]` of `en` then `fr`, a `robots` meta of `noindex`, and both `Page not found` and `Page introuvable` in the main content. The link `Back to home` leads to `/`, and `Retour à l’accueil` leads to `/fr`.
 - **Change language.** On `/missing`, choose `Accueil en français`. On `/fr/missing`, choose `Home in English`. Check `not-found-other-language`. The address becomes `/fr`, then `/`.
-- **Trim a detail URL.** Request `/work`, `/work/missing`, `/guides`, `/fr/guides`, `/fr/realisations` and `/fr/guides/missing`. Check `not-found-trimmed-urls`. Each answers 404 with `Cache-Control: no-store` and `html[lang]` `en` for the first three and `fr` for the others. Only the exact detail paths and their trailing-slash forms are pages.
+- **Trim a detail URL.** Request `/work`, `/work/missing`, `/guides`, `/fr/guides`, `/fr/realisations` and `/fr/guides/missing`. Check `not-found-trimmed-urls`. Each answers 404 with `Cache-Control: no-store` and `html[lang]` `en` for the first three and `fr` for the others. Only the exact detail paths are pages. Their trailing-slash forms [redirect](./redirects.md) to them.
 - **Request a missing file.** Request `/static/missing.css` and `/static/fr/missing.css`. Check `not-found-static`. Each answers 404 as `text/html; charset=utf-8` with `Cache-Control: no-store`, in English then in French.
 - **Proof.** `not-found.not-found-page.en.png` and `not-found.not-found-page.fr.png`, with the `not-found/` blocks of `run.log`.
 
