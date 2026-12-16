@@ -1083,6 +1083,11 @@ const crawlersAndAssets = {
         for (const [route, cache] of [["/", HTML_CACHE], ["/fr", HTML_CACHE], ["/legal-notice", HTML_CACHE], ["/fr/mentions-legales", HTML_CACHE], ["/robots.txt", HTML_CACHE], ["/en", HTML_CACHE], ["/work/peaksys", HTML_CACHE], ["/fr/guides/roi-ia", HTML_CACHE], ["/sitemap.xml", HTML_CACHE], ["/static/styles.css", ASSET_CACHE], ["/static/demo.js", ASSET_CACHE], ["/missing", "no-store"]]) {
           const res = await t.get(route);
           assert.equal(res.headers["strict-transport-security"], HSTS, route);
+          assert.equal(res.headers["x-content-type-options"], "nosniff", route);
+          assert.equal(res.headers["x-frame-options"], "DENY", route);
+          assert.equal(res.headers["referrer-policy"], "strict-origin-when-cross-origin", route);
+          assert.equal(res.headers["permissions-policy"], "camera=(), microphone=(), geolocation=()", route);
+          assert.match(res.headers["content-security-policy"], /frame-ancestors 'none'/, route);
           assert.equal(res.headers["cache-control"], cache, route);
         }
       },

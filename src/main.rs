@@ -2,7 +2,7 @@ mod pages;
 use askama::Template;
 use axum::{
     extract::{OriginalUri, Request, State},
-    http::{header, uri::Authority, HeaderValue, StatusCode},
+    http::{header, uri::Authority, HeaderName, HeaderValue, StatusCode},
     middleware::{self, Next},
     response::{Html, IntoResponse, Redirect, Response},
     routing::get,
@@ -17,6 +17,19 @@ const SITE_URL: &str = "https://antoinelaborderie.com";
 const LAST_MODIFIED: &str = "2026-12-14";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
 const ASSET_VERSION: &str = "2026-12-14-2";
+const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
+    ("x-content-type-options", "nosniff"),
+    ("x-frame-options", "DENY"),
+    ("referrer-policy", "strict-origin-when-cross-origin"),
+    (
+        "permissions-policy",
+        "camera=(), microphone=(), geolocation=()",
+    ),
+    (
+        "content-security-policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.posthog.com; connect-src 'self' https://*.posthog.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    ),
+];
 
 #[derive(Template)]
 #[template(path = "index.html")]
@@ -182,6 +195,12 @@ async fn http_policy(request: Request, next: Next) -> Response {
         header::STRICT_TRANSPORT_SECURITY,
         HeaderValue::from_static("max-age=31536000"),
     );
+    for (name, value) in PUBLIC_SECURITY_HEADERS {
+        response.headers_mut().insert(
+            HeaderName::from_static(name),
+            HeaderValue::from_static(value),
+        );
+    }
     let cache = if response.status().is_client_error() || response.status().is_server_error() {
         "no-store"
     } else if is_static {
@@ -680,6 +699,63 @@ mod tests {
             );
             assert_eq!(headers[header::CACHE_CONTROL], cache, "{path}");
         }
+    }
+
+    #[tokio::test]
+    async fn sends_baseline_security_headers_on_every_response() {
+        for path in [
+            "/",
+            "/fr",
+            "/legal-notice",
+            "/robots.txt",
+            "/sitemap.xml",
+            "/favicon.ico",
+            "/static/styles.css",
+            "/en",
+            "/missing",
+            "/static/missing.css",
+        ] {
+            let (_, headers, _) = request(path).await;
+            for (name, expected) in [
+                ("x-content-type-options", "nosniff"),
+                ("x-frame-options", "DENY"),
+                ("referrer-policy", "strict-origin-when-cross-origin"),
+                (
+                    "permissions-policy",
+                    "camera=(), microphone=(), geolocation=()",
+                ),
+            ] {
+                assert_eq!(
+                    headers.get(name).and_then(|value| value.to_str().ok()),
+                    Some(expected),
+                    "{path}: {name}"
+                );
+            }
+            let csp = headers
+                .get("content-security-policy")
+                .and_then(|value| value.to_str().ok())
+                .unwrap_or_default();
+            assert!(csp.contains("default-src 'self'"), "{path}: {csp}");
+            assert!(csp.contains("frame-ancestors 'none'"), "{path}: {csp}");
+            assert!(csp.contains("object-src 'none'"), "{path}: {csp}");
+        }
+
+        let response = app(Settings::default())
+            .oneshot(
+                Request::get("/fr?source=www")
+                    .header(header::HOST, "www.antoinelaborderie.com")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::MOVED_PERMANENTLY);
+        assert_eq!(response.headers()["x-content-type-options"], "nosniff");
+        assert_eq!(response.headers()["x-frame-options"], "DENY");
+        assert!(response.headers()["content-security-policy"]
+            .to_str()
+            .unwrap()
+            .contains("frame-ancestors 'none'"));
     }
 
     #[tokio::test]
