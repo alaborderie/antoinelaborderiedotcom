@@ -405,13 +405,20 @@ function option(args, name) {
   return index === -1 ? undefined : args[index + 1];
 }
 
-const COMMANDS = { launch, doctor, drive, list, cleanup };
 const [command, ...args] = process.argv.slice(2);
-if (!COMMANDS[command]) {
-  console.error(USAGE);
-  process.exit(2);
+async function main() {
+  switch (command) {
+    case "launch": await launch(args); break;
+    case "doctor": await doctor(args); break;
+    case "drive": await drive(args); break;
+    case "list": await list(); break;
+    case "cleanup": await cleanup(); break;
+    default:
+      console.error(USAGE);
+      process.exitCode = 2;
+  }
 }
-COMMANDS[command](args).catch((error) => {
+main().catch((error) => {
   console.error(`verify: ${error.message}`);
-  process.exit(1);
+  process.exitCode = 1;
 });

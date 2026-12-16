@@ -1030,6 +1030,11 @@ const crawlersAndAssets = {
         for (const [route, cache] of [["/", HTML_CACHE], ["/fr", HTML_CACHE], ["/legal-notice", HTML_CACHE], ["/fr/mentions-legales", HTML_CACHE], ["/robots.txt", HTML_CACHE], ["/en", HTML_CACHE], ["/work/peaksys", HTML_CACHE], ["/fr/guides/roi-ia", HTML_CACHE], ["/sitemap.xml", HTML_CACHE], ["/static/styles.css", ASSET_CACHE], ["/static/demo.js", ASSET_CACHE], ["/missing", "no-store"]]) {
           const res = await t.get(route);
           assert.equal(res.headers["strict-transport-security"], HSTS, route);
+          assert.equal(res.headers["x-content-type-options"], "nosniff", route);
+          assert.equal(res.headers["x-frame-options"], "DENY", route);
+          assert.equal(res.headers["referrer-policy"], "strict-origin-when-cross-origin", route);
+          assert.equal(res.headers["permissions-policy"], "camera=(), microphone=(), geolocation=()", route);
+          assert.match(res.headers["content-security-policy"], /frame-ancestors 'none'/, route);
           assert.equal(res.headers["cache-control"], cache, route);
         }
       },
@@ -1190,7 +1195,14 @@ const buildAndDeploy = {
           assert.ok(live.bytes.equals(t.originMain(file)), `${file} differs from origin/main`);
         }
         const source = t.originMain("src/main.rs").toString();
-        const constant = (name) => source.match(new RegExp(`const ${name}: &str = "(.*?)";`))[1];
+        const constant = (name) => {
+          const prefix = `const ${name}: &str = "`;
+          const declaration = source.split("\n").find((line) => line.startsWith(prefix));
+          assert.ok(declaration, `${name} declaration in origin/main`);
+          const value = declaration.slice(prefix.length);
+          assert.ok(value.endsWith('";'), `${name} declaration in origin/main`);
+          return value.slice(0, -2);
+        };
         const homePage = await t.get("/");
         assert.ok(homePage.text.includes(`/static/og-image.png?v=${constant("ASSET_VERSION")}"`), "ASSET_VERSION of origin/main");
         const sitemap = await t.get("/sitemap.xml");

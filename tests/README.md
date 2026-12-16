@@ -15,4 +15,6 @@ The active target remains selected while it is in the observer's reading band. O
 
 The mobile enquiry test uses Cargo to run the rendered site on an ephemeral loopback port. It blocks external requests, follows the featured case study to the contact form in both languages and checks the requested mailto URL and the analytics event arguments. It does not send an email.
 
+The static security checks guard the container's base tags, non-root user and healthcheck, environment-based SSH password handoff in the deployment workflow, and the absence of HTML sink assignments in the demo script.
+
 The Push to prod test steps through the local simulation in both languages with reduced motion. It checks the namespace and optional resources, the live map and filter releases, replay, keyboard dismissal and the absence of network requests during the demo.

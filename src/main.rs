@@ -2,7 +2,7 @@ mod pages;
 use askama::Template;
 use axum::{
     extract::{OriginalUri, Request, State},
-    http::{header, uri::Authority, HeaderValue, StatusCode},
+    http::{header, uri::Authority, HeaderName, HeaderValue, StatusCode},
     middleware::{self, Next},
     response::{Html, IntoResponse, Redirect, Response},
     routing::get,
@@ -17,6 +17,19 @@ const SITE_URL: &str = "https://antoinelaborderie.com";
 const LAST_MODIFIED: &str = "2026-12-14";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
 const ASSET_VERSION: &str = "2026-12-14-2";
+const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
+    ("x-content-type-options", "nosniff"),
+    ("x-frame-options", "DENY"),
+    ("referrer-policy", "strict-origin-when-cross-origin"),
+    (
+        "permissions-policy",
+        "camera=(), microphone=(), geolocation=()",
+    ),
+    (
+        "content-security-policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.posthog.com; connect-src 'self' https://*.posthog.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    ),
+];
 
 #[derive(Template)]
 #[template(path = "index.html")]
@@ -182,6 +195,12 @@ async fn http_policy(request: Request, next: Next) -> Response {
         header::STRICT_TRANSPORT_SECURITY,
         HeaderValue::from_static("max-age=31536000"),
     );
+    for (name, value) in PUBLIC_SECURITY_HEADERS {
+        response.headers_mut().insert(
+            HeaderName::from_static(name),
+            HeaderValue::from_static(value),
+        );
+    }
     let cache = if response.status().is_client_error() || response.status().is_server_error() {
         "no-store"
     } else if is_static {
@@ -197,8 +216,44 @@ async fn http_policy(request: Request, next: Next) -> Response {
     response
 }
 
+fn healthcheck() -> bool {
+    use std::io::{Read, Write};
+    use std::time::Duration;
+
+    let listen = std::env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".into());
+    let addr = match listen.rsplit_once(':') {
+        Some((host, port)) if host == "0.0.0.0" || host == "[::]" => {
+            format!("127.0.0.1:{port}")
+        }
+        _ => listen,
+    };
+    let Ok(mut stream) = std::net::TcpStream::connect(addr.as_str()) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
+    if stream
+        .write_all(b"GET /robots.txt HTTP/1.0\r\nHost: localhost\r\n\r\n")
+        .is_err()
+    {
+        return false;
+    }
+    let mut response = [0u8; 64];
+    let Ok(read) = stream.read(&mut response) else {
+        return false;
+    };
+    String::from_utf8_lossy(&response[..read])
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().nth(1))
+        == Some("200")
+}
+
 #[tokio::main]
 async fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--healthcheck") {
+        std::process::exit(if healthcheck() { 0 } else { 1 });
+    }
     let addr = std::env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".into());
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     println!(
@@ -679,6 +734,45 @@ mod tests {
                 "{path}"
             );
             assert_eq!(headers[header::CACHE_CONTROL], cache, "{path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn sends_baseline_security_headers_on_every_response() {
+        for path in [
+            "/",
+            "/fr",
+            "/legal-notice",
+            "/robots.txt",
+            "/sitemap.xml",
+            "/static/styles.css",
+            "/en",
+            "/missing",
+            "/static/missing.css",
+        ] {
+            let (_, headers, _) = request(path).await;
+            for (name, expected) in [
+                ("x-content-type-options", "nosniff"),
+                ("x-frame-options", "DENY"),
+                ("referrer-policy", "strict-origin-when-cross-origin"),
+                (
+                    "permissions-policy",
+                    "camera=(), microphone=(), geolocation=()",
+                ),
+            ] {
+                assert_eq!(
+                    headers.get(name).and_then(|value| value.to_str().ok()),
+                    Some(expected),
+                    "{path}: {name}"
+                );
+            }
+            let csp = headers
+                .get("content-security-policy")
+                .and_then(|value| value.to_str().ok())
+                .unwrap_or_default();
+            assert!(csp.contains("default-src 'self'"), "{path}: {csp}");
+            assert!(csp.contains("frame-ancestors 'none'"), "{path}: {csp}");
+            assert!(csp.contains("object-src 'none'"), "{path}: {csp}");
         }
     }
 

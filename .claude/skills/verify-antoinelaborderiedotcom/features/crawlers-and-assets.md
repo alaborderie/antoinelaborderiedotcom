@@ -9,7 +9,7 @@ Search engines read `robots.txt` and a sitemap of the 32 indexable pages. Browse
 - `favicon` serves an SVG icon at `/favicon.ico`.
 - `static-files` serves every file of `static/` with a one-day cache lifetime.
 - `compression` answers with Brotli or gzip when asked.
-- `transport-and-cache-policy` sends HSTS on every answer, five minutes of cache for pages and redirects, one day for static files and none for errors.
+- `transport-and-cache-policy` sends HSTS and the baseline security headers (`nosniff`, `DENY` framing, strict-origin referrer policy, disabled camera/microphone/geolocation permissions and a CSP that forbids framing and objects) on every answer, five minutes of cache for pages and redirects, one day for static files and none for errors.
 
 ## How to get to it (user POV)
 
@@ -31,7 +31,7 @@ Preconditions:
 - **Fetch the favicon.** Check `favicon`. `/favicon.ico` answers 200 as `image/svg+xml` and the body starts with `<svg`.
 - **Fetch every static file.** Check `static-files`. Each file in `static/` answers 200 at `/static/<name>` with `Cache-Control: public, max-age=86400`. On `local` and `image` the bytes equal the file in the checkout.
 - **Ask for compression.** Request `/` and `/static/styles.css` with `Accept-Encoding: br`, then `gzip`. Check `compression`. `Content-Encoding` is the encoding asked for and `Vary` names `accept-encoding`.
-- **Read the headers.** Check `transport-and-cache-policy`. `/`, `/fr`, both legal pages, `/robots.txt`, `/sitemap.xml`, the redirect `/en`, `/work/peaksys` and `/fr/guides/roi-ia` answer with `Cache-Control: public, max-age=300`, `/static/styles.css` and `/static/demo.js` with `public, max-age=86400` and `/missing` with `no-store`. All carry `Strict-Transport-Security: max-age=31536000`.
+- **Read the headers.** Check `transport-and-cache-policy`. `/`, `/fr`, both legal pages, `/robots.txt`, `/sitemap.xml`, the redirect `/en`, `/work/peaksys` and `/fr/guides/roi-ia` answer with `Cache-Control: public, max-age=300`, `/static/styles.css` and `/static/demo.js` with `public, max-age=86400` and `/missing` with `no-store`. All carry `Strict-Transport-Security: max-age=31536000`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` and a `Content-Security-Policy` with `frame-ancestors 'none'` and `object-src 'none'`.
 - **Proof.** The `crawlers-and-assets/` blocks of `run.log` list every request and status.
 
 ## Gotchas
