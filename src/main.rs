@@ -249,9 +249,13 @@ fn healthcheck() -> bool {
         == Some("200")
 }
 
+fn healthcheck_requested(mut args: impl Iterator<Item = std::ffi::OsString>) -> bool {
+    args.nth(1).as_deref() == Some(std::ffi::OsStr::new("--healthcheck"))
+}
+
 #[tokio::main]
 async fn main() {
-    if std::env::args().nth(1).as_deref() == Some("--healthcheck") {
+    if healthcheck_requested(std::env::args_os()) {
         std::process::exit(if healthcheck() { 0 } else { 1 });
     }
     let addr = std::env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".into());
@@ -641,6 +645,27 @@ mod tests {
             assert!(!body.contains("posthog.init"), "{path}: starts PostHog");
             assert!(!body.contains("phc_"), "{path}: embeds a PostHog key");
             assert!(!body.contains("umami"), "{path}: still loads Umami");
+        }
+    }
+
+    #[test]
+    fn healthcheck_flag_is_read_from_os_arguments() {
+        fn check(values: &[&str]) -> bool {
+            healthcheck_requested(values.iter().map(|value| (*value).into()))
+        }
+        assert!(!check(&["server"]));
+        assert!(!check(&["server", "--other"]));
+        assert!(check(&["server", "--healthcheck"]));
+        assert!(check(&["other-server", "--healthcheck"]));
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStringExt;
+            let invalid = std::ffi::OsString::from_vec(vec![0xff]);
+            let argv = vec![invalid.clone(), "--healthcheck".into()];
+            assert!(healthcheck_requested(argv.into_iter()));
+            let argv = vec!["server".into(), invalid];
+            assert!(!healthcheck_requested(argv.into_iter()));
         }
     }
 
