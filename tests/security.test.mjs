@@ -8,6 +8,7 @@ test("container image is pinned, runs as a non-root user and has a healthcheck",
   const dockerfile = await read("Dockerfile");
   const froms = dockerfile.match(/^FROM\s+.+$/gm) ?? [];
   assert.equal(froms.length, 2);
+  assert.ok(dockerfile.includes("cargo install --locked --path ."), "build with the tested lockfile");
   for (const from of froms) {
     const image = from.trim().split(/\s+/)[1];
     assert.ok(image.includes(":"), `${from} must pin a tag`);

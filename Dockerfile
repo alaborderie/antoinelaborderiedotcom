@@ -1,7 +1,7 @@
-FROM rust:1.85-bookworm AS builder
+FROM rust:1.98-bookworm AS builder
 WORKDIR /usr/src/myapp
 COPY . .
-RUN cargo install --path .
+RUN cargo install --locked --path .
 
 FROM debian:bookworm-slim
 RUN useradd --uid 10001 --user-group --home-dir /app --shell /bin/false app
