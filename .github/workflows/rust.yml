@@ -71,4 +71,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ssh into the vps to kubectl rollout restart
-        run: sshpass -p "${{ secrets.VPS_SSH_PASSWORD }}" ssh -o StrictHostKeyChecking=no ${{ secrets.VPS_SSH_USER }}@${{ secrets.VPS_SSH_IP }} -p ${{ secrets.VPS_SSH_PORT }} 'sudo kubectl rollout restart deployment landing-website'
+        env:
+          SSHPASS: ${{ secrets.VPS_SSH_PASSWORD }}
+          VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
+          VPS_SSH_IP: ${{ secrets.VPS_SSH_IP }}
+          VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
+        run: sshpass -e ssh -o StrictHostKeyChecking=no "$VPS_SSH_USER@$VPS_SSH_IP" -p "$VPS_SSH_PORT" 'sudo kubectl rollout restart deployment landing-website'

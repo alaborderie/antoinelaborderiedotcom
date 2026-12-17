@@ -8,6 +8,15 @@
   const t = (french, english) => fr ? french : english;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const find = (selector) => dialog.querySelector(selector);
+  const parser = new DOMParser();
+  const nodes = (html) => {
+    const parsed = parser.parseFromString(html, "text/html");
+    return [...parsed.body.childNodes].map((node) => document.importNode(node, true));
+  };
+  const element = (html) => {
+    const parsed = parser.parseFromString(html, "text/html");
+    return document.importNode(parsed.body.firstElementChild, true);
+  };
   const stage = find(".show-stage");
   const track = find(".show-track");
   const toggle = find('[data-do="toggle"]');
@@ -123,7 +132,8 @@
     find('[data-do="next"]').disabled = index === last;
     find('[data-do="skip"]').hidden = index === last;
     find(".back-to-site").hidden = index !== last;
-    stage.innerHTML = render();
+    const rendered = render();
+    stage.replaceChildren(...(typeof rendered === "string" ? nodes(rendered) : [rendered]));
     if (index === last && from !== last) {
       dialog.dispatchEvent(new Event("demo:result", { bubbles: true }));
     }
@@ -294,20 +304,33 @@
       "// Relay.Api · Parcel.cs", "public record Parcel(", "    string Id, string City, string Status);",
     ];
     const tree = files.map((name) => `<div>└ ${name}</div>`).join("");
-    const code = lines.map((line, i) => {
-      const escaped = line.replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-      const highlighted = escaped.replace(/("[^"]*"|\b(?:var|using|async|await|return|public|record|kind|steps|run|name|namespace|image|spec)\b)/g,
-        (token) => token.startsWith('"') ? `<i>${token}</i>` : `<b>${token}</b>`);
-      return `<div><span>${pad(i + 1)}</span>${highlighted}</div>`;
-    }).join("");
-    return `<div class="studio-panel editor">
+    const panel = element(`<div class="studio-panel editor">
       <div class="panel-top"><span class="code-symbol">⑂</span> relay-api <span>/</span> main <code>${infra ? "k8s + pipelines" : "dotnet-boilerplate"}</code></div>
       <div class="editor-grid">
         <div class="file-tree">▾ relay-api${tree}</div>
-        <div class="source" style="--duration: ${steps[index][0]}s"><div class="source-lines">${code}</div></div>
+        <div class="source" style="--duration: ${steps[index][0]}s"><div class="source-lines"></div></div>
       </div>
       <div class="console-bar"><span>$</span> ${infra ? "git push origin main" : "git commit -m 'Initial scaffold'"}<b>▊</b></div>
-    </div>`;
+    </div>`);
+    const source = panel.querySelector(".source-lines");
+    const pattern = /("[^"]*"|\b(?:var|using|async|await|return|public|record|kind|steps|run|name|namespace|image|spec)\b)/g;
+    lines.forEach((line, i) => {
+      const row = document.createElement("div");
+      const number = document.createElement("span");
+      number.textContent = pad(i + 1);
+      row.append(number);
+      let cursor = 0;
+      for (const match of line.matchAll(pattern)) {
+        if (match.index > cursor) row.append(line.slice(cursor, match.index));
+        const token = document.createElement(match[0].startsWith('"') ? "i" : "b");
+        token.textContent = match[0];
+        row.append(token);
+        cursor = match.index + match[0].length;
+      }
+      if (cursor < line.length) row.append(line.slice(cursor));
+      source.append(row);
+    });
+    return panel;
   }
 
   function jobs(entries) {
@@ -370,9 +393,7 @@
       const target = find(".release");
       target.classList.add("released");
       // Keep the running app in place and patch only the newly shipped feature.
-      const template = document.createElement("template");
-      template.innerHTML = preview(index - 5);
-      const next = template.content.querySelector(".app-window");
+      const next = element(preview(index - 5));
       const app = target.querySelector(".app-window");
       app.dataset.version = next.dataset.version;
       app.querySelector(".browser-bar").replaceWith(next.querySelector(".browser-bar"));
@@ -509,7 +530,7 @@
       selected = Number(control.dataset.parcel);
     }
     const selector = control.dataset.filter ? `[data-filter="${filter}"]` : `[data-parcel="${selected}"]`;
-    find(".app-window").outerHTML = preview(2);
+    find(".app-window").replaceWith(element(preview(2)));
     find(selector).focus({ preventScroll: true });
   });
 })();

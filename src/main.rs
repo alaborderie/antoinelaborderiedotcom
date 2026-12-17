@@ -216,8 +216,44 @@ async fn http_policy(request: Request, next: Next) -> Response {
     response
 }
 
+fn healthcheck() -> bool {
+    use std::io::{Read, Write};
+    use std::time::Duration;
+
+    let listen = std::env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".into());
+    let addr = match listen.rsplit_once(':') {
+        Some((host, port)) if host == "0.0.0.0" || host == "[::]" => {
+            format!("127.0.0.1:{port}")
+        }
+        _ => listen,
+    };
+    let Ok(mut stream) = std::net::TcpStream::connect(addr.as_str()) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
+    if stream
+        .write_all(b"GET /robots.txt HTTP/1.0\r\nHost: localhost\r\n\r\n")
+        .is_err()
+    {
+        return false;
+    }
+    let mut response = [0u8; 64];
+    let Ok(read) = stream.read(&mut response) else {
+        return false;
+    };
+    String::from_utf8_lossy(&response[..read])
+        .lines()
+        .next()
+        .and_then(|line| line.split_whitespace().nth(1))
+        == Some("200")
+}
+
 #[tokio::main]
 async fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--healthcheck") {
+        std::process::exit(if healthcheck() { 0 } else { 1 });
+    }
     let addr = std::env::var("LISTEN_ADDR").unwrap_or_else(|_| "0.0.0.0:3000".into());
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     println!(
