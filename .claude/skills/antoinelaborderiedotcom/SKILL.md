@@ -73,7 +73,7 @@ One Rust binary serves every page. Askama compiles `templates/` into the binary 
 | `/static/*` | `ServeDir` over `static/` |
 | anything else | Bilingual 404 (`noindex`) |
 
-Response policy in `http_policy`: HSTS `max-age=31536000`; HTML `public, max-age=300`; static assets `public, max-age=86400`; errors `no-store`. Home templates append `?v={ASSET_VERSION}` to CSS, JS, and the Open Graph image.
+Response policy in `http_policy`: HSTS `max-age=31536000`; `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy: camera=(), microphone=(), geolocation=()`; a CSP allowing inline site assets and PostHog while forbidding frames and objects; HTML `public, max-age=300`; static assets `public, max-age=86400`; errors `no-store`. Home templates append `?v={ASSET_VERSION}` to CSS, JS, and the Open Graph image.
 
 ## Page sections
 
