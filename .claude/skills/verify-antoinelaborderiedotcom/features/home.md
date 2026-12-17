@@ -1,6 +1,6 @@
 # Home page
 
-The home page presents Antoine Laborderie's freelance offer in English at `/` and in French at `/fr`. A visitor reads six sections (case studies, services, about, questions, guides, contact), moves between them from the top navigation, switches language, starts the [Push to prod demo](./demo.md), and contacts Antoine through the [enquiry form](./enquiry.md), by email or on Malt. Search engines and link previews get a title, a description, canonical and alternate links, structured data and a social image.
+The home page presents Antoine Laborderie's freelance offer in English at `/` and in French at `/fr`. A visitor reads six sections (case studies, services, about, questions, guides, contact), moves between them from the top navigation (900 px wide and below, it keeps only the brand, the language switch and `Contact`), switches language, starts the [Push to prod demo](./demo.md), and contacts Antoine through the [enquiry form](./enquiry.md), by email or on Malt. Search engines and link previews get a title, a description, canonical and alternate links, structured data and a social image.
 
 ## Sub-features
 

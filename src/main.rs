@@ -745,6 +745,7 @@ mod tests {
             "/legal-notice",
             "/robots.txt",
             "/sitemap.xml",
+            "/favicon.ico",
             "/static/styles.css",
             "/en",
             "/missing",
@@ -774,6 +775,23 @@ mod tests {
             assert!(csp.contains("frame-ancestors 'none'"), "{path}: {csp}");
             assert!(csp.contains("object-src 'none'"), "{path}: {csp}");
         }
+
+        let response = app(Settings::default())
+            .oneshot(
+                Request::get("/fr?source=www")
+                    .header(header::HOST, "www.antoinelaborderie.com")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::MOVED_PERMANENTLY);
+        assert_eq!(response.headers()["x-content-type-options"], "nosniff");
+        assert_eq!(response.headers()["x-frame-options"], "DENY");
+        assert!(response.headers()["content-security-policy"]
+            .to_str()
+            .unwrap()
+            .contains("frame-ancestors 'none'"));
     }
 
     #[tokio::test]
