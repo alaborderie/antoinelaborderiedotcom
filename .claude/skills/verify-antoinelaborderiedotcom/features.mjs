@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -1088,6 +1089,7 @@ const crawlersAndAssets = {
           assert.equal(res.headers["referrer-policy"], "strict-origin-when-cross-origin", route);
           assert.equal(res.headers["permissions-policy"], "camera=(), microphone=(), geolocation=()", route);
           assert.match(res.headers["content-security-policy"], /frame-ancestors 'none'/, route);
+          assert.match(res.headers["content-security-policy"], /object-src 'none'/, route);
           assert.equal(res.headers["cache-control"], cache, route);
         }
       },
@@ -1220,6 +1222,22 @@ const buildAndDeploy = {
           const served = await t.get(`/static/${file}`);
           assert.ok(served.bytes.equals(fs.readFileSync(path.join(t.root, "static", file))), `the image carries static/${file} from this checkout`);
         }
+      },
+    },
+    {
+      id: "image-runs-hardened",
+      targets: ["image"],
+      async run(t) {
+        const inspected = JSON.parse(t.run("docker", ["inspect", t.container]).out)[0];
+        assert.equal(inspected.Config.User, "app", "the image's runtime USER");
+        const id = t.run("docker", ["exec", t.container, "id", "-u"]);
+        assert.equal(id.out, "10001", "the server's uid inside the container");
+        assert.deepEqual(inspected.Config.Healthcheck?.Test, ["CMD", "/usr/local/bin/antoinelaborderiedotcom", "--healthcheck"], "the image's HEALTHCHECK");
+        const health = () => JSON.parse(spawnSync("docker", ["inspect", t.container], { encoding: "utf8" }).stdout)[0].State.Health?.Status;
+        await t.until(() => health() === "healthy", "the container to report healthy", 60000);
+        const probe = t.run("docker", ["exec", t.container, "/usr/local/bin/antoinelaborderiedotcom", "--healthcheck"]);
+        assert.equal(probe.code, 0, `--healthcheck exits 0 against the running server\n${probe.out}`);
+        t.note("container runs as app (uid 10001), the HEALTHCHECK reports healthy and --healthcheck exits 0");
       },
     },
     {
