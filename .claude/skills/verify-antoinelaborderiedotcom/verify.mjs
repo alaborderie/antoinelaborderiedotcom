@@ -302,7 +302,7 @@ async function drive(args) {
         }
         const notes = [];
         const contexts = [];
-        const toolkit = makeToolkit({ base, target, dir, name, notes, contexts, browser, userAgent });
+        const toolkit = makeToolkit({ base, target, dir, name, notes, contexts, browser, userAgent, container: instance?.container });
         let failure = null;
         try {
           await check.run(toolkit);
@@ -330,11 +330,12 @@ async function drive(args) {
   if (count("fail")) process.exitCode = 1;
 }
 
-function makeToolkit({ base, target, dir, name, notes, contexts, browser, userAgent }) {
+function makeToolkit({ base, target, dir, name, notes, contexts, browser, userAgent, container }) {
   const note = (text) => notes.push(text);
   const file = (suffix) => path.join(dir, `${name.replace("/", ".")}.${suffix}`);
   const toolkit = {
     target,
+    container,
     root: ROOT,
     note,
     until,
