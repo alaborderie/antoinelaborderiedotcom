@@ -223,7 +223,7 @@ test("mobile visitors can exit the demo at any time without opening contact", as
   }
 });
 
-test("mission links and service carousel work in both languages", async (t) => {
+test("mission links work and all six offers are readable at once in both languages", async (t) => {
   const { base, browser } = await launchSite(t);
   for (const home of ["/", "/fr"]) {
     const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -238,121 +238,15 @@ test("mission links and service carousel work in both languages", async (t) => {
         hasText: await mission.locator("small").innerText(),
       }).waitFor({ timeout: 3000 });
     }
-    const cards = page.locator(".service-cards article");
-    const active = page.locator('.service-cards [data-position="0"] a');
-    const links = await cards.locator("a").evaluateAll((nodes) => nodes.map((a) => a.href));
-    assert.equal(links.length, 6);
-    assert.ok(await page.locator(".service-controls .rotation").isHidden());
-    await page.locator(".service-controls .previous").click();
-    assert.equal(await active.evaluate((a) => a.href), links.at(-1));
-    await page.locator(".service-controls .next").click();
-    await active.focus();
-    await page.keyboard.press("ArrowRight");
-    assert.equal(await active.evaluate((a) => a.href), links[1]);
-    assert.ok(await active.evaluate((a) => a === document.activeElement));
-    await page.keyboard.press("ArrowLeft");
-    for (const href of links) {
-      assert.equal(await active.evaluate((a) => a.href), href);
-      const left = await page.locator('[data-position="-1"]').boundingBox();
-      const center = await page.locator('[data-position="0"]').boundingBox();
-      const right = await page.locator('[data-position="1"]').boundingBox();
-      assert.ok(left.x + left.width < center.x && center.x + center.width < right.x);
-      await page.locator('[data-position="1"]').click();
-    }
-    await page.locator(".service-dots button").nth(2).click();
-    await active.click();
-    assert.equal(page.url(), links[2]);
+    const links = page.locator(".service-cards article a:visible");
+    assert.equal(await links.count(), 6);
+    assert.equal(await page.locator(".service-cards article[aria-hidden]").count(), 0);
+    const target = await links.nth(4).evaluate((a) => a.href);
+    // The whole offer is the link, not only its label.
+    await page.locator(".service-cards article").nth(4).click();
+    assert.equal(page.url(), target);
     await page.close();
   }
-});
-
-test("dragging service cards follows the mouse and snaps without opening links", async (t) => {
-  const { base, browser } = await launchSite(t);
-  const page = await browser.newPage({ reducedMotion: "reduce" });
-  await page.route("https://**", (route) => route.abort());
-  await page.goto(base + "/#services");
-  const cards = page.locator(".service-cards article");
-  const first = cards.first();
-  const box = await first.boundingBox();
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - 120, y, { steps: 6 });
-  assert.ok((await first.boundingBox()).x < box.x - 60);
-  assert.equal(await first.getAttribute("data-position"), "0");
-  await page.mouse.up();
-  assert.equal(await cards.nth(1).getAttribute("data-position"), "0");
-  assert.equal(page.url(), base + "/#services");
-
-  // Pull the previous card in from the left, then wrap past the first offer.
-  const left = await first.boundingBox();
-  await page.mouse.move(left.x + left.width / 2, y);
-  await page.mouse.down();
-  await page.mouse.move(x, y, { steps: 8 });
-  await page.mouse.up();
-  assert.equal(await first.getAttribute("data-position"), "0");
-  await page.mouse.down();
-  await page.mouse.move(x + 150, y, { steps: 5 });
-  await page.mouse.up();
-  assert.equal(await cards.last().getAttribute("data-position"), "0");
-
-  // A short drag springs back. A fresh click must still follow the link.
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 20, y);
-  await page.mouse.up();
-  assert.equal(await cards.last().getAttribute("data-position"), "0");
-  assert.equal(page.url(), base + "/#services");
-  await page.mouse.click(x, y);
-  await page.waitForURL(base + "/full-stack-developer", { timeout: 3000 });
-});
-
-test("swiping a mobile service changes cards without opening the link", async (t) => {
-  const { base, browser } = await launchSite(t);
-  const page = await browser.newPage({
-    viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: "reduce",
-  });
-  await page.route("https://**", (route) => route.abort());
-  await page.goto(base + "/fr#services");
-  const cdp = await page.context().newCDPSession(page);
-  const box = await page.locator('[data-position="0"]').boundingBox();
-  const y = box.y + box.height / 2;
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 280, y }] });
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 160, y }] });
-  const first = page.locator(".service-cards article").first();
-  assert.ok((await first.boundingBox()).x < box.x - 60);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
-  assert.equal((await first.boundingBox()).x, box.x);
-
-  for (const [type, x] of [["touchStart", 280], ["touchMove", 160], ["touchMove", 90], ["touchEnd"]]) {
-    await cdp.send("Input.dispatchTouchEvent", { type, touchPoints: x ? [{ x, y }] : [] });
-  }
-  assert.equal(page.url(), base + "/fr#services");
-  assert.ok(await page.locator(".service-dots button").nth(1).getAttribute("aria-current"));
-  await page.touchscreen.tap(180, y);
-  await page.waitForURL(base + "/fr/agentic-coding", { timeout: 3000 });
-});
-
-test("service rotation pauses on hover and respects the pause control", async (t) => {
-  const { base, browser } = await launchSite(t);
-  const page = await browser.newPage({ reducedMotion: "no-preference" });
-  await page.route("https://**", (route) => route.abort());
-  await page.clock.install();
-  await page.goto(base + "/#services");
-  const first = page.locator(".service-cards article").first();
-  await first.hover();
-  await page.waitForFunction(() => getComputedStyle(document.querySelector(".service-cards article")).scale > 1);
-  await page.clock.fastForward(8000);
-  assert.equal(await first.getAttribute("data-position"), "0");
-  await page.mouse.move(10, 10);
-  await page.clock.fastForward(8000);
-  assert.equal(await first.getAttribute("data-position"), "-1");
-  await page.locator(".service-controls .rotation").click();
-  await page.mouse.move(10, 10);
-  await page.clock.fastForward(8000);
-  assert.equal(await first.getAttribute("data-position"), "-1");
 });
 
 test("all service links remain available without JavaScript", async (t) => {
@@ -360,6 +254,5 @@ test("all service links remain available without JavaScript", async (t) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
   await page.goto(base + "/fr");
   assert.equal(await page.locator(".service-cards article a:visible").count(), 6);
-  assert.ok(await page.locator(".service-controls").isHidden());
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });

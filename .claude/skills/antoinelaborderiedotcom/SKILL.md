@@ -53,11 +53,12 @@ One Rust binary serves every page. Askama compiles `templates/` into the binary 
 | Templates | Askama 0.13, directory `templates/` |
 | HTTP | Tower and tower-http (static files, gzip, brotli) |
 | Styling | Hand-written CSS in `static/styles.css` |
+| Font | Overpass, a Latin subset in `static/overpass-v1.woff2`, preloaded and cached for a year. Change the version in the file name when the file changes |
 | Client script | `static/main.js` (progressive enhancement) |
 | Analytics | PostHog Cloud EU (`eu.i.posthog.com`) on the home page only (`templates/index.html`), with `cookieless_mode: "always"`, autocapture and session recording off. The project key comes from the `POSTHOG_KEY` environment variable at startup. Without it no page loads PostHog |
-| Structured data | `src/structured_data/{en,fr}.json` |
+| Structured data | `src/structured_data/{en,fr}.json` for the home pages, `structured_data()` in `src/pages.rs` for the detail pages |
 
-`static/main.js` adds pointer lighting, scene color, and the selected-work index. Pages stay usable without it: the document starts as `studio-no-js`.
+`static/main.js` adds the scene color, the selected-work index and the hero animation. The hero is an SVG network map, and a sticky CSS tram follows the line down the page. The six offers are a grid. Pages stay usable without it: the document starts as `studio-no-js`.
 
 ## Routes
 
