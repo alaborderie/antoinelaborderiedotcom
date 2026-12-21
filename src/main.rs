@@ -154,7 +154,7 @@ fn app(settings: Settings) -> Router {
 async fn http_policy(request: Request, next: Next) -> Response {
     let query = request.uri().query().map(str::to_owned);
     let is_static = request.uri().path().starts_with("/static/");
-    let is_font = request.uri().path().starts_with("/static/fonts/");
+    let is_font = is_static && request.uri().path().ends_with(".woff2");
     let is_www = request
         .headers()
         .get(header::HOST)
@@ -416,7 +416,7 @@ mod tests {
         let status = response.status();
         let headers = response.headers().clone();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
-        (status, headers, String::from_utf8(body.to_vec()).unwrap())
+        (status, headers, String::from_utf8_lossy(&body).into_owned())
     }
 
     #[tokio::test]
@@ -753,6 +753,10 @@ mod tests {
             ("/legal-notice", "public, max-age=300"),
             ("/static/styles.css", "public, max-age=86400"),
             ("/static/main.js", "public, max-age=86400"),
+            (
+                "/static/archivo-v1.woff2",
+                "public, max-age=31536000, immutable",
+            ),
             ("/missing", "no-store"),
             ("/static/missing.css", "no-store"),
         ] {

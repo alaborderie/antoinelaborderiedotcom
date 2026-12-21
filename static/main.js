@@ -47,173 +47,106 @@
     }).observe(pipeline);
   }
 
-  function setupServices(cards, controls) {
-    const items = [...cards.querySelectorAll("article")];
-    const dots = controls.querySelector(".service-dots");
-    const rotation = controls.querySelector(".rotation");
-    const status = controls.querySelector(".service-status");
+  // 9,000 squares, one per repository. A wave updates them from a point outward.
+  function setupField(pipeline) {
+    const canvas = pipeline.querySelector("canvas");
+    const count = pipeline.querySelector(".field-count b");
+    const context = canvas.getContext("2d");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const names = items.map((item) => item.querySelector("h3").textContent);
-    let current = 0;
-    let visible = false;
-    let hovered = false;
-    let playing = !reduced.matches;
-    let timer;
+    const format = new Intl.NumberFormat(document.documentElement.lang);
+    const total = 9000;
+    const styles = getComputedStyle(pipeline);
+    const color = (name) => styles.getPropertyValue(name).trim();
+    const ground = color("--cobalt");
+    const flash = color("--flash");
+    const versions = [color("--ice"), color("--paper")];
+    const settled = new Uint8Array(total).fill(1);
+    const reviewing = new Map();
+    const distance = new Float32Array(total);
+    const order = Uint16Array.from({ length: total }, (_, i) => i);
+    let version = 1;
+    let columns, pitch, next, elapsed, rest, previous, frame;
 
-    function updateRotation() {
-      clearTimeout(timer);
-      rotation.hidden = reduced.matches;
-      rotation.setAttribute("aria-pressed", String(playing));
-      if (playing && visible && !hovered && !document.hidden) {
-        timer = setTimeout(() => select(current + 1, true), 7000);
-      }
+    function paint(index, fill, size) {
+      const x = (index % columns) * pitch;
+      const y = Math.floor(index / columns) * pitch;
+      const inset = (pitch - size) / 2;
+      context.fillStyle = ground;
+      context.fillRect(x, y, pitch, pitch);
+      context.fillStyle = fill;
+      context.fillRect(x + inset, y + inset, size, size);
     }
 
-    function nearestOffset(offset) {
-      return offset - items.length * Math.round(offset / items.length);
+    function layout() {
+      const { width, height } = canvas.getBoundingClientRect();
+      const ratio = Math.min(devicePixelRatio, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      columns = Math.ceil(Math.sqrt((total * canvas.width) / canvas.height));
+      while (Math.ceil(total / columns) * (canvas.width / columns) > canvas.height) columns++;
+      pitch = canvas.width / columns;
+      for (let i = 0; i < total; i++) paint(i, versions[settled[i]], pitch * .62);
     }
 
-    // Fractional positions move the cards without changing focus or selection.
-    function positionCards(index) {
-      items.forEach((item, i) => {
-        item.style.setProperty("--offset", nearestOffset(i - index));
-      });
+    function start(x, y) {
+      version = 1 - version;
+      for (let i = 0; i < total; i++) {
+        distance[i] = Math.hypot((i % columns) - x, Math.floor(i / columns) - y) + Math.random() * 7;
+      }
+      order.sort((a, b) => distance[a] - distance[b]);
+      next = elapsed = rest = 0;
+      reviewing.clear();
     }
 
-    function select(index, automatic = false) {
-      const count = items.length;
-      current = ((index % count) + count) % count;
-      positionCards(current);
-      if (cards.contains(document.activeElement)) {
-        items[current].removeAttribute("aria-hidden");
-        items[current].querySelector("a").focus({ preventScroll: true });
+    function step(now) {
+      frame = requestAnimationFrame(step);
+      const delta = Math.min(50, now - (previous ?? now));
+      previous = now;
+      elapsed += delta;
+      const reach = (elapsed / 4200) * columns;
+      while (next < total && distance[order[next]] < reach) {
+        const index = order[next++];
+        paint(index, flash, pitch);
+        // Most updates pass at once. A few wait for their owner's review.
+        reviewing.set(index, elapsed + (Math.random() < .03 ? 1500 + Math.random() * 1800 : 260));
       }
-      items.forEach((item, i) => {
-        const offset = nearestOffset(i - current);
-        item.dataset.position = offset;
-        item.toggleAttribute("data-away", Math.abs(offset) > 1);
-        const link = item.querySelector("a");
-        link.tabIndex = offset === 0 ? 0 : -1;
-        if (offset === 0) {
-          item.removeAttribute("aria-hidden");
-          dots.children[i].setAttribute("aria-current", "true");
-        } else {
-          item.setAttribute("aria-hidden", "true");
-          dots.children[i].removeAttribute("aria-current");
-        }
-      });
-      if (!automatic) {
-        playing = false;
-        status.textContent = names[current];
+      for (const [index, due] of reviewing) {
+        if (due > elapsed) continue;
+        reviewing.delete(index);
+        settled[index] = version;
+        paint(index, versions[version], pitch * .62);
       }
-      updateRotation();
+      count.textContent = format.format(next - reviewing.size);
+      if (next < total || reviewing.size) return;
+      rest += delta;
+      if (rest > 3500) start(Math.random() * columns, Math.random() * (total / columns));
     }
 
-    items.forEach((item, index) => {
-      const dot = document.createElement("button");
-      dot.type = "button";
-      dot.setAttribute("aria-label", names[index]);
-      dot.addEventListener("click", () => select(index));
-      dots.append(dot);
-      item.addEventListener("click", (event) => {
-        if (index === current) return;
-        event.preventDefault();
-        select(index);
-      });
-    });
-    controls.querySelector(".previous").addEventListener("click", () => select(current - 1));
-    controls.querySelector(".next").addEventListener("click", () => select(current + 1));
-    rotation.addEventListener("click", () => {
-      playing = !playing;
-      updateRotation();
-    });
+    function refresh() {
+      cancelAnimationFrame(frame);
+      previous = undefined;
+      if (!reduced.matches && pipeline.matches(".in-view:not(.paused)")) frame = requestAnimationFrame(step);
+    }
 
-    const section = cards.closest("section");
-    section.addEventListener("keydown", (event) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === "ArrowRight") select(current + 1);
-      if (event.key === "ArrowLeft") select(current - 1);
-    });
-    section.addEventListener("focusin", (event) => {
-      if (event.target !== rotation) {
-        playing = false;
-        updateRotation();
-      }
-    });
-    section.addEventListener("mouseenter", () => {
-      hovered = true;
-      updateRotation();
-    });
-    section.addEventListener("mouseleave", () => {
-      hovered = false;
-      updateRotation();
-    });
-    reduced.addEventListener("change", () => {
-      playing = !reduced.matches;
-      updateRotation();
-    });
-    document.addEventListener("visibilitychange", updateRotation);
-    new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .5;
-      updateRotation();
-    }, { threshold: .5 }).observe(cards);
-
-    let drag;
-    let dragged = false;
-    cards.addEventListener("dragstart", (event) => event.preventDefault());
-    cards.addEventListener("pointerdown", (event) => {
-      if (!event.isPrimary || event.button !== 0 || drag) return;
-      dragged = false;
-      const item = event.target.closest("article");
-      if (!item) return;
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, width: item.offsetWidth };
-      // Capture on the original target so an ordinary tap still activates its link.
-      event.target.setPointerCapture(event.pointerId);
-      playing = false;
-      updateRotation();
-    });
-    cards.addEventListener("pointermove", (event) => {
-      if (event.pointerId !== drag?.id) return;
-      const distance = drag.x - event.clientX;
-      if (!dragged) {
-        if (Math.hypot(distance, drag.y - event.clientY) < 6) return;
-        dragged = true;
-        cards.classList.add("is-dragging");
-      }
-      positionCards(current + distance / drag.width);
-    });
-    function endDrag(event) {
-      if (event.pointerId !== drag?.id) return;
-      const { x, width } = drag;
-      drag = undefined;
-      cards.classList.remove("is-dragging");
-      if (!dragged) return;
-      const distance = x - event.clientX;
-      if (event.type !== "pointerup" || Math.abs(distance) < 40) {
-        positionCards(current);
+    new ResizeObserver(() => {
+      layout();
+      start(columns * .12, 0);
+    }).observe(canvas);
+    new MutationObserver(refresh).observe(pipeline, { attributeFilter: ["class"] });
+    reduced.addEventListener("change", refresh);
+    canvas.addEventListener("click", (event) => {
+      if (reduced.matches) {
+        version = 1 - version;
+        settled.fill(version);
+        layout();
         return;
       }
-      const steps = Math.max(1, Math.round(Math.abs(distance) / width));
-      select(current + Math.sign(distance) * steps);
-    }
-    cards.addEventListener("pointerup", endDrag);
-    cards.addEventListener("pointercancel", endDrag);
-    cards.addEventListener("lostpointercapture", endDrag);
-    // Suppress only the click generated by a drag, never a keyboard activation.
-    cards.addEventListener("click", (event) => {
-      if (!dragged || event.detail === 0) return;
-      event.preventDefault();
-      event.stopPropagation();
-    }, true);
-
-    select(0, true);
-    cards.classList.add("is-carousel");
-    controls.hidden = false;
+      const box = canvas.getBoundingClientRect();
+      const scale = columns / box.width;
+      start((event.clientX - box.left) * scale, (event.clientY - box.top) * scale);
+    });
   }
-
-  const cards = document.querySelector(".service-cards");
-  const controls = document.querySelector(".service-controls");
-  if (cards && controls) setupServices(cards, controls);
+  if (pipeline) setupField(pipeline);
 
   // Animate once on entry, without hiding content or changing the scroll targets.
   const entrance = new IntersectionObserver((entries, observer) => {
@@ -227,17 +160,8 @@
     .forEach((item) => entrance.observe(item));
 
   const root = document.documentElement;
-  const sceneColors = {
-    signal: "#b9ff4a",
-    flow: "#b9ff4a",
-    work: "#b9ff4a",
-    contact: "#ff8c5a",
-  };
-  const stageColors = {
-    peaksys: "#b9ff4a",
-    hellowork: "#4de4ff",
-    royalcanin: "#ff8c5a",
-  };
+  const sceneColors = { signal: "#1238e8" };
+  const stageColors = {};
 
   const sections = [...document.querySelectorAll("[data-scene]")];
   const sectionsInBand = new Set();

@@ -1,0 +1,13 @@
+<div class="pipeline">
+  <div class="automation" aria-hidden="true">
+    <canvas></canvas>
+    <p class="field-count"><span class="beat"></span><b>{% if is_french %}9 000{% else %}9,000{% endif %}</b> {% if is_french %}dépôts à jour sur 9 000{% else %}of 9,000 repositories up to date{% endif %}</p>
+  </div>
+  <button type="button" class="playback" hidden aria-pressed="false"
+    aria-label="{% if is_french %}Mettre l’animation en pause{% else %}Pause animation{% endif %}">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+      <path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+      <path class="play-icon" d="M6 3l14 9L6 21z"/>
+    </svg>
+  </button>
+</div>
