@@ -14,9 +14,9 @@ const DEMO_CSS: &str = include_str!("../static/demo.css");
 const DEMO_JS: &str = include_str!("../static/demo.js");
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
-const LAST_MODIFIED: &str = "2026-12-14";
+const LAST_MODIFIED: &str = "2026-12-21";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-12-14-2";
+const ASSET_VERSION: &str = "2026-12-21";
 const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
     ("x-content-type-options", "nosniff"),
     ("x-frame-options", "DENY"),
@@ -154,6 +154,7 @@ fn app(settings: Settings) -> Router {
 async fn http_policy(request: Request, next: Next) -> Response {
     let query = request.uri().query().map(str::to_owned);
     let is_static = request.uri().path().starts_with("/static/");
+    let is_font = request.uri().path().starts_with("/static/fonts/");
     let is_www = request
         .headers()
         .get(header::HOST)
@@ -203,6 +204,9 @@ async fn http_policy(request: Request, next: Next) -> Response {
     }
     let cache = if response.status().is_client_error() || response.status().is_server_error() {
         "no-store"
+    } else if is_font {
+        // Font file names carry their version, so a URL never changes content.
+        "public, max-age=31536000, immutable"
     } else if is_static {
         // Templates version asset URLs; old query versions still resolve to the
         // current files, so keep a bounded lifetime rather than immutable caching.
@@ -896,7 +900,7 @@ mod tests {
                     entry.contains(&format!("<loc>https://antoinelaborderie.com{path}</loc>"))
                 })
                 .unwrap();
-            assert!(entry.contains("<lastmod>2026-12-14</lastmod>"));
+            assert!(entry.contains("<lastmod>2026-12-21</lastmod>"));
             for (lang, target) in [("en", en), ("fr", fr), ("x-default", en)] {
                 assert!(entry.contains(&format!(
                     "hreflang=\"{lang}\" href=\"https://antoinelaborderie.com{target}\""
@@ -1020,6 +1024,19 @@ mod tests {
                     page.path
                 )));
                 assert!(html.contains(&format!("href=\"{}\"", other.path)));
+                let marker = "<script type=\"application/ld+json\">";
+                let data = html.split(marker).nth(1).unwrap();
+                let data = data.split("</script>").next().unwrap();
+                let data: serde_json::Value = serde_json::from_str(data).unwrap();
+                let url = format!("{SITE_URL}{}", page.path);
+                let graph = &data["@graph"];
+                assert_eq!(graph[0]["@type"], "BreadcrumbList");
+                assert_eq!(graph[0]["itemListElement"][1]["item"], url);
+                let subject = &graph[1];
+                assert!(
+                    subject["url"] == url || subject["mainEntityOfPage"] == url,
+                    "{url}"
+                );
                 assert!(sitemap.contains(&format!("<loc>{SITE_URL}{}</loc>", page.path)));
                 let (status, headers, _) = request(&format!("{}/?ref=portfolio", page.path)).await;
                 assert_eq!(status, StatusCode::PERMANENT_REDIRECT);

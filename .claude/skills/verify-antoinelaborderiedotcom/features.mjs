@@ -459,7 +459,10 @@ const detailPages = {
             assert.equal(tag(html, /<meta property="og:type" content="(.*?)"/), "article");
             assert.match(tag(html, /<meta property="og:image" content="(.*?)"/), /^https:\/\/antoinelaborderie\.com\/static\/og-image\.png\?v=[\w-]+$/);
             assert.ok(!html.includes('name="robots"'), `${route} is indexable`);
-            assert.ok(!html.includes("application/ld+json"), `${route} carries no structured data`);
+            const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
+            assert.equal(graph[0]["@type"], "BreadcrumbList", `${route} breadcrumb`);
+            assert.equal(graph[0].itemListElement[1].item, `${PROD}${route}`, `${route} breadcrumb target`);
+            assert.equal(graph[1].url ?? graph[1].mainEntityOfPage, `${PROD}${route}`, `${route} structured data`);
           }
         }
         t.note(`${DETAIL_PATHS.length} pages: 200, one h1, title, description, own canonical, alternates, og tags, indexable`);

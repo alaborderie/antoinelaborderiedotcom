@@ -1,4 +1,4 @@
-use super::{render, Router, Template, ASSET_VERSION, SITE_URL};
+use super::{render, Router, Template, ASSET_VERSION, LAST_MODIFIED, SITE_URL};
 use axum::{response::Redirect, routing::get};
 
 pub struct Page {
@@ -18,6 +18,52 @@ struct DetailTemplate {
     page: &'static Page,
     en: &'static str,
     fr: &'static str,
+    json_ld: String,
+}
+
+/// Quotes a value for a JSON string inside a script element.
+fn json(value: &str) -> String {
+    format!(
+        "\"{}\"",
+        value
+            .replace('\\', "\\\\")
+            .replace('"', "\\\"")
+            .replace('<', "\\u003c")
+    )
+}
+
+/// Describes a detail page: its place in the site and what it presents.
+fn structured_data(page: &Page, is_french: bool) -> String {
+    let (home, lang) = if is_french {
+        ("/fr", "fr")
+    } else {
+        ("/", "en")
+    };
+    let url = json(&format!("{SITE_URL}{}", page.path));
+    let name = json(page.title);
+    let description = json(page.summary);
+    let person = format!(
+        r#"{{"@type":"Person","@id":"{SITE_URL}/#person","name":"Antoine Laborderie","url":"{SITE_URL}{home}"}}"#
+    );
+    let subject = if page.path.contains("/guides/")
+        || page.path.starts_with("/work/")
+        || page.path.starts_with("/fr/realisations/")
+    {
+        format!(
+            r#"{{"@type":"Article","headline":{name},"description":{description},"mainEntityOfPage":{url},"inLanguage":"{lang}","dateModified":"{LAST_MODIFIED}","image":"{SITE_URL}/static/og-image.png?v={ASSET_VERSION}","author":{person}}}"#
+        )
+    } else if matches!(page.path, "/experience" | "/fr/parcours") {
+        format!(
+            r#"{{"@type":"ProfilePage","name":{name},"description":{description},"url":{url},"inLanguage":"{lang}","dateModified":"{LAST_MODIFIED}","mainEntity":{person}}}"#
+        )
+    } else {
+        format!(
+            r#"{{"@type":"Service","name":{name},"description":{description},"url":{url},"areaServed":"FR","provider":{person}}}"#
+        )
+    };
+    format!(
+        r#"{{"@context":"https://schema.org","@graph":[{{"@type":"BreadcrumbList","itemListElement":[{{"@type":"ListItem","position":1,"name":"Antoine Laborderie","item":"{SITE_URL}{home}"}},{{"@type":"ListItem","position":2,"name":{name},"item":{url}}}]}},{subject}]}}"#
+    )
 }
 
 pub fn routes() -> Router<super::Settings> {
@@ -38,6 +84,7 @@ pub fn routes() -> Router<super::Settings> {
                                 page,
                                 en: en.path,
                                 fr: fr.path,
+                                json_ld: structured_data(page, page.path == fr.path),
                             })
                         },
                     ),
