@@ -227,17 +227,8 @@
     .forEach((item) => entrance.observe(item));
 
   const root = document.documentElement;
-  const sceneColors = {
-    signal: "#b9ff4a",
-    flow: "#b9ff4a",
-    work: "#b9ff4a",
-    contact: "#ff8c5a",
-  };
-  const stageColors = {
-    peaksys: "#b9ff4a",
-    hellowork: "#4de4ff",
-    royalcanin: "#ff8c5a",
-  };
+  const sceneColors = { signal: "#aef0d4", work: "#ffa6b5" };
+  const stageColors = {};
 
   const sections = [...document.querySelectorAll("[data-scene]")];
   const sectionsInBand = new Set();

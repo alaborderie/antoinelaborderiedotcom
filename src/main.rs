@@ -154,7 +154,7 @@ fn app(settings: Settings) -> Router {
 async fn http_policy(request: Request, next: Next) -> Response {
     let query = request.uri().query().map(str::to_owned);
     let is_static = request.uri().path().starts_with("/static/");
-    let is_font = request.uri().path().starts_with("/static/fonts/");
+    let is_font = is_static && request.uri().path().ends_with(".woff2");
     let is_www = request
         .headers()
         .get(header::HOST)
@@ -416,7 +416,7 @@ mod tests {
         let status = response.status();
         let headers = response.headers().clone();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
-        (status, headers, String::from_utf8(body.to_vec()).unwrap())
+        (status, headers, String::from_utf8_lossy(&body).into_owned())
     }
 
     #[tokio::test]
@@ -459,7 +459,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert!(en.contains("<html lang=\"en\""));
         assert!(en.contains("Freelance DevEx &#38; AI Engineer in Bordeaux | Antoine Laborderie"));
-        assert!(en.contains("Less repetitive"));
+        assert!(en.contains("<ins>Time to code.</ins>"));
         assert!(en.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/\""));
         assert!(en.contains("property=\"og:type\" content=\"profile\""));
         assert!(en.contains("name=\"twitter:card\" content=\"summary_large_image\""));
@@ -474,7 +474,7 @@ mod tests {
         assert!(
             fr.contains("Développeur freelance à Bordeaux · DevEx &#38; IA | Antoine Laborderie")
         );
-        assert!(fr.contains("Moins de tâches"));
+        assert!(fr.contains("<ins>Du temps pour coder.</ins>"));
         assert!(fr.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/fr\""));
         assert!(fr.contains("property=\"og:locale\" content=\"fr_FR\""));
         assert!(fr.contains("href=\"/\""));
@@ -753,6 +753,10 @@ mod tests {
             ("/legal-notice", "public, max-age=300"),
             ("/static/styles.css", "public, max-age=86400"),
             ("/static/main.js", "public, max-age=86400"),
+            (
+                "/static/instrument-sans-v1.woff2",
+                "public, max-age=31536000, immutable",
+            ),
             ("/missing", "no-store"),
             ("/static/missing.css", "no-store"),
         ] {

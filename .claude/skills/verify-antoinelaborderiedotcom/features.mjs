@@ -53,6 +53,7 @@ const DETAIL_PATHS = DETAIL_PAGES.flatMap((page) => [page.en, page.fr]);
 
 const HTML_CACHE = "public, max-age=300";
 const ASSET_CACHE = "public, max-age=86400";
+const FONT_CACHE = "public, max-age=31536000, immutable";
 const HSTS = "max-age=31536000";
 
 const eachLocale = async (run) => {
@@ -825,6 +826,9 @@ const enquiry = {
           const contact = (await page.locator('a.final-primary[href^="mailto:"]').getAttribute("href")).slice("mailto:".length);
           const cdp = await page.context().newCDPSession(page);
           await cdp.send("Page.enable");
+          // The lazy portrait loads when the form scrolls into view. Load it before counting requests.
+          await page.locator(".profile img").scrollIntoViewIfNeeded();
+          await t.until(() => page.locator(".profile img").evaluate((image) => image.complete), "the portrait to load");
           const requests = [];
           page.on("request", (request) => {
             if (!request.url().startsWith("mailto:") && !new URL(request.url()).hostname.endsWith("posthog.com")) requests.push(`${request.method()} ${request.url()} ${request.postData() ?? ""}`);
@@ -1063,7 +1067,7 @@ const crawlersAndAssets = {
         for (const name of fs.readdirSync(dir)) {
           const res = await t.get(`/static/${name}`);
           assert.equal(res.status, 200, name);
-          assert.equal(res.headers["cache-control"], ASSET_CACHE, name);
+          assert.equal(res.headers["cache-control"], name.endsWith(".woff2") ? FONT_CACHE : ASSET_CACHE, name);
           if (t.target !== "prod") assert.ok(res.bytes.equals(fs.readFileSync(path.join(dir, name))), `${name} has the bytes of this checkout`);
         }
         if (t.target === "prod") t.note("byte equality with origin/main is checked by build-and-deploy/live-release");
