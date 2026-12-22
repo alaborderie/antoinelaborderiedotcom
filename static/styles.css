@@ -225,6 +225,12 @@ main:not(.info-page)::after { content: ""; position: absolute; top: 0; bottom: 0
 .work-scene:first-child .work-heading p { color: inherit; }
 .work-heading h2 { font-size: clamp(1.7rem, 3.1vw, 2.9rem); }
 .stat { margin: 0 0 1rem -.03em; font-size: clamp(5.5rem, 14vw, 13rem); font-weight: 800; letter-spacing: -.06em; line-height: .85; white-space: nowrap; }
+.stat { display: block; }
+/* Both bars share one scale: 48 hours against 1. */
+.speed { display: grid; gap: .9rem; margin: 1.6rem 0 1rem; }
+.speed div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .9rem; background: linear-gradient(var(--paper), var(--paper)) 0 100% / 100% .55rem no-repeat; }
+.speed div:last-child { background-image: linear-gradient(var(--yellow), var(--yellow)); background-size: 2.1% .55rem; }
+.speed dd { margin: 0; font-weight: 700; white-space: nowrap; }
 .work-intro { max-width: 56ch; font-size: 1.22rem; margin: 1rem 0 .4rem; }
 .work-scene:first-child .text-link:hover { color: var(--yellow); }
 details { border-top: 2px solid var(--line); }
