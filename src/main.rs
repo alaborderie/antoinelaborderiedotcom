@@ -1059,7 +1059,7 @@ mod tests {
         let url = "https://calendly.com/test-user/20min";
         for path in ["/", "/fr"] {
             let (_, _, html) = request(path).await;
-            assert!(html.contains("type=\"datetime-local\""));
+            assert!(html.contains("<input type=\"datetime-local\""));
             assert!(!html.contains("calendly.com"));
             let response = app(Settings {
                 calendly_url: booking_link(url),
@@ -1071,7 +1071,7 @@ mod tests {
             let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
             let html = String::from_utf8(body.to_vec()).unwrap();
             assert!(html.contains(url));
-            assert!(!html.contains("type=\"datetime-local\""));
+            assert!(!html.contains("<input type=\"datetime-local\""));
         }
     }
 
