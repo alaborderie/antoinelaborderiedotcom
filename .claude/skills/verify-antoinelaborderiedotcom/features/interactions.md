@@ -1,6 +1,6 @@
 # Home page interactions
 
-The experience index shows an icon and a short description for each mission. The current mission and section follow the visitor as they scroll. Visitors can expand project details and read the six offers together. Without JavaScript, the mission links, project details and offers still work. The workflow drawing can be paused and stops when it leaves the screen.
+The experience index shows an icon and a short description for each mission. The current mission and section follow the visitor as they scroll. Visitors can expand project details and read the six offers together. Without JavaScript, the mission links, project details and offers still work. The hero draws 9,000 squares, one per repository, that go through agents, tests, team approval and production. It can be paused, and it stops when it leaves the screen.
 
 ## Sub-features
 
@@ -8,7 +8,7 @@ The experience index shows an icon and a short description for each mission. The
 - `service-list` shows the six offers together and opens an offer from a click anywhere on its card.
 - `scroll-follows-reading` moves the active scene and the current index link in page order while the visitor scrolls.
 - `work-details` opens and closes the details of a project.
-- `workflow-animation` plays the workflow drawing, pauses it from its button and off screen, and drops every animation under reduced motion.
+- `workflow-animation` plays the field of repositories, pauses it from its button and off screen, and shows a still image of all four steps under reduced motion.
 - `no-pointer-light` checks that the mouse has no following light.
 - `no-script-errors` loads and scrolls both locales without an uncaught script error.
 
@@ -19,7 +19,7 @@ The experience index shows an icon and a short description for each mission. The
 - Open `#services` and click an offer.
 - Scroll the page with the wheel, the keyboard or touch.
 - Choose `Explore the system` (`Explorer le système`) or `View practices and stack` under a project.
-- Watch the workflow drawing in the hero and press its play or pause button.
+- Watch the field of squares in the hero, click it to start a change from that point, and press its play or pause button.
 - Move a mouse over the page.
 
 ## Driving it with verify.mjs
@@ -33,7 +33,7 @@ Preconditions:
 - **Read the offers.** Check `service-list` in both languages. The six headings and texts are visible without any control. Click the middle of the fifth card. Its own page opens.
 - **Scroll to the bottom.** Move the pointer over the page and turn the wheel 200 px at a time to the end, in both locales. Check `scroll-follows-reading`. The sequence of active scenes is `signal`, then `work` with the current link going `peaksys`, `hellowork`, `royalcanin`, then `signal` (services), `flow` (about), `faq`, `guides` and `contact`, with no step backward.
 - **Open project details.** Choose the `summary` of `#scene-peaksys`, then choose it again. Check `work-details`. The `.evidence-grid` becomes visible, then hidden.
-- **Watch the workflow.** Check `workflow-animation`. Under allowed motion `.pipeline .automation` runs animations and `.playback` has `aria-pressed="false"`. The button pauses them (`true`) and resumes them. Scrolling `#scene-peaksys` to the top pauses them, scrolling back resumes them, and emulating reduced motion hides the button and leaves no CSS animation on the page.
+- **Watch the workflow.** Check `workflow-animation`. Click the canvas to start a change. Under allowed motion the four counters in `.flow b` change and `.playback` has `aria-pressed="false"`. The button stops them (`true`) and resumes them. Scrolling `#scene-peaksys` to the top stops them and scrolling back resumes them. Emulating reduced motion hides the button, leaves no CSS animation on the page and shows a still image with repositories in all four steps.
 - **Move the pointer.** Move the mouse to (321, 234). Check `no-pointer-light`. No overlay or pointer coordinates appear.
 - **Watch for errors.** Open each locale and scroll to the bottom. Check `no-script-errors`. The page reports no uncaught error and `html` has the classes `studio-no-js studio-js`.
 - **Proof.** `interactions.service-list.en.png`, `interactions.service-list.fr.png`, `interactions.scroll-follows-reading.en-bottom.png`, `interactions.scroll-follows-reading.fr-bottom.png`, `interactions.work-details.open.png` and `interactions.workflow-animation.running.png`, with the `interactions/` blocks of `run.log`.
@@ -45,6 +45,7 @@ Preconditions:
 - Put the other project at the top of the viewport (`scrollIntoView` with `block: "start"`). Centering it can leave the previous project current.
 - The index link becomes current while the page is still scrolling. Wait for the scroll to end before you read a position.
 - The highlight depends on the viewport height. The scene sequence above is for 1280x800. The `verify-scroll-highlight` skill model-checks the rule for every scroll position, and this map only proves the visitor's path.
+- The field rests for 2.5 s once every repository is up to date. The counters do not change then, so read them during a change.
 - Reduced motion hides `.playback` and removes the CSS animations. Under reduced motion the section entrances and the reading-progress bar are off too, and this map does not drive them.
 - Moving a pointer never changes the page background.
 - With JavaScript off, project details still open and index links still jump, because both are plain HTML. The current link and the accent color are still drawn but never change: `Peaksys` stays marked even after a jump to another project. Do not read that as the current link. `home/home-without-javascript` covers that page.

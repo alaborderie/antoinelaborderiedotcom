@@ -322,10 +322,14 @@ const interactions = {
         const page = await t.page({ reducedMotion: "no-preference" });
         await page.open("/");
         const button = page.locator(".playback");
-        const waitFor = (state) => t.until(() => page.evaluate((expected) => {
-          const animations = document.querySelector(".automation").getAnimations({ subtree: true });
-          return animations.length > 0 && animations.every((animation) => animation.playState === expected);
-        }, state), `the workflow animations to be ${state}`);
+        const counts = () => page.locator(".flow b").allInnerTexts();
+        const restart = () => page.locator(".automation canvas").click({ position: { x: 5, y: 5 } });
+        const waitFor = (state) => t.until(async () => {
+          const before = await counts();
+          await page.waitForTimeout(300);
+          return (String(await counts()) !== String(before)) === (state === "running");
+        }, `the workflow to be ${state}`);
+        await restart();
         await waitFor("running");
         assert.equal(await button.getAttribute("aria-pressed"), "false");
         await t.shot(page, "running");
@@ -341,7 +345,11 @@ const interactions = {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await button.waitFor({ state: "hidden" });
         assert.equal(await page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSAnimation).length), 0, "no CSS animation runs under reduced motion");
-        t.note("play, pause, pause when off screen, and no animation under reduced motion");
+        await waitFor("paused");
+        const still = (await counts()).map((count) => Number(count.replace(/\D/g, "")));
+        assert.ok(still.every((count) => count > 0), "the still image shows a change in every step");
+        assert.ok(still.reduce((sum, count) => sum + count, 0) <= 9000);
+        t.note(`play, pause, pause when off screen, and a still image under reduced motion with ${still.join(" / ")} repositories in the four steps`);
       },
     },
     {

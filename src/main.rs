@@ -14,9 +14,9 @@ const DEMO_CSS: &str = include_str!("../static/demo.css");
 const DEMO_JS: &str = include_str!("../static/demo.js");
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
-const LAST_MODIFIED: &str = "2026-12-21";
+const LAST_MODIFIED: &str = "2026-12-22";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-12-21";
+const ASSET_VERSION: &str = "2026-12-22";
 const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
     ("x-content-type-options", "nosniff"),
     ("x-frame-options", "DENY"),
@@ -904,7 +904,7 @@ mod tests {
                     entry.contains(&format!("<loc>https://antoinelaborderie.com{path}</loc>"))
                 })
                 .unwrap();
-            assert!(entry.contains("<lastmod>2026-12-21</lastmod>"));
+            assert!(entry.contains("<lastmod>2026-12-22</lastmod>"));
             for (lang, target) in [("en", en), ("fr", fr), ("x-default", en)] {
                 assert!(entry.contains(&format!(
                     "hreflang=\"{lang}\" href=\"https://antoinelaborderie.com{target}\""

@@ -58,7 +58,7 @@ One Rust binary serves every page. Askama compiles `templates/` into the binary 
 | Analytics | PostHog Cloud EU (`eu.i.posthog.com`) on the home page only (`templates/index.html`), with `cookieless_mode: "always"`, autocapture and session recording off. The project key comes from the `POSTHOG_KEY` environment variable at startup. Without it no page loads PostHog |
 | Structured data | `src/structured_data/{en,fr}.json` for the home pages, `structured_data()` in `src/pages.rs` for the detail pages |
 
-`static/main.js` adds the scene color, the selected-work index and the hero animation. The hero is an SVG network map, and a sticky CSS tram follows the line down the page. The six offers are a grid. Pages stay usable without it: the document starts as `studio-no-js`.
+`static/main.js` adds the scene color, the selected-work index and the hero animation. The hero is a canvas of 9,000 squares, one per Peaksys repository, that go through agents, tests, team approval and production. In CSS alone, a column of squares goes through the same four colors as the page scrolls. The six offers are a grid. Pages stay usable without it: the document starts as `studio-no-js`.
 
 ## Routes
 

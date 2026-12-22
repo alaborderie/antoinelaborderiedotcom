@@ -47,6 +47,117 @@
     }).observe(pipeline);
   }
 
+  // 9,000 squares, one per repository. A change spreads from one point, and each
+  // square goes through the same steps: agent, tests, team approval, production.
+  function setupField(pipeline) {
+    const canvas = pipeline.querySelector("canvas");
+    const counters = pipeline.querySelectorAll(".flow b");
+    const context = canvas.getContext("2d");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const format = new Intl.NumberFormat(document.documentElement.lang);
+    const styles = getComputedStyle(pipeline);
+    const [waiting, agent, tests, approval, production, failed] = [0, 1, 2, 3, 4, 5];
+    const colors = ["--waiting", "--agents", "--tests", "--approval", "--production", "--failed"]
+      .map((name) => styles.getPropertyValue(name).trim());
+    const total = 9000;
+    const spread = 5200;
+    const shown = new Uint8Array(total);
+    const arrival = new Float32Array(total);
+    const fails = new Uint8Array(total);
+    const approvalTime = new Float32Array(total);
+    let columns, pitch, elapsed, end, previous, frame;
+
+    function stepAt(index, time) {
+      if (time < 0) return waiting;
+      if (fails[index]) {
+        if (time < 550) return agent;
+        if (time < 1000) return tests;
+        if (time < 1700) return failed;
+        time -= 1700;
+      }
+      if (time < 550) return agent;
+      if (time < 1100) return tests;
+      return time < 1100 + approvalTime[index] ? approval : production;
+    }
+
+    function paint(index, step) {
+      const x = (index % columns) * pitch;
+      const y = Math.floor(index / columns) * pitch;
+      const size = pitch * (step === waiting || step === production ? .66 : .84);
+      const inset = (pitch - size) / 2;
+      context.clearRect(x, y, pitch, pitch);
+      context.fillStyle = colors[step];
+      context.fillRect(x + inset, y + inset, size, size);
+    }
+
+    function draw(all) {
+      const counts = [0, 0, 0, 0, 0, 0];
+      for (let i = 0; i < total; i++) {
+        const step = stepAt(i, elapsed - arrival[i]);
+        counts[step]++;
+        if (!all && step === shown[i]) continue;
+        shown[i] = step;
+        paint(i, step);
+      }
+      counts[tests] += counts[failed];
+      counters.forEach((counter, i) => { counter.textContent = format.format(counts[i + 1]).replace("\u202f", "\u00a0"); });
+    }
+
+    function start(x, y) {
+      elapsed = end = 0;
+      for (let i = 0; i < total; i++) {
+        const distance = Math.hypot((i % columns) - x, Math.floor(i / columns) - y) + Math.random() * 6;
+        arrival[i] = (distance / columns) * spread;
+        fails[i] = Math.random() < .025;
+        // Most changes are approved at once. A few wait for their reviewer.
+        approvalTime[i] = Math.random() < .03 ? 1500 + Math.random() * 1800 : 550;
+        end = Math.max(end, arrival[i] + approvalTime[i] + (fails[i] ? 2800 : 1100));
+      }
+      // Without motion, show the change halfway through.
+      if (reduced.matches) elapsed = spread * .72;
+    }
+
+    function layout() {
+      const { width, height } = canvas.getBoundingClientRect();
+      const ratio = Math.min(devicePixelRatio, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      columns = Math.ceil(Math.sqrt((total * canvas.width) / canvas.height));
+      while (Math.ceil(total / columns) * (canvas.width / columns) > canvas.height) columns++;
+      pitch = canvas.width / columns;
+      start(0, total / columns / 2);
+      draw(true);
+    }
+
+    function step(now) {
+      frame = requestAnimationFrame(step);
+      elapsed += Math.min(50, now - (previous ?? now));
+      previous = now;
+      if (elapsed > end + 2500) start(Math.random() * columns, Math.random() * (total / columns));
+      draw(false);
+    }
+
+    function refresh() {
+      cancelAnimationFrame(frame);
+      previous = undefined;
+      if (!reduced.matches && pipeline.matches(".in-view:not(.paused)")) frame = requestAnimationFrame(step);
+    }
+
+    new ResizeObserver(layout).observe(canvas);
+    new MutationObserver(refresh).observe(pipeline, { attributeFilter: ["class"] });
+    reduced.addEventListener("change", () => {
+      layout();
+      refresh();
+    });
+    canvas.addEventListener("click", (event) => {
+      const box = canvas.getBoundingClientRect();
+      const scale = columns / box.width;
+      start((event.clientX - box.left) * scale, (event.clientY - box.top) * scale);
+      draw(false);
+    });
+  }
+  if (pipeline) setupField(pipeline);
+
   // Animate once on entry, without hiding content or changing the scroll targets.
   const entrance = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {

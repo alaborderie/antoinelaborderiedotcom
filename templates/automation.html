@@ -1,70 +1,18 @@
 <div class="pipeline">
-  <div class="automation" aria-hidden="true">
-    <svg class="map map-wide" viewBox="0 0 1280 380" fill="none">
-      <g class="rails" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
-        <path pathLength="1" stroke="#d0102b" d="M40 70H420L532 174H1200"/>
-        <path pathLength="1" stroke="#007a4d" d="M40 188H1200"/>
-        <path pathLength="1" stroke="#0067b1" d="M40 306H420L532 202H1200"/>
-      </g>
-      <g class="trains" stroke="#fff" stroke-width="5" stroke-linecap="round">
-        <path pathLength="100" d="M40 70H420L532 174H1200"/>
-        <path pathLength="100" d="M40 188H1200"/>
-        <path pathLength="100" d="M40 306H420L532 202H1200"/>
-      </g>
-      <g class="stops" fill="#fff" stroke="#14171f" stroke-width="5">
-        <circle cx="40" cy="70" r="11"/><circle cx="40" cy="188" r="11"/><circle cx="40" cy="306" r="11"/>
-        <circle cx="290" cy="70" r="8"/><circle cx="290" cy="188" r="8"/><circle cx="290" cy="306" r="8"/>
-        <rect x="557" y="157" width="26" height="62" rx="13"/>
-        <rect x="769" y="160" width="22" height="56" rx="11"/>
-        <rect x="979" y="160" width="22" height="56" rx="11"/>
-        <rect x="1183" y="150" width="34" height="76" rx="8" fill="#14171f"/>
-      </g>
-      <g class="names" fill="#14171f">
-        {% if is_french %}
-        <text x="30" y="42" class="terminus">Revues de code</text><text x="30" y="160" class="terminus">Documentation</text><text x="30" y="278" class="terminus">Mises à jour</text>
-        <text x="280" y="108">Pull request</text><text x="280" y="226">Dépôt modifié</text><text x="280" y="344">Lot de dépôts</text>
-        <text x="556" y="134" class="terminus">Agents et règles</text>
-        <text x="780" y="248" text-anchor="middle">Tests</text><text x="990" y="248" text-anchor="middle">Validation par l’équipe</text>
-        <text x="1217" y="128" text-anchor="end" class="terminus">Production</text>
-        {% else %}
-        <text x="30" y="42" class="terminus">Code reviews</text><text x="30" y="160" class="terminus">Documentation</text><text x="30" y="278" class="terminus">Updates</text>
-        <text x="280" y="108">Pull request</text><text x="280" y="226">Changed repository</text><text x="280" y="344">Batch of repositories</text>
-        <text x="556" y="134" class="terminus">Agents and rules</text>
-        <text x="780" y="248" text-anchor="middle">Tests</text><text x="990" y="248" text-anchor="middle">Team approval</text>
-        <text x="1217" y="128" text-anchor="end" class="terminus">Production</text>
-        {% endif %}
-      </g>
-    </svg>
-    <svg class="map map-tall" viewBox="0 0 360 440" fill="none">
-      <g class="rails" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
-        <path pathLength="1" stroke="#d0102b" d="M30 46V400"/>
-        <path pathLength="1" stroke="#007a4d" d="M150 46V84L41 168V400"/>
-        <path pathLength="1" stroke="#0067b1" d="M270 46V94L52 192V400"/>
-      </g>
-      <g class="trains" stroke="#fff" stroke-width="4" stroke-linecap="round">
-        <path pathLength="100" d="M30 46V400"/>
-        <path pathLength="100" d="M150 46V84L41 168V400"/>
-        <path pathLength="100" d="M270 46V94L52 192V400"/>
-      </g>
-      <g class="stops" fill="#fff" stroke="#14171f" stroke-width="4">
-        <circle cx="30" cy="46" r="9"/><circle cx="150" cy="46" r="9"/><circle cx="270" cy="46" r="9"/>
-        <rect x="19" y="214" width="44" height="20" rx="10"/>
-        <rect x="19" y="276" width="44" height="18" rx="9"/>
-        <rect x="19" y="336" width="44" height="18" rx="9"/>
-        <rect x="13" y="390" width="56" height="26" rx="6" fill="#14171f"/>
-      </g>
-      <g class="names" fill="#14171f">
-        {% if is_french %}
-        <text x="16" y="22" class="terminus">Revues de code</text><text x="140" y="22" class="terminus">Documentation</text><text x="262" y="22" class="terminus">Mises à jour</text>
-        <text x="84" y="230" class="terminus">Agents et règles</text><text x="84" y="291">Tests</text><text x="84" y="351">Validation par l’équipe</text>
-        {% else %}
-        <text x="16" y="22" class="terminus">Code reviews</text><text x="140" y="22" class="terminus">Documentation</text><text x="262" y="22" class="terminus">Updates</text>
-        <text x="84" y="230" class="terminus">Agents and rules</text><text x="84" y="291">Tests</text><text x="84" y="351">Team approval</text>
-        {% endif %}
-        <text x="84" y="409" class="terminus">Production</text>
-      </g>
-    </svg>
-  </div>
+  <div class="automation" aria-hidden="true"><canvas></canvas></div>
+  <ol class="flow">
+    {% if is_french %}
+    <li><strong>Agents</strong> <b aria-hidden="true"></b><span>Ils proposent la modification.</span></li>
+    <li><strong>Tests</strong> <b aria-hidden="true"></b><span>Un échec repart chez l’agent.</span></li>
+    <li><strong>Validation</strong> <b aria-hidden="true"></b><span>Votre équipe relit et approuve.</span></li>
+    <li><strong>Production</strong> <b aria-hidden="true"></b><span>Le dépôt est à jour.</span></li>
+    {% else %}
+    <li><strong>Agents</strong> <b aria-hidden="true"></b><span>They propose the change.</span></li>
+    <li><strong>Tests</strong> <b aria-hidden="true"></b><span>A failure goes back to the agent.</span></li>
+    <li><strong>Approval</strong> <b aria-hidden="true"></b><span>Your team reviews and approves.</span></li>
+    <li><strong>Production</strong> <b aria-hidden="true"></b><span>The repository is up to date.</span></li>
+    {% endif %}
+  </ol>
   <button type="button" class="playback" hidden aria-pressed="false"
     aria-label="{% if is_french %}Mettre l’animation en pause{% else %}Pause animation{% endif %}">
     <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">

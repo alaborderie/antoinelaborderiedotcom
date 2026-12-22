@@ -29,30 +29,38 @@ test("the workflow respects pause, visibility and changes to reduced motion", as
   );
   await page.goto(base + "/fr");
   const button = page.locator(".playback");
-  const waitForPlayback = (state) => page.waitForFunction((expected) => {
-    const animations = document.querySelector(".automation").getAnimations({ subtree: true });
-    return animations.length > 0 && animations.every((a) => a.playState === expected);
-  }, state, { timeout: 5000 });
+  const counts = () => page.locator(".flow b").allInnerTexts();
+  const waitForPlayback = async (running) => {
+    // The observers and the last frame need a moment after each change.
+    await page.waitForTimeout(150);
+    const before = await counts();
+    await page.waitForTimeout(400);
+    assert.equal(String(await counts()) !== String(before), running);
+  };
 
-  await waitForPlayback("running");
+  await page.locator(".automation canvas").click({ position: { x: 5, y: 5 } });
+  await waitForPlayback(true);
   await button.focus();
   await page.keyboard.press("Space");
-  await waitForPlayback("paused");
+  await waitForPlayback(false);
   assert.equal(await button.getAttribute("aria-pressed"), "true");
+  // Every square is in one of the steps or still waiting for the change.
+  const total = (await counts()).reduce((sum, count) => sum + Number(count.replace(/\D/g, "")), 0);
+  assert.ok(total > 0 && total <= 9000, String(total));
   await button.click();
-  await waitForPlayback("running");
+  await waitForPlayback(true);
   await page.evaluate(() => document.querySelector("#scene-peaksys").scrollIntoView({ behavior: "instant" }));
-  await waitForPlayback("paused");
+  await waitForPlayback(false);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await waitForPlayback("running");
+  await waitForPlayback(true);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await button.waitFor({ state: "hidden" });
+  await waitForPlayback(false);
+  assert.ok((await counts()).every((count) => Number(count.replace(/\D/g, "")) > 0), "the still image shows every step");
   assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a instanceof CSSAnimation).length), 0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await waitForPlayback("running");
-  await page.mouse.move(70, 180);
-  assert.equal(await page.locator(".pointer-light").count(), 0);
+  await waitForPlayback(true);
 });
 
 test("mobile project enquiries on the rendered site", async (t) => {
