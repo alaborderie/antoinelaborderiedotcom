@@ -1,0 +1,23 @@
+<div class="pipeline">
+  <div class="automation" aria-hidden="true"><canvas></canvas></div>
+  <ol class="flow">
+    {% if is_french %}
+    <li><strong>Agents</strong> <b aria-hidden="true"></b><span>Ils proposent la modification.</span></li>
+    <li><strong>Tests</strong> <b aria-hidden="true"></b><span>Un échec repart chez l’agent.</span></li>
+    <li><strong>Validation</strong> <b aria-hidden="true"></b><span>Votre équipe relit et approuve.</span></li>
+    <li><strong>Production</strong> <b aria-hidden="true"></b><span>Le dépôt est à jour.</span></li>
+    {% else %}
+    <li><strong>Agents</strong> <b aria-hidden="true"></b><span>They propose the change.</span></li>
+    <li><strong>Tests</strong> <b aria-hidden="true"></b><span>A failure goes back to the agent.</span></li>
+    <li><strong>Approval</strong> <b aria-hidden="true"></b><span>Your team reviews and approves.</span></li>
+    <li><strong>Production</strong> <b aria-hidden="true"></b><span>The repository is up to date.</span></li>
+    {% endif %}
+  </ol>
+  <button type="button" class="playback" hidden aria-pressed="false"
+    aria-label="{% if is_french %}Mettre l’animation en pause{% else %}Pause animation{% endif %}">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+      <path class="pause-icon" d="M6 4h4v16H6zm8 0h4v16h-4z"/>
+      <path class="play-icon" d="M6 3l14 9L6 21z"/>
+    </svg>
+  </button>
+</div>

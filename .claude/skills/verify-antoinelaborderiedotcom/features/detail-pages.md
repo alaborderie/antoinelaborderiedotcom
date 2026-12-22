@@ -21,7 +21,7 @@ Preconditions:
 
 - `$V doctor` reports `healthy`.
 
-- **Read every page.** Run `$V drive detail-pages`, check `detail-metadata`. Each of the 28 paths answers 200 with `Cache-Control: public, max-age=300`, `html[lang]` of its language, one `h1`, a title equal to `<h1> | Antoine Laborderie`, a description of more than 40 characters, its own canonical URL on `https://antoinelaborderie.com`, alternates for `en`, `fr` and `x-default` (the English page), an `og:url` equal to the canonical, `og:type` `article`, the versioned social image, no `robots` meta and no JSON-LD.
+- **Read every page.** Run `$V drive detail-pages`, check `detail-metadata`. Each of the 28 paths answers 200 with `Cache-Control: public, max-age=300`, `html[lang]` of its language, one `h1`, a title equal to `<h1> | Antoine Laborderie`, a description of more than 40 characters, its own canonical URL on `https://antoinelaborderie.com`, alternates for `en`, `fr` and `x-default` (the English page), an `og:url` equal to the canonical, `og:type` `article`, the versioned social image, no `robots` meta, and JSON-LD with a `BreadcrumbList` and one item (`Article`, `Service` or `ProfilePage`) that names the page's URL.
 - **Follow the links.** Check `detail-links`. In `article.detail`, each page has three `section` elements (five on `/experience` and `/fr/parcours`, which also link the three GitHub projects), the back link `a.scene-number` to the home page of its language, the button `a.button-primary` to `/#contact` or `/fr#contact`, and one `a.text-link` whose target answers 200. The anchors `#services` and `#projects` exist on the home pages. The navigation holds one link to the twin page. `/` links all 14 English paths and `/fr` all 14 French ones.
 - **Walk through them in a browser.** Check `detail-navigation`. From `/`, choose the `Details` link of the audit card, then `FR`, then the related case study, then `Parler de mon projet` and a guide. The address goes `/devex-audit`, `/fr/audit-devex`, `/fr/realisations/hellowork`, `/fr#contact`, `/fr/guides/cout-integration-ia`.
 - **Proof.** `detail-pages.detail-navigation.audit-en.png`, with the `detail-pages/` blocks of `run.log`.
@@ -29,7 +29,7 @@ Preconditions:
 ## Gotchas
 
 - The pages load no script of their own. Only the PostHog snippet runs on them, when the server has a key. [Analytics](./analytics.md) covers it.
-- Only the home pages carry JSON-LD. The six offers appear there as `Service` items. A detail page has none.
+- The six offers appear as `Service` items twice: in the JSON-LD of the home pages and in that of their own page. `src/pages.rs` builds the second one from the page's title and summary.
 - The French paths do not mirror the English ones: `/fr/realisations/...` for case studies, `/fr/audit-devex`, `/fr/parcours` and `/fr/guides/...` with French slugs. Read them from `DETAIL_PAGES` in `features.mjs`.
 - A new page needs a new entry in `DETAIL_PAGES`. `crawlers-and-assets/sitemap` fails until the list and the sitemap agree.
 - The prefixes `/work`, `/guides`, `/fr/guides` and `/fr/realisations` are not pages. [Not found](./not-found.md) covers them.
