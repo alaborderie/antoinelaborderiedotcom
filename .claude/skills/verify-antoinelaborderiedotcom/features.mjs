@@ -28,14 +28,13 @@ const OLD_LINKS = [
   ["/concept-spatial/fr/", "/fr"],
 ];
 
-// Every detail page of src/pages.rs. `sections` counts the article sections: three, or five on the profile (four of text and the open source list).
+// Every detail page of src/pages.rs. `sections` counts the article sections: three, four on the Peaksys case, or five on the profile (four of text and the open source list).
 const PROFILE = ["/#projects", "/fr#projects"];
-const SERVICES = ["/#services", "/fr#services"];
 const PEAKSYS = ["/work/peaksys", "/fr/realisations/peaksys"];
 const HELLOWORK = ["/work/hellowork", "/fr/realisations/hellowork"];
 const DETAIL_PAGES = [
-  { en: "/work/peaksys", fr: "/fr/realisations/peaksys", related: SERVICES },
-  { en: "/work/hellowork", fr: "/fr/realisations/hellowork", related: SERVICES },
+  { en: "/work/peaksys", fr: "/fr/realisations/peaksys", related: ["/automation", "/fr/automatisation"], sections: 4 },
+  { en: "/work/hellowork", fr: "/fr/realisations/hellowork", related: ["/ai-integration", "/fr/integration-ia"] },
   { en: "/devex-audit", fr: "/fr/audit-devex", related: HELLOWORK },
   { en: "/agentic-coding", fr: "/fr/agentic-coding", related: PEAKSYS },
   { en: "/ai-integration", fr: "/fr/integration-ia", related: HELLOWORK },
