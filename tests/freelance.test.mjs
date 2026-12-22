@@ -65,18 +65,20 @@ test("the workflow respects pause, visibility and changes to reduced motion", as
 
 test("mobile project cards and contact fields keep their margins and footer links stay reachable", async (t) => {
   const { base, browser } = await launchSite(t);
-  const page = await browser.newPage({ isMobile: true, hasTouch: true, reducedMotion: "reduce" });
-  await page.route("**/*", (route) =>
-    route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
-  );
-  for (const home of ["/", "/fr"]) {
-    await page.goto(base + home);
-    await page.evaluate(() => document.fonts.ready);
-    await page.locator(".work-scene details").evaluateAll((items) => {
-      for (const item of items) item.open = true;
+  // Resizing a scrolled mobile page can update vw margins between measurements.
+  for (const width of [320, 390, 430]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
     });
-    for (const width of [320, 390, 430]) {
-      await page.setViewportSize({ width, height: 812 });
+    await page.route("**/*", (route) =>
+      route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
+    );
+    for (const home of ["/", "/fr"]) {
+      await page.goto(base + home);
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator(".work-scene details").evaluateAll((items) => {
+        for (const item of items) item.open = true;
+      });
       const context = `${home} at ${width}px`;
       const form = await page.locator("#brief").boundingBox();
       assert.ok(Math.abs(form.x * 2 + form.width - width) < 1, `form centered: ${context}`);
@@ -94,6 +96,7 @@ test("mobile project cards and contact fields keep their margins and footer link
         return document.elementFromPoint(left + 2, top + height / 2) === link;
       }), `footer link unobstructed: ${context}`);
     }
+    await page.close();
   }
 });
 
