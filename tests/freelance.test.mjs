@@ -63,6 +63,43 @@ test("the workflow respects pause, visibility and changes to reduced motion", as
   await waitForPlayback(true);
 });
 
+test("mobile project cards and contact fields keep their margins and footer links stay reachable", async (t) => {
+  const { base, browser } = await launchSite(t);
+  // Resizing a scrolled mobile page can update vw margins between measurements.
+  for (const width of [320, 390, 430]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    });
+    await page.route("**/*", (route) =>
+      route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
+    );
+    for (const home of ["/", "/fr"]) {
+      await page.goto(base + home);
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator(".work-scene details").evaluateAll((items) => {
+        for (const item of items) item.open = true;
+      });
+      const context = `${home} at ${width}px`;
+      const form = await page.locator("#brief").boundingBox();
+      assert.ok(Math.abs(form.x * 2 + form.width - width) < 1, `form centered: ${context}`);
+      const card = await page.locator("#scene-peaksys").boundingBox();
+      assert.ok(Math.abs(card.x + card.width - form.x - form.width) < 1, `card right edge: ${context}`);
+      const project = await page.locator("[name=project]").boundingBox();
+      const slot = await page.locator("[name=slot]").boundingBox();
+      assert.equal(slot.x, project.x, context);
+      assert.equal(slot.width, project.width, context);
+
+      const backToTop = page.locator('.concept-footer a[href="#top"]');
+      await backToTop.scrollIntoViewIfNeeded();
+      assert.ok(await backToTop.evaluate((link) => {
+        const { left, top, height } = link.getBoundingClientRect();
+        return document.elementFromPoint(left + 2, top + height / 2) === link;
+      }), `footer link unobstructed: ${context}`);
+    }
+    await page.close();
+  }
+});
+
 test("mobile project enquiries on the rendered site", async (t) => {
   const { base, browser } = await launchSite(t);
   for (const [home, study] of [["/fr", "/fr/realisations/peaksys"], ["/", "/work/peaksys"]]) {
