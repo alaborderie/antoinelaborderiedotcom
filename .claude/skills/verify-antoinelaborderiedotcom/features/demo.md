@@ -14,8 +14,8 @@ A visitor presses `Push to prod` under the hero and watches a 40-second simulati
 
 ## How to get to it (user POV)
 
-- On `/` or `/fr`, press `Push to prod · Demo · 40 s` (`Push to prod · Démo · 40 s`) in the hero.
-- Inside the demo, choose `Create application →` (`Créer l’application →`, the build button of the first chapter), the arrows, a chapter in the track, `Pause` or `Play`, `Try app ↗` (`Voir l’app ↗`), the shipment filters and parcels, `Replay` and `Discuss my project ↗`.
+- On `/` or `/fr`, press `Demo: Push to prod · 40 s` (`Démo : Push to prod · 40 s`) in the hero.
+- Inside the demo, choose `Create application →` (`Créer l’application →`, the build button of the first chapter), the arrows, a chapter in the track, `Pause` or `Play`, `Try app →` (`Voir l’app →`), the shipment filters and parcels, the round `↻` button (labelled `Replay`) and `Discuss my project`.
 - Leave with `Exit demo` (`Quitter la démo`), Escape, or `Back to site` (`Retour au site`) on the last chapter.
 
 ## Driving it with verify.mjs

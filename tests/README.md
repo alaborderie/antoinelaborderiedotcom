@@ -18,3 +18,5 @@ The mobile enquiry test uses Cargo to run the rendered site on an ephemeral loop
 The static security checks guard the container's base tags, non-root user and healthcheck, environment-based SSH password handoff in the deployment workflow, and the absence of HTML sink assignments in the demo script.
 
 The Push to prod test steps through the local simulation in both languages with reduced motion. It checks the namespace and optional resources, the live map and filter releases, replay, keyboard dismissal and the absence of network requests during the demo.
+
+The phone navigation test taps each section link at 320, 390 and 768 px on the home, offer, legal and 404 pages. It checks 44 px targets and that the section heading lands below the fixed header.

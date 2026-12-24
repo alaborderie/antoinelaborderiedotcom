@@ -206,7 +206,7 @@ test("Push to prod builds only the requested resources and releases two usable f
     await dialog.locator('[data-parcel="2"]').click();
     assert.match(await dialog.locator(".route-map strong").innerText(), /Nantes/);
     assert.equal(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
-    await action("replay");
+    await action("toggle");
     await action("skip");
     assert.equal(await dialog.locator(".shipment").count(), 3);
     await page.keyboard.press("Escape");
@@ -300,4 +300,32 @@ test("all service links remain available without JavaScript", async (t) => {
   await page.goto(base + "/fr");
   assert.equal(await page.locator(".service-cards article a:visible").count(), 6);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test("phones keep every section link, from the home and the other pages", async (t) => {
+  const { base, browser } = await launchSite(t);
+  for (const width of [320, 390, 768]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 812 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    });
+    await page.route("https://**", (route) => route.abort());
+    for (const path of ["/", "/fr", "/devex-audit", "/fr/audit-devex", "/legal-notice", "/fr/missing"]) {
+      for (const id of ["projects", "services", "about", "guides"]) {
+        const context = `${path} #${id} at ${width}px`;
+        await page.goto(base + path);
+        const link = page.locator(`.concept-nav-links a[href$="#${id}"]`);
+        const box = await link.boundingBox();
+        assert.ok(box.height >= 44 && box.width >= 44 && box.x >= 0 && box.x + box.width <= width, context);
+        await link.tap();
+        await page.waitForURL(`${base}${path.startsWith("/fr") ? "/fr" : "/"}#${id}`);
+        await page.waitForFunction((id) => {
+          const nav = document.querySelector(".concept-nav").getBoundingClientRect().bottom;
+          const heading = document.querySelector(`#${id} h2`).getBoundingClientRect().top;
+          return heading >= nav && heading < innerHeight;
+        }, id, { timeout: 5000 });
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+    }
+    await page.close();
+  }
 });
