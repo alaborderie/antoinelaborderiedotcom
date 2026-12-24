@@ -178,7 +178,7 @@
     start();
     if (reduced.matches) return;
     const parts = document.querySelectorAll(
-      ".concept-nav, .threshold > div:first-child > *, .pipeline, .featured a, .references, main > section, .concept-footer",
+      ".concept-nav, .threshold > div:first-child > *, .pipeline, .featured > p, main > section, .concept-footer",
     );
     for (const [i, part] of parts.entries()) {
       const box = part.getBoundingClientRect();
@@ -232,7 +232,6 @@
       case "skip": show(last); break;
       case "toggle": index === last ? start() : playback(!playing); break;
       case "build": show(1, !reduced.matches); break;
-      case "replay": start(); break;
       case "contact":
         dialog.close("contact");
         document.querySelector("#brief").scrollIntoView();
@@ -515,8 +514,7 @@
   function result() {
     return `${preview(2)}
       <div class="result-actions">
-        <button data-do="replay">↻ ${t("Rejouer", "Replay")}</button>
-        <button data-do="contact" class="demo-primary">${t("Parler de mon projet", "Discuss my project")} ↗</button>
+        <button data-do="contact" class="demo-primary">${t("Parler de mon projet", "Discuss my project")}</button>
       </div>`;
   }
 

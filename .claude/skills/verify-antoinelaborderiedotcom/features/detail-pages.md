@@ -10,7 +10,7 @@ Fourteen pages, each in English and French, go deeper than the home page: two ca
 
 ## How to get to it (user POV)
 
-- On `/` or `/fr`, choose a `Read the case study` (`Lire le cas`) link under `Experience` (`Expériences`), which the `Case studies` (`Cas concrets`) navigation link opens, the `Details` link of a service card, `/experience` (`/fr/parcours`) from the about section, or a guide from `Guides`.
+- On `/` or `/fr`, choose a `Read the case study` (`Lire le cas`) link under `Experience` (`Expériences`), which the navigation link of the same name opens, the `Details` link of a service card, `/experience` (`/fr/parcours`) from the about section, or a guide from `Guides`.
 - Open a path directly. English: `/work/peaksys`, `/work/hellowork`, `/devex-audit`, `/agentic-coding`, `/ai-integration`, `/backstage`, `/automation`, `/full-stack-developer`, `/experience`, `/guides/ai-feature-cost`, `/guides/coding-agents`, `/guides/choosing-backstage`, `/guides/migrating-repositories`, `/guides/ai-roi`. French paths are listed in `DETAIL_PAGES` in `features.mjs`.
 - Choose `FR` or `EN` in the navigation of a detail page.
 - Follow the link of a trailing-slash form. See [Redirects](./redirects.md).

@@ -13,8 +13,21 @@
   </head>
   <body>
     <a class="skip-link" href="#main">{% if is_french %}Aller au contenu{% else %}Skip to content{% endif %}</a>
-    <nav class="concept-nav page-nav" aria-label="{% if is_french %}Navigation principale{% else %}Primary navigation{% endif %}">
+    <nav class="concept-nav" aria-label="{% if is_french %}Navigation principale{% else %}Primary navigation{% endif %}">
       <a class="brand" href="{% if is_french %}/fr{% else %}/{% endif %}">Antoine Laborderie</a>
+      <div class="concept-nav-links">
+        {% if is_french %}
+        <a href="/fr#projects">Expériences</a>
+        <a href="/fr#services">Offres</a>
+        <a href="/fr#about">À propos</a>
+        <a href="/fr#guides">Guides</a>
+        {% else %}
+        <a href="/#projects">Experience</a>
+        <a href="/#services">Services</a>
+        <a href="/#about">About</a>
+        <a href="/#guides">Guides</a>
+        {% endif %}
+      </div>
       <div class="concept-nav-actions">{% block language_switch %}{% endblock %}</div>
     </nav>
     <main id="main" class="info-page">

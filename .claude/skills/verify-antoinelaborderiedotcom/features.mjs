@@ -618,7 +618,7 @@ const demo = {
           await dialog.locator('[data-parcel="2"]').click();
           assert.match(await route.innerText(), /Nantes/);
           await t.shot(page, `${lang}-tracker`);
-          await press("replay");
+          await press("toggle");
           assert.equal(await step(), 0);
           await press("skip");
           assert.equal(await dialog.locator(".shipment").count(), 3, "a replayed run ends on the full tracker");
@@ -675,7 +675,7 @@ const demo = {
         for (let index = 2; index <= 8; index += 1) await press("next");
         assert.equal(await step(), 8);
         await dialog.locator('[data-filter="delivered"]').click();
-        await press("replay");
+        await press("toggle");
         await press("skip");
         await page.keyboard.press("Escape");
         await dialog.waitFor({ state: "hidden" });
