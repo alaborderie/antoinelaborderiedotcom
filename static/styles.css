@@ -324,7 +324,7 @@ details[open] summary span { rotate: 45deg; }
   .threshold > div:first-child { grid-template: "title" "intro" "actions" / minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
-  :root { scroll-padding-top: 6.5rem; }
+  :root { scroll-padding-top: 7rem; }
   .concept-nav { height: auto; grid-template: "brand actions" 3.75rem "links links" 2.75rem / 1fr auto; }
   .concept-nav-links { grid-area: links; justify-content: space-between; max-width: 30rem; }
   .concept-nav-links a { min-width: 2.75rem; min-height: 2.75rem; display: grid; place-items: center; padding: 0; }

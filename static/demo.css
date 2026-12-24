@@ -15,7 +15,8 @@
   transition: background-color .2s;
 }
 .launch:hover { background: #ffd84d; }
-.launch small { font-size: .9rem; font-weight: 500; }
+.launch small { font-size: .9rem; font-weight: 500; white-space: nowrap; }
+@media (max-width: 370px) { .launch:not([hidden]) { gap: .45rem; padding-inline: 1rem; } }
 .launch svg { transition: translate .35s var(--ease); }
 .launch:hover svg { translate: 3px -3px; }
 
