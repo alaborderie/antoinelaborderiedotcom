@@ -15,7 +15,7 @@ The experience index shows an icon and a short description for each mission. The
 ## How to get to it (user POV)
 
 - Open `/` or `/fr` in a browser with JavaScript on.
-- Choose `Peaksys`, `HelloWork` or `Royal Canin` in the index beside the case studies (`#projects`), under the label `Experience`.
+- Choose `Peaksys`, `HelloWork` or `Royal Canin` in the index beside the case studies (`#projects`), under the heading `Experience` (`Expériences`).
 - Open `#services` and click an offer.
 - Scroll the page with the wheel, the keyboard or touch.
 - Choose `Explore the system` (`Explorer le système`) or `View practices and stack` under a project.
@@ -46,7 +46,7 @@ Preconditions:
 - The index link becomes current while the page is still scrolling. Wait for the scroll to end before you read a position.
 - The highlight depends on the viewport height. The scene sequence above is for 1280x800. The `verify-scroll-highlight` skill model-checks the rule for every scroll position, and this map only proves the visitor's path.
 - The field rests for 2.5 s once every repository is up to date. The counters do not change then, so read them during a change.
-- Reduced motion hides `.playback` and removes the CSS animations. Under reduced motion the section entrances and the reading-progress bar are off too, and this map does not drive them.
+- Reduced motion hides `.playback` and removes the CSS animations. Under reduced motion the section entrances are off too, and this map does not drive them.
 - Moving a pointer never changes the page background.
 - With JavaScript off, project details still open and index links still jump, because both are plain HTML. The current link and the accent color are still drawn but never change: `Peaksys` stays marked even after a jump to another project. Do not read that as the current link. `home/home-without-javascript` covers that page.
 - The "Push to prod" demo and the enquiry form are interactions of the same page with their own files: [Push to prod demo](./demo.md) and [Project enquiry](./enquiry.md).

@@ -1,6 +1,6 @@
 # Detail pages
 
-Fourteen pages, each in English and French, go deeper than the home page: two case studies (Peaksys, HelloWork), six fixed-price offers, a profile at `/experience` and five buyer guides. Each has one heading, a short introduction, three short sections (the profile has four, plus a list of open source projects), a button to the contact section of the home page and one link to a related page. A visitor reaches them from the home page and moves between a page and its twin in the other language.
+Fourteen pages, each in English and French, go deeper than the home page: two case studies (Peaksys, HelloWork), six fixed-price offers, a profile at `/experience` and five buyer guides. Each has one heading, a short introduction, three short sections (four on the Peaksys case; the profile has four, plus a list of open source projects), a button to the contact section of the home page and one link to a related page. A visitor reaches them from the home page and moves between a page and its twin in the other language.
 
 ## Sub-features
 
