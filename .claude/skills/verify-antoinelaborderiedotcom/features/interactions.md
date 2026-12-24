@@ -49,4 +49,4 @@ Preconditions:
 - Reduced motion hides `.playback` and removes the CSS animations. Under reduced motion the section entrances and the reading-progress bar are off too, and this map does not drive them.
 - Moving a pointer never changes the page background.
 - With JavaScript off, project details still open and index links still jump, because both are plain HTML. The current link and the accent color are still drawn but never change: `Peaksys` stays marked even after a jump to another project. Do not read that as the current link. `home/home-without-javascript` covers that page.
-- The "Push to prod" demo and the enquiry form are interactions of the same page with their own files: [Push to prod demo](./demo.md) and [Project enquiry](./enquiry.md).
+- The enquiry form is an interaction of the same page with its own file: [Project enquiry](./enquiry.md).

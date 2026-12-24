@@ -129,9 +129,9 @@ const home = {
           }
           await page.evaluate(() => window.scrollTo(0, 0));
           await scrollSettled(t, page);
-          await page.locator('header a.text-link[href="#services"]').click();
-          await t.until(async () => (await page.locator("#services").boundingBox()).y < 400, "the hero link to scroll to #services");
-          t.note(`${lang}: hero link to #services scrolls to the section`);
+          await page.locator("header .actions a.text-link").click();
+          await t.until(() => pathOf(page) === (lang === "en" ? "/work/peaksys" : "/fr/realisations/peaksys"), "the hero link to open the Peaksys case");
+          t.note(`${lang}: hero link opens the Peaksys case`);
         });
       },
     },
@@ -194,11 +194,9 @@ const home = {
         const state = await page.evaluate(() => ({
           classes: document.documentElement.className,
           hidden: [...document.querySelectorAll("#services article, .work-scene, #faq details, #guides a, #contact a")].filter((element) => getComputedStyle(element).opacity !== "1" || getComputedStyle(element).visibility !== "visible").length,
-          launchShown: document.querySelector(".launch").getBoundingClientRect().height > 0,
           formShown: document.querySelector("form#brief").getBoundingClientRect().height > 0,
         }));
         assert.equal(state.classes, "studio-no-js");
-        assert.equal(state.launchShown, false, "the demo button waits for JavaScript");
         assert.equal(state.formShown, false, "the enquiry form waits for JavaScript");
         assert.equal(state.hidden, 0, "no content waits for JavaScript to appear");
         await page.locator("#scene-peaksys summary").click();
@@ -463,247 +461,6 @@ const detailPages = {
         await page.locator("#guides a").first().click();
         await t.until(() => pathOf(page) === "/fr/guides/cout-integration-ia", "the first French guide");
         t.note("/ -> /devex-audit -> /fr/audit-devex -> /fr/realisations/hellowork -> /fr#contact -> /fr/guides/cout-integration-ia");
-      },
-    },
-  ],
-};
-
-const DEMO = {
-  en: { exit: "Exit demo", back: "Back to site" },
-  fr: { exit: "Quitter la démo", back: "Retour au site" },
-};
-
-// The demo is a dialog on the home pages. Under reduced motion it starts paused
-// and each chapter shows its finished state, so a check can step through it.
-async function openDemo(t, lang, options = {}) {
-  const page = await t.page({ reducedMotion: "reduce", ...options });
-  await page.open(LOCALES[lang].home);
-  const dialog = page.locator("#production-demo");
-  const press = (name) => dialog.locator(`[data-do="${name}"]`).click();
-  const step = () => dialog.getAttribute("data-step").then(Number);
-  const stage = dialog.locator(".show-stage");
-  await page.locator(".launch").waitFor({ state: "visible" });
-  return { page, dialog, press, step, stage, launch: page.locator(".launch") };
-}
-
-const launchHasFocus = (launch) => launch.evaluate((element) => document.activeElement === element);
-
-const demo = {
-  id: "demo",
-  checks: [
-    {
-      id: "demo-launch-and-exit",
-      async run(t) {
-        await eachLocale(async (lang, locale) => {
-          const { page, dialog, press, step, launch } = await openDemo(t, lang);
-          assert.match(await launch.innerText(), lang === "en" ? /Push to prod/ : /Push to prod/);
-          assert.equal(await launch.getAttribute("aria-controls"), "production-demo");
-          await launch.click();
-          await dialog.waitFor({ state: "visible" });
-          assert.equal(await step(), 0);
-          assert.ok(await dialog.evaluate((element) => element.matches(":modal")), "the demo is modal");
-          assert.ok(await dialog.locator(".show-tag").isVisible(), "the simulation label is shown");
-          await t.shot(page, `${lang}-open`);
-          await page.keyboard.press("Escape");
-          await dialog.waitFor({ state: "hidden" });
-          assert.ok(await launchHasFocus(launch), "Escape returns focus to the launch button");
-          await launch.click();
-          await dialog.locator(".show-bar").getByRole("button", { name: DEMO[lang].exit }).click();
-          await dialog.waitFor({ state: "hidden" });
-          assert.ok(await launchHasFocus(launch), "the exit button returns focus to the launch button");
-          await launch.click();
-          await press("skip");
-          assert.equal(await step(), 8);
-          assert.ok(await dialog.locator(".back-to-site").isVisible(), "the last chapter offers a return");
-          assert.ok(await dialog.locator('[data-do="skip"]').isHidden(), "the skip button is gone on the last chapter");
-          await dialog.locator(".back-to-site").click();
-          await dialog.waitFor({ state: "hidden" });
-          assert.ok(await launchHasFocus(launch));
-          assert.equal(pathOf(page), locale.home);
-          assert.deepEqual(page.seen.errors, []);
-          t.note(`${lang}: open, Escape, exit button, skip then "${DEMO[lang].back}": the dialog closes, focus returns to the launch button, the address does not change`);
-        });
-      },
-    },
-    {
-      id: "demo-chapters",
-      async run(t) {
-        await eachLocale(async (lang) => {
-          const { page, dialog, press, step, stage } = await openDemo(t, lang);
-          await page.locator(".launch").click();
-          await dialog.waitFor({ state: "visible" });
-          assert.ok(await dialog.locator('[data-do="previous"]').isDisabled(), "no chapter before the first");
-          await press("build");
-          const clocks = [];
-          for (let index = 1; index <= 8; index += 1) {
-            if (index > 1) await press("next");
-            assert.equal(await step(), index);
-            assert.match(await dialog.locator(".show-kicker").innerText(), new RegExp(`^0${index + 1}\\s*/\\s*09`), `chapter ${index + 1} of 9`);
-            const clock = await dialog.locator(".show-clock output").innerText();
-            assert.match(clock, /^\+\d\d:\d\d$/);
-            clocks.push(clock);
-            const text = await stage.innerText();
-            if (index === 3) assert.match(text, /push relay-api:1\.0/);
-            if (index === 4) {
-              assert.equal(await dialog.locator(".app-window").getAttribute("data-version"), "1.0");
-              assert.equal(await dialog.locator(".route-map").count(), 0, "release 1.0 has no route map");
-            }
-            if (index === 5) assert.match(text, /Jira · REL-42/);
-            if (index === 6) {
-              assert.ok(await dialog.locator(".route-map").isVisible(), "REL-42 adds the route map");
-              assert.equal(await dialog.locator(".filters").count(), 0);
-            }
-            if (index === 7) assert.ok(await dialog.locator(".filters").isVisible(), "REL-43 adds the filters");
-            if (index >= 6 && index <= 7) assert.equal(await dialog.locator('.job:not([data-status="done"])').count(), 0, "reduced motion shows every job done");
-          }
-          assert.deepEqual([...clocks].sort(), clocks, "the simulated clock only moves forward");
-          assert.equal(await dialog.locator(".app-window").getAttribute("data-version"), "1.2");
-          assert.ok(await dialog.locator('[data-do="next"]').isDisabled(), "no chapter after the last");
-          assert.equal(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth), 0, "no horizontal overflow");
-          await t.shot(page, `${lang}-result`);
-          await press("previous");
-          assert.equal(await step(), 7);
-          t.note(`${lang}: nine chapters, clock ${clocks.join(" ")}, releases 1.0, 1.1 and 1.2`);
-        });
-      },
-    },
-    {
-      id: "demo-configuration",
-      async run(t) {
-        for (const [lang, existing] of [["en", false], ["fr", true]]) {
-          const { page, dialog, press, step, stage } = await openDemo(t, lang);
-          await page.locator(".launch").click();
-          await dialog.waitFor({ state: "visible" });
-          assert.equal(await dialog.locator("select").inputValue(), "new", "a new namespace is the default");
-          assert.ok(await dialog.locator("[name=db]").isChecked() && await dialog.locator("[name=kafka]").isChecked(), "PostgreSQL and Kafka are on by default");
-          if (existing) {
-            await dialog.locator("select").selectOption("existing");
-            await dialog.locator("[name=kafka]").uncheck();
-            await dialog.locator("[name=db]").uncheck();
-          }
-          await press("build");
-          assert.equal((await stage.innerText()).includes("ParcelConsumer"), !existing);
-          assert.equal((await stage.innerText()).includes("ParcelDb"), !existing);
-          await press("next");
-          assert.match(await stage.innerText(), existing ? /logistics/ : /relay-prod/);
-          await press("next");
-          const pipeline = await stage.innerText();
-          assert.match(pipeline, existing ? /use logistics/ : /create relay-prod/);
-          assert.equal(pipeline.includes("PostgreSQL"), !existing);
-          assert.equal(pipeline.includes("Kafka"), !existing);
-          assert.match(pipeline, /push relay-api:1\.0/);
-          assert.equal(await step(), 3);
-          t.note(`${lang}: ${existing ? "existing namespace, no database, no Kafka" : "new namespace, database and Kafka"} -> the generated files and the pipeline follow the choice`);
-        }
-      },
-    },
-    {
-      id: "demo-tracker",
-      async run(t) {
-        await eachLocale(async (lang) => {
-          const { page, dialog, press, step } = await openDemo(t, lang);
-          await page.locator(".launch").click();
-          await press("skip");
-          assert.equal(await step(), 8);
-          assert.equal(await dialog.locator(".shipment").count(), 3);
-          const route = dialog.locator(".route-map strong");
-          assert.match(await route.innerText(), /Paris/);
-          await dialog.locator('[data-filter="delivered"]').click();
-          assert.equal(await dialog.locator(".shipment").count(), 1);
-          assert.match(await route.innerText(), /Lyon/);
-          assert.equal(await dialog.locator('[data-filter="delivered"]').getAttribute("aria-pressed"), "true");
-          await dialog.locator('[data-filter="moving"]').click();
-          assert.equal(await dialog.locator(".shipment").count(), 2);
-          await dialog.locator('[data-filter="all"]').click();
-          await dialog.locator('[data-parcel="2"]').click();
-          assert.match(await route.innerText(), /Nantes/);
-          await t.shot(page, `${lang}-tracker`);
-          await press("toggle");
-          assert.equal(await step(), 0);
-          await press("skip");
-          assert.equal(await dialog.locator(".shipment").count(), 3, "a replayed run ends on the full tracker");
-          t.note(`${lang}: filters delivered 1, moving 2, all 3; the route follows the parcel; replay restarts at chapter 1`);
-        });
-      },
-    },
-    {
-      id: "demo-mobile-exit",
-      async run(t) {
-        for (const [lang, width] of [["fr", 320], ["en", 390]]) {
-          const locale = LOCALES[lang];
-          const { page, dialog, launch } = await openDemo(t, lang, { viewport: { width, height: 640 }, isMobile: true, hasTouch: true });
-          for (const last of [false, true]) {
-            await launch.tap();
-            if (last) await dialog.locator('[data-do="skip"]').tap();
-            const name = last ? DEMO[lang].back : DEMO[lang].exit;
-            const button = dialog.getByRole("button", { name, exact: true });
-            assert.ok(await button.isVisible(), name);
-            assert.ok(await dialog.locator(".show-tag").isVisible(), "the simulation label stays next to the exit control");
-            const box = await button.boundingBox();
-            assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= 640, `${name} is a 44px target on screen`);
-            assert.ok(box.x >= 0 && box.x + box.width <= width, `${name} fits the ${width}px width`);
-            await button.tap();
-            await dialog.waitFor({ state: "hidden" });
-            assert.ok(await launchHasFocus(launch));
-            assert.equal(page.url(), `${new URL(page.url()).origin}${locale.home}`);
-          }
-          await launch.tap();
-          await dialog.locator("[name=db]").uncheck();
-          await dialog.locator('[data-do="skip"]').tap();
-          await dialog.locator('[data-do="contact"]').tap();
-          await dialog.waitFor({ state: "hidden" });
-          await scrollSettled(t, page);
-          assert.ok(await page.locator("#brief textarea").evaluate((element) => {
-            const box = element.getBoundingClientRect();
-            return document.activeElement === element && box.top >= 0 && box.bottom <= innerHeight;
-          }), "the enquiry field is focused and in view");
-          await t.shot(page, `${lang}-contact`);
-          t.note(`${lang} at ${width}x640 with touch: exit and return controls are 44px targets on screen, and the contact exit lands on the focused enquiry field`);
-        }
-      },
-    },
-    {
-      id: "demo-offline",
-      async run(t) {
-        const { page, dialog, press, step, launch } = await openDemo(t, "en");
-        const requests = [];
-        page.on("request", (request) => requests.push(request.url()));
-        const siteOnly = () => requests.filter((url) => !new URL(url).hostname.endsWith("posthog.com"));
-        await page.context().setOffline(true);
-        await launch.click();
-        await press("build");
-        for (let index = 2; index <= 8; index += 1) await press("next");
-        assert.equal(await step(), 8);
-        await dialog.locator('[data-filter="delivered"]').click();
-        await press("toggle");
-        await press("skip");
-        await page.keyboard.press("Escape");
-        await dialog.waitFor({ state: "hidden" });
-        assert.deepEqual(siteOnly(), [], "the demo makes no request (the page's own PostHog calls, answered by the driver, are not the demo's)");
-        assert.deepEqual(page.seen.errors, []);
-        t.note("offline after load: the whole demo runs with no request and no script error");
-      },
-    },
-    {
-      id: "demo-playback",
-      async run(t) {
-        const { page, dialog, step, launch } = await openDemo(t, "en", { reducedMotion: "no-preference" });
-        await launch.click();
-        await dialog.waitFor({ state: "visible" });
-        const toggle = dialog.locator('[data-do="toggle"]');
-        await t.until(async () => (await toggle.getAttribute("aria-label")) === "Pause", "the demo to play on its own");
-        await t.until(async () => (await step()) >= 1, "the demo to reach its second chapter without a click", 20000);
-        await toggle.click();
-        assert.equal(await toggle.getAttribute("aria-label"), "Play");
-        const held = await step();
-        await page.waitForTimeout(2500);
-        assert.equal(await step(), held, "a paused demo stays on its chapter");
-        await t.shot(page, "paused");
-        await toggle.click();
-        assert.equal(await toggle.getAttribute("aria-label"), "Pause");
-        await page.keyboard.press("Escape");
-        await dialog.waitFor({ state: "hidden" });
-        t.note(`autoplay reached chapter ${held + 1}, pause held it, Escape closed it`);
       },
     },
   ],
@@ -1033,7 +790,7 @@ const crawlersAndAssets = {
     {
       id: "transport-and-cache-policy",
       async run(t) {
-        for (const [route, cache] of [["/", HTML_CACHE], ["/fr", HTML_CACHE], ["/legal-notice", HTML_CACHE], ["/fr/mentions-legales", HTML_CACHE], ["/robots.txt", HTML_CACHE], ["/en", HTML_CACHE], ["/work/peaksys", HTML_CACHE], ["/fr/guides/roi-ia", HTML_CACHE], ["/sitemap.xml", HTML_CACHE], ["/static/styles.css", ASSET_CACHE], ["/static/demo.js", ASSET_CACHE], ["/missing", "no-store"]]) {
+        for (const [route, cache] of [["/", HTML_CACHE], ["/fr", HTML_CACHE], ["/legal-notice", HTML_CACHE], ["/fr/mentions-legales", HTML_CACHE], ["/robots.txt", HTML_CACHE], ["/en", HTML_CACHE], ["/work/peaksys", HTML_CACHE], ["/fr/guides/roi-ia", HTML_CACHE], ["/sitemap.xml", HTML_CACHE], ["/static/styles.css", ASSET_CACHE], ["/missing", "no-store"]]) {
           const res = await t.get(route);
           assert.equal(res.headers["strict-transport-security"], HSTS, route);
           assert.equal(res.headers["x-content-type-options"], "nosniff", route);
@@ -1104,19 +861,14 @@ const analytics = {
         await sdkLoaded(t, page);
         await t.until(() => page.seen.events.includes("$pageview"), "a $pageview event", 20000);
         const named = () => page.seen.events.filter((event) => event !== "$pageview");
-        await page.locator(".launch").click();
-        await page.keyboard.press("Escape");
-        await t.until(() => named().includes("demo_exited"), "demo_started and demo_exited", 20000);
-        await page.locator(".launch").click();
-        await page.locator('#production-demo [data-do="skip"]').click();
-        await page.locator('#production-demo [data-do="contact"]').click();
-        await t.until(() => named().includes("demo_contact_clicked"), "demo_contact_clicked", 20000);
+        await page.locator(".threshold .button-primary").click();
+        await t.until(() => named().includes("contact_opened"), "contact_opened", 20000);
         await page.fill("[name=project]", "A secret project name");
         await page.context().newCDPSession(page).then((cdp) => cdp.send("Page.enable"));
         await page.locator("#brief button[type=submit]").click();
         await t.until(() => named().includes("email_prepared"), "email_prepared", 20000);
         const names = named();
-        assert.deepEqual(names, ["demo_started", "demo_exited", "demo_started", "demo_skipped", "demo_result_viewed", "demo_contact_clicked", "contact_opened", "email_prepared"]);
+        assert.deepEqual(names, ["contact_opened", "email_prepared"]);
         assert.equal(page.seen.bodies.some((body) => body.includes("A secret project name")), false, "no form value reaches PostHog");
         t.note(`events posted: ${names.join(", ")}`);
       },
@@ -1170,7 +922,7 @@ const buildAndDeploy = {
         for (const route of ["/", "/fr", "/work/peaksys", "/fr/guides/roi-ia", "/static/styles.css", "/static/og-image.png"]) {
           assert.equal((await t.get(route)).status, 200, route);
         }
-        for (const file of ["main.js", "demo.js", "demo.css"]) {
+        for (const file of ["main.js"]) {
           const served = await t.get(`/static/${file}`);
           assert.ok(served.bytes.equals(fs.readFileSync(path.join(t.root, "static", file))), `the image carries static/${file} from this checkout`);
         }
@@ -1213,7 +965,7 @@ const buildAndDeploy = {
       targets: ["prod"],
       async run(t) {
         t.run("git", ["fetch", "--quiet", "origin", "main"]);
-        for (const file of ["static/styles.css", "static/main.js", "static/demo.js", "static/demo.css"]) {
+        for (const file of ["static/styles.css", "static/main.js"]) {
           const live = await t.get(`/${file}`);
           assert.ok(live.bytes.equals(t.originMain(file)), `${file} differs from origin/main`);
         }
@@ -1236,4 +988,4 @@ const buildAndDeploy = {
   ],
 };
 
-export const FEATURES = [home, interactions, detailPages, demo, enquiry, legalNotice, redirects, notFound, crawlersAndAssets, analytics, buildAndDeploy];
+export const FEATURES = [home, interactions, detailPages, enquiry, legalNotice, redirects, notFound, crawlersAndAssets, analytics, buildAndDeploy];

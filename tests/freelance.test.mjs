@@ -128,6 +128,7 @@ test("mobile project enquiries on the rendered site", async (t) => {
       window.posthog.capture = (...args) => window.events.push(args);
     });
 
+    await page.locator(".nav-cta").click();
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Page.enable");
     await page.fill("[name=project]", "React & IA ? #1");
@@ -145,125 +146,8 @@ test("mobile project enquiries on the rendered site", async (t) => {
     for (const value of ["React & IA ? #1", "2 500 €", "Juin", "2099-04-04 15:00", "Europe/Paris"]) {
       assert.ok(message.includes(value), value);
     }
-    assert.deepEqual(await page.evaluate(() => window.events), [["email_prepared"]]);
+    assert.deepEqual(await page.evaluate(() => window.events), [["contact_opened"], ["email_prepared"]]);
     assert.deepEqual(errors, []);
-    await page.close();
-  }
-});
-
-test("Push to prod builds only the requested resources and releases two usable features", async (t) => {
-  const { base, browser } = await launchSite(t);
-  for (const [home, width] of [["/fr", 390], ["/", 1280]]) {
-    const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.route("**/*", (route) =>
-      route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
-    );
-    await page.goto(base + home);
-    const requests = [];
-    page.on("request", (req) => requests.push(req.url()));
-    const dialog = page.locator("#production-demo");
-    const action = (name) => dialog.locator(`[data-do="${name}"]`).click();
-    const stage = dialog.locator(".show-stage");
-    const next = () => action("next");
-
-    await page.locator(".launch").click();
-    assert.ok(await dialog.isVisible());
-    assert.match(await stage.innerText(), /Create a .NET app/);
-    const existing = home === "/fr";
-    if (existing) {
-      await dialog.locator("select").selectOption("existing");
-      await dialog.locator("[name=kafka]").uncheck();
-      await dialog.locator("[name=db]").uncheck();
-    }
-    await action("build");
-    assert.equal((await stage.innerText()).includes("ParcelConsumer"), !existing);
-    assert.equal((await stage.innerText()).includes("ParcelDb"), !existing);
-    await next();
-    assert.match(await stage.innerText(), existing ? /logistics/ : /relay-prod/);
-    await next();
-    const pipeline = await stage.innerText();
-    assert.match(pipeline, existing ? /use logistics/ : /create relay-prod/);
-    assert.equal(pipeline.includes("PostgreSQL"), !existing);
-    assert.equal(pipeline.includes("Kafka"), !existing);
-    assert.match(pipeline, /push relay-api:1.0/);
-    await next();
-    assert.equal(await dialog.locator(".route-map").count(), 0);
-    await next();
-    assert.match(await stage.innerText(), /Jira · REL-42/);
-    await next();
-    assert.ok(await dialog.locator(".route-map").isVisible());
-    assert.equal(await dialog.locator(".filters").count(), 0);
-    await next();
-    assert.ok(await dialog.locator(".filters").isVisible());
-    await next();
-    assert.equal(await dialog.locator(".app-window").getAttribute("data-version"), "1.2");
-    await dialog.locator('[data-filter="delivered"]').click();
-    assert.equal(await dialog.locator(".shipment").count(), 1);
-    assert.match(await dialog.locator(".route-map strong").innerText(), /Lyon/);
-    await dialog.locator('[data-filter="all"]').click();
-    await dialog.locator('[data-parcel="2"]').click();
-    assert.match(await dialog.locator(".route-map strong").innerText(), /Nantes/);
-    assert.equal(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
-    await action("toggle");
-    await action("skip");
-    assert.equal(await dialog.locator(".shipment").count(), 3);
-    await page.keyboard.press("Escape");
-    await dialog.waitFor({ state: "hidden" });
-    assert.ok(await page.locator(".launch").evaluate((el) => document.activeElement === el));
-    assert.deepEqual(errors, []);
-    assert.deepEqual(requests, []);
-    await page.close();
-  }
-});
-
-test("mobile visitors can exit the demo at any time without opening contact", async (t) => {
-  const { base, browser } = await launchSite(t);
-  for (const [home, width, back, exit] of [
-    ["/fr", 320, "Retour au site", "Quitter la démo"],
-    ["/", 390, "Back to site", "Exit demo"],
-  ]) {
-    const page = await browser.newPage({
-      viewport: { width, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
-    });
-    await page.route("**/*", (route) =>
-      route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
-    );
-    await page.goto(base + home);
-    const dialog = page.locator("#production-demo");
-    await page.evaluate(() => {
-      window.events = [];
-      window.posthog.capture = (...args) => window.events.push(args);
-    });
-    for (const last of [false, true]) {
-      await page.locator(".launch").tap();
-      if (last) await dialog.locator('[data-do="skip"]').tap();
-      const button = dialog.getByRole("button", { name: last ? back : exit, exact: true });
-      assert.ok(await button.isVisible(), last ? back : exit);
-      const box = await button.boundingBox();
-      assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= 640);
-      assert.ok(box.x >= 0 && box.x + box.width <= width);
-      await button.tap();
-      await dialog.waitFor({ state: "hidden" });
-      assert.ok(await page.locator(".launch").evaluate((el) => document.activeElement === el));
-      assert.ok(await page.locator(".launch").evaluate((el) => el.getBoundingClientRect().top < innerHeight));
-      assert.equal(page.url(), base + home);
-    }
-    await page.locator(".launch").tap();
-    await dialog.locator('[name="db"]').uncheck();
-    await dialog.locator('[data-do="skip"]').tap();
-    await dialog.locator('[data-do="contact"]').tap();
-    await page.waitForFunction(() => window.events.some(([name]) => name === "demo_contact_clicked"));
-    assert.ok(await page.locator("#brief textarea").evaluate((el) => {
-      const box = el.getBoundingClientRect();
-      return document.activeElement === el && box.top >= 0 && box.bottom <= innerHeight;
-    }));
-    assert.deepEqual(await page.evaluate(() => window.events), [
-      ["demo_started"], ["demo_exited"],
-      ["demo_started"], ["demo_skipped"], ["demo_result_viewed"], ["demo_exited"],
-      ["demo_started"], ["demo_skipped"], ["demo_result_viewed"], ["demo_contact_clicked"], ["contact_opened"],
-    ]);
     await page.close();
   }
 });

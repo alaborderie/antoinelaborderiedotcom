@@ -26,8 +26,3 @@ test("deployment passes the SSH password through sshpass's environment", async (
   assert.match(workflow, /sshpass\s+-e/);
   assert.match(workflow, /SSHPASS:\s*\$\{\{\s*secrets\.VPS_SSH_PASSWORD\s*\}\}/);
 });
-
-test("demo does not assign HTML sinks", async () => {
-  const script = await read("static/demo.js");
-  assert.doesNotMatch(script, /\.(?:inner|outer)HTML\s*=/);
-});

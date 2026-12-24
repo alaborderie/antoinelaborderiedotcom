@@ -43,7 +43,6 @@ Keep implementation details out of the map. Name only user paths, stable handles
 - [Home page](./home.md) covers the English and French home pages, their navigation, services, contact links, social preview and the page without JavaScript.
 - [Home page interactions](./interactions.md) covers the mission index, the list of offers, the scroll highlight, project details, the workflow animation and the absence of a pointer light.
 - [Detail pages](./detail-pages.md) covers the 28 case study, offer, profile and guide pages and the links between them.
-- [Push to prod demo](./demo.md) covers the simulated release dialog on the home pages.
 - [Project enquiry](./enquiry.md) covers the form that prepares an email.
 - [Legal notice](./legal-notice.md) covers both legal pages and the links between them and the home pages.
 - [Redirects](./redirects.md) covers old links, trailing slashes, query strings and the www host.
