@@ -1,6 +1,6 @@
 ---
 name: verify-antoinelaborderiedotcom
-description: Drive antoinelaborderie.com the way a visitor, a crawler and the deploy pipeline do, and keep the proof. Launches the real release binary or the Docker image of this checkout, or reads production, then runs the feature map in `features/` over HTTP and in Chromium: the home pages, the 28 detail pages, the Push to prod demo, the enquiry form, redirects, crawlers, analytics and deployment. Use to prove a change to pages, routes, redirects, client script, analytics, build or deployment, and as the target of /maintain-verification-skill. The three other verify-* skills are formal checks of one property each and have no feature map.
+description: Drive antoinelaborderie.com the way a visitor, a crawler and the deploy pipeline do, and keep the proof. Launches the real release binary or the Docker image of this checkout, or reads production, then runs the feature map in `features/` over HTTP and in Chromium: the home pages, the 28 detail pages, the enquiry form, redirects, crawlers, analytics and deployment. Use to prove a change to pages, routes, redirects, client script, analytics, build or deployment, and as the target of /maintain-verification-skill. The three other verify-* skills are formal checks of one property each and have no feature map.
 ---
 
 # verify-antoinelaborderiedotcom
@@ -46,7 +46,7 @@ Isolation. A `local` instance listens on a free port of `127.0.0.1` only, so it 
 
 `$V doctor` is read-only and exits non-zero when the instance is not worth driving. Run it before the first drive and after any drive that failed in a way you did not expect.
 
-- `local`: the recorded process is alive, its executable is `target/release/antoinelaborderiedotcom`, its working directory is the repository root, its port belongs to it, and the binary is newer than `src/`, `templates/`, `static/main.js`, `static/styles.css`, `static/demo.js`, `static/demo.css`, `static/favicon.svg`, `Cargo.toml` and `Cargo.lock`. Templates, CSS and JavaScript, the demo included, are compiled into the binary, so an edit to any of them makes the instance stale. Run `cleanup`, then `launch`.
+- `local`: the recorded process is alive, its executable is `target/release/antoinelaborderiedotcom`, its working directory is the repository root, its port belongs to it, and the binary is newer than `src/`, `templates/`, `static/main.js`, `static/styles.css`, `static/favicon.svg`, `Cargo.toml` and `Cargo.lock`. Templates, CSS and JavaScript are compiled into the binary, so an edit to any of them makes the instance stale. Run `cleanup`, then `launch`.
 - `image`: the container runs from the image this run built, with `/app` as working directory, the checkout is still at the commit the image was built from, and no build input, file of `static/`, `Dockerfile` or `.dockerignore` changed after the build.
 - Both, and `--target prod`: `GET /` answers 200 with this site's canonical link.
 
@@ -89,4 +89,4 @@ Proof standards for a claim that a feature works:
 - The analytics checks need outbound HTTPS to `eu-assets.i.posthog.com`. Without it they fail with a timeout that names the SDK.
 - Chromium 156.0.8078.4, the build pinned by `playwright-core` 1.64.1, can crash the page when a second stage link is clicked on the same page after the first smooth scroll. Chromium 158.0.8127.18 and Firefox 157 run the same clicks without a crash, and so does Chromium 156 with reduced motion. The `selected-work-index` check opens a fresh page for each link for that reason. A `Target crashed` error anywhere else is new information.
 - Port 3000 may be taken by someone's own `cargo run`. `launch --target local` does not use it, and the driver never touches that process.
-- A check that clicks the demo, a contact link or the enquiry form makes the page post an event to the stubbed PostHog endpoint. The driver answers it itself, so nothing reaches the project, on `prod` too. The only requests the driver sends to the site are GET.
+- A check that clicks a contact link or the enquiry form makes the page post an event to the stubbed PostHog endpoint. The driver answers it itself, so nothing reaches the project, on `prod` too. The only requests the driver sends to the site are GET.

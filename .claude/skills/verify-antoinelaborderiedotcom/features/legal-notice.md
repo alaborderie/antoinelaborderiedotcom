@@ -26,7 +26,7 @@ Preconditions:
 
 ## Gotchas
 
-- The legal text must match what the pages do with analytics. [Analytics](./analytics.md) proves the behavior on the home pages and the detail pages. A change to the PostHog options or to an event in `templates/analytics.html` needs a change to both legal texts. The text lists the events: clicks on contact, email, Malt and booking links, requests to prepare an email, and the demo's opens, skips, result views, exits and clicks through to contact, with no form value.
+- The legal text must match what the pages do with analytics. [Analytics](./analytics.md) proves the behavior on the home pages and the detail pages. A change to the PostHog options or to an event in `templates/analytics.html` needs a change to both legal texts. The text lists the events: clicks on contact, email, Malt and booking links, and requests to prepare an email, with no form value.
 - Three facts in the text live in the PostHog project settings and not in this repository: cookieless tracking, discarded client IP data and 13 months of retention. This map cannot see them.
 - Legal pages load no analytics. `analytics/analytics-absent-elsewhere` checks that.
 - The trailing-slash forms `/legal-notice/` and `/fr/mentions-legales/` redirect. See [Redirects](./redirects.md).

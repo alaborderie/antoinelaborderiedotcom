@@ -18,7 +18,7 @@ const BINARY = path.join(ROOT, "target/release/antoinelaborderiedotcom");
 // Not a real key. It turns the home pages' analytics on so the checks have a
 // snippet to drive; the driver answers every request to eu.i.posthog.com itself.
 const POSTHOG_KEY = "phc_verify_placeholder";
-const BUILD_INPUTS = ["src", "templates", "static/main.js", "static/styles.css", "static/demo.js", "static/demo.css", "static/favicon.svg", "Cargo.toml", "Cargo.lock"];
+const BUILD_INPUTS = ["src", "templates", "static/main.js", "static/styles.css", "static/favicon.svg", "Cargo.toml", "Cargo.lock"];
 const IMAGE_INPUTS = [...BUILD_INPUTS, "static", "Dockerfile", ".dockerignore"];
 
 const USAGE = `usage: verify.mjs <command>

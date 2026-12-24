@@ -22,7 +22,6 @@
     <meta name="theme-color" content="#ffffff" />
     <link rel="preload" href="/static/overpass-v1.woff2" as="font" type="font/woff2" crossorigin />
     <style>{{ styles|safe }}</style>
-    <style>{{ DEMO_CSS|safe }}</style>
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Antoine Laborderie" />
     <meta property="og:locale" content="{{ og_locale }}" />
@@ -61,8 +60,6 @@
     {% include "content/icons.svg" %}
     {% if is_french %}{% include "content/fr.html" %}{% else %}{% include
     "content/en.html" %}{% endif %}
-    {% include "demo.html" %}
     <script>{{ script|safe }}</script>
-    <script>{{ DEMO_JS|safe }}</script>
   </body>
 </html>

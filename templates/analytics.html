@@ -16,8 +16,6 @@
       });
       // Only fixed action names. Never read or transmit the project brief.
       document.addEventListener("click", (event) => {
-        if (event.target.closest(".launch")) window.posthog.capture("demo_started");
-        if (event.target.closest('#production-demo [data-do="skip"]')) window.posthog.capture("demo_skipped");
         const link = event.target.closest("a");
         if (!link) return;
         const action =
@@ -27,16 +25,6 @@
           link.hostname === "www.malt.fr" ? "malt_clicked" :
           null;
         if (action) window.posthog.capture(action);
-      }, true);
-      document.addEventListener("demo:result", () => window.posthog.capture("demo_result_viewed"));
-      document.addEventListener("close", (event) => {
-        if (event.target.id !== "production-demo") return;
-        if (event.target.returnValue === "contact") {
-          window.posthog.capture("demo_contact_clicked");
-          window.posthog.capture("contact_opened");
-        } else {
-          window.posthog.capture("demo_exited");
-        }
       }, true);
       document.addEventListener("submit", (event) => {
         if (event.target.id === "brief") window.posthog.capture("email_prepared");
