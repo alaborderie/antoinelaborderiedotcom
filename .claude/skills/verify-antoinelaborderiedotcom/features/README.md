@@ -17,6 +17,7 @@ This directory is the maintained source for verifying what visitors, crawlers an
 - Prefer ARIA roles and accessible names, then `href`, then the `data-*` attributes that `static/main.js` reads. Do not use coordinates or tab order.
 - English pages are `/`, `/legal-notice` and the 14 detail pages. French pages are `/fr`, `/fr/mentions-legales` and their 14 twins. `DETAIL_PAGES` in `features.mjs` lists them. A check that names both locales runs the journey once per locale.
 - A page counts as open at `DOMContentLoaded`. Each page carries its own CSS (and the home pages their JavaScript), and the `load` event also waits for the PostHog script from another host. One production drive on 2026-11-13 timed out waiting for `load`.
+- The navigation of every page, home, detail, legal and 404, holds the four section links `Experience`, `Services`, `About` and `Guides` (`Expériences`, `Offres`, `À propos`, `Guides`). Below 900 px wide they move to a second line, checked at 390 px and 900 px on 2026-12-25. Match the language switch `EN` or `FR` by its exact name, since `Expériences` contains `EN`, and scope a click to `main` when the nav also holds a link of the same name.
 - Canonical links, alternates, the sitemap and the www redirect name `https://antoinelaborderie.com` on every target, including a local instance.
 
 ## Proof and skip reporting

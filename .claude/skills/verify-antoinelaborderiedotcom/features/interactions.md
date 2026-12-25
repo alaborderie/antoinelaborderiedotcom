@@ -15,11 +15,11 @@ The experience index shows an icon and a short description for each mission. The
 ## How to get to it (user POV)
 
 - Open `/` or `/fr` in a browser with JavaScript on.
-- Choose `Peaksys`, `HelloWork` or `Royal Canin` in the index beside the case studies (`#projects`), under the label `Experience`.
+- Choose `Peaksys`, `HelloWork` or `Royal Canin` in the index beside the case studies (`#projects`), under the label `Experience` (`Expériences`).
 - Open `#services` and click an offer.
 - Scroll the page with the wheel, the keyboard or touch.
-- Choose `Explore the system` (`Explorer le système`) or `View practices and stack` under a project.
-- Watch the field of squares in the hero, click it to start a change from that point, and press its play or pause button.
+- Choose `Explore the system` (`Explorer le système`) or `View practices and stack` (`Voir les pratiques et la stack`) under a project.
+- Watch the field of squares in the hero. It starts by itself from the left when it is on screen. Click it to restart a change from that point, and press its play or pause button.
 - Move a mouse over the page.
 
 ## Driving it with verify.mjs
@@ -46,7 +46,8 @@ Preconditions:
 - The index link becomes current while the page is still scrolling. Wait for the scroll to end before you read a position.
 - The highlight depends on the viewport height. The scene sequence above is for 1280x800. The `verify-scroll-highlight` skill model-checks the rule for every scroll position, and this map only proves the visitor's path.
 - The field rests for 2.5 s once every repository is up to date. The counters do not change then, so read them during a change.
-- Reduced motion hides `.playback` and removes the CSS animations. Under reduced motion the section entrances and the reading-progress bar are off too, and this map does not drive them.
+- `.playback` keeps one fixed label (`Pause animation`). Only its `aria-pressed` changes, so read that and not the label.
+- Reduced motion hides `.playback` and removes the CSS animations. Under reduced motion the section entrances are off too, and this map does not drive them.
 - Moving a pointer never changes the page background.
 - With JavaScript off, project details still open and index links still jump, because both are plain HTML. The current link and the accent color are still drawn but never change: `Peaksys` stays marked even after a jump to another project. Do not read that as the current link. `home/home-without-javascript` covers that page.
 - The enquiry form is an interaction of the same page with its own file: [Project enquiry](./enquiry.md).
