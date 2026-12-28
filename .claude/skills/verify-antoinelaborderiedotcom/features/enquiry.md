@@ -15,15 +15,12 @@ At the end of each home page a visitor describes a project in a short form (proj
 
 ## Driving it with verify.mjs
 
+Run `$V drive enquiry`. `features.mjs` holds the steps and the expected result of each check.
+
 Preconditions:
 
 - `$V doctor` reports `healthy`.
 - `$V launch` leaves `CALENDLY_URL` empty, so a local or image instance shows the time field. `prod` may show the booking link instead. The checks accept either and say which they saw.
-
-- **Look at the form.** Run `$V drive enquiry`, check `brief-form`. In both locales `form#brief` is visible with `textarea[name=project]` (required), `budget` and `deadline`. Either `a.booking` holds an `https://calendly.com/...` link and there is no `slot` field, or there is one `input[type=datetime-local][name=slot]`. The plain `mailto:` link `a.final-primary` is there. With JavaScript off the form is hidden and the email link is visible.
-- **Submit nothing.** Check `brief-validation`. Press `Prepare email` with an empty project: the field is invalid, no submit event fires and the address stays `/`. With a time in 2000 the field is invalid too.
-- **Prepare the email.** Check `brief-mailto`, in both locales with the time zone `Europe/Paris`. Type `React & IA ? #1`, `2 500 €`, `Juin` and `2099-04-04T15:00`, then submit. The browser navigates to a `mailto:` URL for the address of the page's email link, with the subject `Freelance project` (`Projet freelance`), and a body that holds every typed value, `Deadline · Juin` (`Échéance · Juin`) and `Proposed time · 2099-04-04 15:00 (Europe/Paris)` (`Créneau proposé · ...`). The page stays where it is, no request goes to the site or any host other than PostHog, and no typed value reaches it.
-- **Proof.** `enquiry.brief-form.en.png` and `enquiry.brief-form.fr.png`, with the `enquiry/` blocks of `run.log`.
 
 ## Gotchas
 

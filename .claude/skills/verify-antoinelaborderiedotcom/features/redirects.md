@@ -20,16 +20,11 @@ Old and mistyped links still land on the right page in the right language. `/en`
 
 ## Driving it with verify.mjs
 
+Run `$V drive redirects`. `features.mjs` holds the steps and the expected result of each check.
+
 Preconditions:
 
 - `$V doctor` reports `healthy`.
-
-- **Request each old path.** Run `$V drive redirects`, check `old-links`. Each answers 308 with `Location` `/` for an English path and `/fr` for a French one. `/legal-notice/` goes to `/legal-notice` and `/fr/mentions-legales/` to `/fr/mentions-legales`.
-- **Add a query string.** Request each old path with `?utm_source=newsletter&tag=a%2Fb`. Check `query-kept`. Each `Location` ends with the same query string, with `%2F` still encoded.
-- **Add a slash to a detail page.** Request each of the 28 detail paths of [Detail pages](./detail-pages.md) with a trailing slash and `?ref=portfolio`. Run `$V drive redirects`, check `detail-trailing-slash`. Each answers 308 with `Location` set to the path without the slash and with the same query. Then `/work/peaksys?x=1` on the www host answers 301 to `https://antoinelaborderie.com/work/peaksys?x=1`.
-- **Use the www host.** Request `/fr?source=www&lang=fr` on the www host. Check `www-to-apex`. The answer is 301 with `Location: https://antoinelaborderie.com/fr?source=www&lang=fr`. On `local` and `image` the driver sends the request to the instance with `Host: www.antoinelaborderie.com`. On `prod` it requests `https://www.antoinelaborderie.com`.
-- **Follow one in a browser.** Open `/concept-spatial/fr/?utm_source=old-card`. Check `browser-lands`. The browser ends on `/fr?utm_source=old-card` with status 200 and `lang="fr"`.
-- **Proof.** The `redirects/` blocks of `run.log` list every HTTP request with its status and `Location`. The `browser-lands` block shows the final status, path and query.
 
 ## Gotchas
 

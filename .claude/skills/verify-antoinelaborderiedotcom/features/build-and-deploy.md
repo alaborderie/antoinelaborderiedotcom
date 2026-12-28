@@ -18,18 +18,13 @@ A change reaches visitors in three steps. The CI commands pass on the pull reque
 
 ## Driving it with verify.mjs
 
+Run `$V drive build-and-deploy`. `features.mjs` holds the steps and the expected result of each check.
+
 Preconditions:
 
 - For `ci-checks`, a `local` instance is recorded. The commands run in the checkout and do not use the instance.
 - For `image-serves` and `image-runs-hardened`, `$V launch --target image` built the image and `$V doctor` reports `healthy`.
 - For the two `prod` checks, `gh` is logged in with read access to the repository and `git fetch origin main` works.
-
-- **Run the CI commands.** Run `$V drive build-and-deploy` on a `local` instance, check `ci-checks`. `cargo fmt -- --check`, `cargo clippy -- -D warnings`, `cargo test`, `cargo build --release` and `npm test` each exit 0. Each command's output is saved next to `run.log`.
-- **Serve from the image.** Run `$V launch --target image`, then `$V drive build-and-deploy`, check `image-serves`. `/`, `/fr`, `/work/peaksys`, `/fr/guides/roi-ia`, `/static/styles.css` and `/static/og-image.png` answer 200, and `/static/main.js` has the bytes of the checkout. Run `$V drive all` on the image when the diff touches `Dockerfile`, `.dockerignore` or `static/`.
-- **Check the container.** Same instance, check `image-runs-hardened`. `docker inspect` shows `User` `app` and a `HEALTHCHECK` that runs `antoinelaborderiedotcom --healthcheck`, `docker exec ... id -u` prints `10001`, the container's health status becomes `healthy` and the `--healthcheck` flag exits 0 against the running server. The check waits up to 60 s for the first healthcheck, which runs 5 s after start, then every 30 s.
-- **Read the pipeline.** Run `$V drive build-and-deploy --target prod`, check `deploy-pipeline`. The driver fetches `origin/main`, then runs `gh run list --workflow rust.yml --branch main --limit 1`. That run is `completed` with conclusion `success`, its commit is `origin/main`, and `gh run view` lists `build`, `fmt`, `clippy`, `test`, `browser`, `deploy` and `rollout` as `success`.
-- **Compare the live release.** Same command, check `live-release`. `/static/styles.css`, `/static/main.js` and `/static/og-image.png` on production have the bytes of `origin/main`, and the sitemap's `lastmod` is its `LAST_MODIFIED`.
-- **Proof.** The `build-and-deploy/` blocks of `run.log` with the run id and commit, and the saved command logs.
 
 ## Gotchas
 

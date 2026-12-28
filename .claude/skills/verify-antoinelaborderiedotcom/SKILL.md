@@ -56,7 +56,7 @@ Isolation. A `local` instance listens on a free port of `127.0.0.1` only, so it 
 
 - HTTP checks use `node:http` without redirect following, so each status, `Location` and header is the server's own answer.
 - Browser checks use Playwright with Chromium at 1280x800, one fresh browser context per check. They click real links and buttons by ARIA role and name, `href`, or the `data-*` attributes the client script reads.
-- The feature files in `features/` describe each journey and the end state that proves it. Read `features/README.md` first.
+- The feature files in `features/` say how a visitor reaches each feature and which traps to avoid. `features.mjs` holds the steps and the end state that proves each check. Read `features/README.md` first.
 
 The driver never sends anything but GET requests to the site. The enquiry form's `mailto:` navigation is caught in the browser and goes nowhere. In the browser it lets the PostHog script load and answers every request to `eu.i.posthog.com` itself, so no drive adds a page view to the analytics project, on any target.
 

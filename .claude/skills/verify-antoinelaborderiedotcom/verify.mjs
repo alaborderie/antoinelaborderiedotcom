@@ -278,6 +278,8 @@ async function list() {
     if (!index.includes(`(./${feature.id}.md)`)) drift.push(`features/README.md does not link ${feature.id}.md`);
     const markdown = fs.readFileSync(file, "utf8");
     for (const span of deadHandles(markdown, handles)) drift.push(`features/${feature.id}.md names \`${span}\`, but nothing in templates/ or static/main.js creates it: name the element that replaced it, or delete the statement`);
+    const driving = markdown.split("## Driving it with verify.mjs")[1]?.split("\n## ")[0] ?? "";
+    for (const [, label] of driving.matchAll(/^- \*\*(.+?)\*\*/gm)) drift.push(`features/${feature.id}.md describes the steps of "${label}": assert them in features.mjs and delete the bullet`);
     const section = markdown.split("## Sub-features")[1]?.split("\n## ")[0] ?? "";
     const documented = [...section.matchAll(/^- `([\w-]+)`/gm)].map((match) => match[1]).sort().join(" ");
     const driven = feature.checks.map((check) => check.id).sort().join(" ");

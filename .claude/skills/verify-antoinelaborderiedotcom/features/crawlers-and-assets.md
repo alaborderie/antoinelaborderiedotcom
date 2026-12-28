@@ -21,18 +21,12 @@ Search engines read `robots.txt` and a sitemap of the 32 indexable pages. Browse
 
 ## Driving it with verify.mjs
 
+Run `$V drive crawlers-and-assets`. `features.mjs` holds the steps and the expected result of each check.
+
 Preconditions:
 
 - `$V doctor` reports `healthy`.
 - On `local` and `image`, the working tree's `static/` is the one the instance was built from.
-
-- **Read robots.txt.** Run `$V drive crawlers-and-assets`, check `robots`. The answer is 200 as `text/plain; charset=utf-8` and its body is exactly `User-agent: *`, `Allow: /` and `Sitemap: https://antoinelaborderie.com/sitemap.xml`.
-- **Read the sitemap.** Check `sitemap`. The answer is 200 as `application/xml; charset=utf-8` with 32 `url` entries: the four pages and the 28 detail paths of [Detail pages](./detail-pages.md), and nothing else. Each has a `loc` on `https://antoinelaborderie.com`, a `lastmod` date and three `hreflang` alternates. The driver then requests each listed path on the target. Each answers 200 and its HTML names the listed URL as canonical.
-- **Fetch the favicon.** Check `favicon`. `/favicon.ico` answers 200 as `image/svg+xml` and the body starts with `<svg`.
-- **Fetch every static file.** Check `static-files`. Each file in `static/` answers 200 at `/static/<name>` with `Cache-Control: public, max-age=86400`, or one year and `immutable` for the `.woff2` font, whose name carries its version. On `local` and `image` the bytes equal the file in the checkout.
-- **Ask for compression.** Request `/` and `/static/styles.css` with `Accept-Encoding: br`, then `gzip`. Check `compression`. `Content-Encoding` is the encoding asked for and `Vary` names `accept-encoding`.
-- **Read the headers.** Check `transport-and-cache-policy`. `/`, `/fr`, both legal pages, `/robots.txt`, `/sitemap.xml`, the redirect `/en`, `/work/peaksys` and `/fr/guides/roi-ia` answer with `Cache-Control: public, max-age=300`, `/static/styles.css` with `public, max-age=86400` and `/missing` with `no-store`. All carry `Strict-Transport-Security: max-age=31536000`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()` and a `Content-Security-Policy` with `frame-ancestors 'none'` and `object-src 'none'`.
-- **Proof.** The `crawlers-and-assets/` blocks of `run.log` list every request and status.
 
 ## Gotchas
 

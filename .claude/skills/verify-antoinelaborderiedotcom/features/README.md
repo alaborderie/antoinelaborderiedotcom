@@ -1,6 +1,6 @@
 # antoinelaborderie.com verification map
 
-This directory is the maintained source for verifying what visitors, crawlers and the deploy pipeline get from the site. Read this index before you drive, then use the matching feature file as the recipe.
+This directory is the maintained source for verifying what visitors, crawlers and the deploy pipeline get from the site. Read this index before you drive, then read the matching feature file for the entry points and the traps.
 
 ## Baseline preconditions
 
@@ -34,7 +34,7 @@ Each feature file starts with an H1 title and one paragraph that describes the b
 
 1. `Sub-features` lists each check id with one line for its behavior.
 2. `How to get to it (user POV)` lists every entry point.
-3. `Driving it with verify.mjs` starts with `Preconditions:` and uses labeled bullets that pair each user action with the check that drives it and the observable result.
+3. `Driving it with verify.mjs` names the command and lists the preconditions. The steps and the expected results are in `features.mjs` only. `$V list` fails when a feature file repeats them.
 4. `Gotchas` lists traps that can waste or invalidate a run.
 
 Keep implementation details out of the map. Name only user paths, stable handles, required state, commands and observable proof.

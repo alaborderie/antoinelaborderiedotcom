@@ -16,13 +16,11 @@ The legal notice names the publisher, the host and the audience measurement of t
 
 ## Driving it with verify.mjs
 
+Run `$V drive legal-notice`. `features.mjs` holds the steps and the expected result of each check.
+
 Preconditions:
 
 - `$V doctor` reports `healthy`.
-
-- **Open each locale.** Open `/legal-notice` and `/fr/mentions-legales`. Run `$V drive legal-notice`, check `legal-page`. Each answers 200 with `Cache-Control: public, max-age=300`, `html[lang]` of the locale, one `h1`, its own canonical URL, alternates for `en`, `fr` and `x-default`, and no `robots` meta. The headings `#publisher-title`, `#host-title` and `#analytics-title` are visible. The publisher section shows a SIRET number, the main content has one `mailto:` link, and the audience measurement section names `PostHog Cloud EU`.
-- **Walk the links.** From `/`, choose `Legal notice` in the footer, `FR` in the navigation, `Accueil` in the footer, `Mentions légales` in the footer, `EN` in the navigation, then the `Antoine Laborderie` brand link in the navigation. Check `legal-navigation`. The address goes `/legal-notice`, `/fr/mentions-legales`, `/fr`, `/fr/mentions-legales`, `/legal-notice`, `/`.
-- **Proof.** `legal-notice.legal-page.en.png` and `legal-notice.legal-page.fr.png`, with the `legal-notice/` blocks of `run.log`.
 
 ## Gotchas
 

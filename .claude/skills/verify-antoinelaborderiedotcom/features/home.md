@@ -5,7 +5,7 @@ The home page presents Antoine Laborderie's freelance offer in English at `/` an
 ## Sub-features
 
 - `home-page` serves each locale as an indexable page with its language, one `h1`, canonical and alternate links, and the eight section anchors.
-- `home-nav` scrolls to a section from each link of the top navigation and from the hero's link to the services.
+- `home-nav` scrolls to a section from each link of the top navigation, and opens the Peaksys case from the hero.
 - `home-services` shows six service cards whose names match the services in the page's JSON-LD and that each link to their own page.
 - `home-language-switch` moves between `/` and `/fr` from the navigation.
 - `home-contact` offers one email link, two links to the same Malt profile and the enquiry form.
@@ -22,18 +22,11 @@ The home page presents Antoine Laborderie's freelance offer in English at `/` an
 
 ## Driving it with verify.mjs
 
+Run `$V drive home`. `features.mjs` holds the steps and the expected result of each check.
+
 Preconditions:
 
 - `$V doctor` reports `healthy`.
-
-- **Open each locale.** Open `/` and `/fr`. Run `$V drive home`, check `home-page`. Each answers 200 with `Cache-Control: public, max-age=300`, `html[lang]` of the locale, exactly one `h1`, a title, a meta description, its own canonical URL, alternates for `en`, `fr` and `x-default`, no `robots` meta, and one element for each of `#projects`, `#services`, `#about`, `#skills`, `#experience`, `#faq`, `#guides` and `#contact`. `#skills` and `#experience` are anchors inside `#about`.
-- **Use the navigation.** In the navigation named `Primary navigation` (`Navigation principale` in French), choose the links to `#projects`, `#services`, `#about`, `#guides` and `Contact` (`#contact`). Check `home-nav`. After each click the section's top edge is within the upper half of the viewport. Back at the top, the hero link `See the Peaksys case` (`Voir le cas Peaksys`) opens `/work/peaksys` (`/fr/realisations/peaksys`).
-- **Read the services.** Check `home-services`. `#services` holds six `article` cards, all readable at once. Their `h3` names equal the `name` of the six `Service` items in the `application/ld+json` script, and each card has an in-site `Details` link.
-- **Switch language.** Choose the link `FR` in the navigation, then `EN`. Check `home-language-switch`. The address becomes `/fr` with `lang="fr"`, then `/` with `lang="en"`.
-- **Contact.** Check `home-contact`. The page has one `mailto:` link without parameters (the closing section), two links to the same `https://www.malt.fr/profile/...` (closing and about sections), links to `#contact` in the navigation and the hero, and one visible `form#brief`. [Project enquiry](./enquiry.md) drives the form.
-- **Turn JavaScript off.** Open `/` in a context without JavaScript. Check `home-without-javascript`. `html` keeps the single class `studio-no-js`, no service card, work scene, question, guide or contact link is transparent or hidden, `form#brief` has no size, and a click on the first project's `summary` opens its `details`.
-- **Preview a shared link.** Check `home-social-preview`. `og:locale` is `en_GB` or `fr_FR`, `twitter:card` is `summary_large_image`, `og:image` and `twitter:image` are the same `https://antoinelaborderie.com/static/og-image.png?v=...` URL, and that path answers 200 as `image/png`.
-- **Proof.** `home.home-page.en.png`, `home.home-page.fr.png` and `home.home-without-javascript.no-js.png`, with the `home/` blocks of `run.log`.
 
 ## Gotchas
 
