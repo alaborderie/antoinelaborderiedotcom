@@ -36,7 +36,7 @@ Preconditions:
 
 ## Gotchas
 
-- The pages embed their CSS and JavaScript. `/static/styles.css` and `/static/main.js` stay public, but no page links to them. Only the two home pages carry `main.js`, and legal, 404 and detail pages carry the CSS. The `verify-asset-rollout` skill covers why.
+- The pages embed their CSS and JavaScript. `/static/styles.css` and `/static/main.js` stay public, but no page links to them. Only the two home pages carry `main.js`, and legal, 404 and detail pages carry the CSS. During a rollout, a page therefore never gets the CSS of another release.
 - On `prod`, `static-files` checks status and cache only. `build-and-deploy/live-release` compares the bytes with `origin/main`.
 - A file added to `static/` is public as soon as the image is deployed. `static-files` picks it up from the directory listing.
 - The sitemap lists exactly the pages of `DETAIL_PAGES` in `features.mjs` plus the four fixed ones. A new page fails `sitemap` until the list is updated.

@@ -13,8 +13,12 @@ use tower_http::{compression::CompressionLayer, services::ServeDir};
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
 const LAST_MODIFIED: &str = "2026-12-24";
-// Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-12-24";
+// The social image is the only file that pages link with a version.
+const ASSET_VERSION: &str = match std::str::from_utf8(&SOCIAL_IMAGE_HASH) {
+    Ok(version) => version,
+    Err(_) => unreachable!(),
+};
+const SOCIAL_IMAGE_HASH: [u8; 16] = fnv1a_hex(include_bytes!("../static/og-image.png"));
 const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
     ("x-content-type-options", "nosniff"),
     ("x-frame-options", "DENY"),
@@ -28,6 +32,22 @@ const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
         "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.posthog.com; connect-src 'self' https://*.posthog.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
     ),
 ];
+
+const fn fnv1a_hex(bytes: &[u8]) -> [u8; 16] {
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    let mut i = 0;
+    while i < bytes.len() {
+        hash = (hash ^ bytes[i] as u64).wrapping_mul(0x0100_0000_01b3);
+        i += 1;
+    }
+    let mut hex = [0; 16];
+    i = 0;
+    while i < hex.len() {
+        hex[i] = b"0123456789abcdef"[(hash >> (60 - 4 * i)) as usize & 0xf];
+        i += 1;
+    }
+    hex
+}
 
 #[derive(Template)]
 #[template(path = "index.html")]
@@ -425,6 +445,7 @@ mod tests {
             "/legal-notice",
             "/fr/mentions-legales",
             "/missing",
+            "/work/peaksys",
         ] {
             let (_, _, html) = request(path).await;
             assert!(
@@ -900,7 +921,7 @@ mod tests {
                     entry.contains(&format!("<loc>https://antoinelaborderie.com{path}</loc>"))
                 })
                 .unwrap();
-            assert!(entry.contains("<lastmod>2026-12-24</lastmod>"));
+            assert!(entry.contains(&format!("<lastmod>{LAST_MODIFIED}</lastmod>")));
             for (lang, target) in [("en", en), ("fr", fr), ("x-default", en)] {
                 assert!(entry.contains(&format!(
                     "hreflang=\"{lang}\" href=\"https://antoinelaborderie.com{target}\""

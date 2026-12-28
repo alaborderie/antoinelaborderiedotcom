@@ -8,7 +8,7 @@ A change reaches visitors in three steps. The CI commands pass on the pull reque
 - `image-serves` proves that the Docker image serves the pages, a detail page and the `static/` scripts and styles of this checkout. Image only.
 - `image-runs-hardened` proves that the container runs as the non-root `app` user (uid 10001) and that its `HEALTHCHECK` reports healthy. Image only.
 - `deploy-pipeline` proves that the newest `rust.yml` run on `main` is for `origin/main` and that all seven jobs succeeded. Prod only.
-- `live-release` proves that production serves the CSS and JavaScript files and the version constants of `origin/main`. Prod only.
+- `live-release` proves that production serves the CSS, JavaScript and social image files and the `LAST_MODIFIED` date of `origin/main`. Prod only.
 
 ## How to get to it (user POV)
 
@@ -28,7 +28,7 @@ Preconditions:
 - **Serve from the image.** Run `$V launch --target image`, then `$V drive build-and-deploy`, check `image-serves`. `/`, `/fr`, `/work/peaksys`, `/fr/guides/roi-ia`, `/static/styles.css` and `/static/og-image.png` answer 200, and `/static/main.js` has the bytes of the checkout. Run `$V drive all` on the image when the diff touches `Dockerfile`, `.dockerignore` or `static/`.
 - **Check the container.** Same instance, check `image-runs-hardened`. `docker inspect` shows `User` `app` and a `HEALTHCHECK` that runs `antoinelaborderiedotcom --healthcheck`, `docker exec ... id -u` prints `10001`, the container's health status becomes `healthy` and the `--healthcheck` flag exits 0 against the running server. The check waits up to 60 s for the first healthcheck, which runs 5 s after start, then every 30 s.
 - **Read the pipeline.** Run `$V drive build-and-deploy --target prod`, check `deploy-pipeline`. The driver fetches `origin/main`, then runs `gh run list --workflow rust.yml --branch main --limit 1`. That run is `completed` with conclusion `success`, its commit is `origin/main`, and `gh run view` lists `build`, `fmt`, `clippy`, `test`, `browser`, `deploy` and `rollout` as `success`.
-- **Compare the live release.** Same command, check `live-release`. `/static/styles.css` and `/static/main.js` on production have the bytes of `origin/main`. The home page's social image URL carries the `ASSET_VERSION` of `origin/main`, and the sitemap's `lastmod` is its `LAST_MODIFIED`.
+- **Compare the live release.** Same command, check `live-release`. `/static/styles.css`, `/static/main.js` and `/static/og-image.png` on production have the bytes of `origin/main`, and the sitemap's `lastmod` is its `LAST_MODIFIED`.
 - **Proof.** The `build-and-deploy/` blocks of `run.log` with the run id and commit, and the saved command logs.
 
 ## Gotchas
@@ -38,5 +38,5 @@ Preconditions:
 - `live-release` compares files that a release may leave unchanged. After a change that touches only templates or Rust code, drive the changed feature with `--target prod` to see it live.
 - The binary listens on `LISTEN_ADDR` (default `0.0.0.0:3000`, which the Docker image keeps). `launch --target local` sets it to a free port on `127.0.0.1`. `CALENDLY_URL` and `POSTHOG_KEY` are the other settings: the driver leaves the first empty and sets the second to a placeholder.
 - The Kubernetes manifest, the ingress and the TLS certificate live in another repository. This map sees them only through what production answers.
-- `npm test` runs `tests/*.test.mjs`. `security.test.mjs` reads `Dockerfile` and `rust.yml` as text, with no server or browser. `freelance.test.mjs` starts `cargo run --locked` on `LISTEN_ADDR=127.0.0.1:0` and drives the workflow animation, the mobile enquiry, the mission links and the offers, so a cold run compiles a debug build first. `scroll-highlight.test.mjs` loads the templates and `static/` files into the browser without a server. The two browser tests use the Chromium headless shell unless `CHROME` names another browser. Install the shell with `npx playwright-core install --with-deps chromium-headless-shell`, as CI does.
+- `npm test` compiles a debug build on a cold run. [tests/README.md](../../../../tests/README.md) says how to install its browser.
 - The driver never pushes an image, restarts a deployment or reruns a workflow. A red pipeline is reported, not repaired.
