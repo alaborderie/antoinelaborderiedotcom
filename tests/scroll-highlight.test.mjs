@@ -14,7 +14,7 @@ for (const locale of ["en", "fr"]) {
       await page.setContent(`<!doctype html><html class="studio-js"><head><style>${css}</style></head><body>${content}</body></html>`);
       await page.addScriptTag({ path: "static/main.js" });
       const move = async (y) => {
-        await page.evaluate((y) => scrollTo(0, y), y);
+        await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0)))));
       };
       const positions = await page.evaluate(() => {
@@ -34,11 +34,13 @@ for (const locale of ["en", "fr"]) {
         const key = stage ? "stage" : "scene";
         const targets = [...document.querySelectorAll(`[data-${key}]`)];
         const lit = stage ? document.querySelector('[data-stage-link][aria-current="location"]')?.dataset.stageLink : document.body.dataset.activeScene;
-        const band = targets.filter((target) => {
+        const reading = targets.filter((target) => {
           const r = target.getBoundingClientRect();
           return r.bottom >= innerHeight * (stage ? .18 : .30) && r.top <= innerHeight * .55;
-        }).map((target) => target.dataset[key]);
-        return { lit, band, index: targets.findIndex((target) => target.dataset[key] === lit) };
+        });
+        // Two sections share the scene "signal", so find the lit one among those in the band.
+        const index = targets.indexOf(reading.find((target) => target.dataset[key] === lit));
+        return { lit, band: reading.map((target) => target.dataset[key]), index };
       }, kind);
       for (const [id, kind, path] of [
         ["C1", "stage", positions.stage],
@@ -58,15 +60,24 @@ for (const locale of ["en", "fr"]) {
           }
         });
       }
-      // Also cross the exits, where a sticky highlight must hand over to another target.
-      for (const kind of ["stage", "scene"]) {
-        const points = await page.locator(`[data-${kind}]`).evaluateAll((targets) => targets.map((target) => target.getBoundingClientRect().top + scrollY - innerHeight * .35));
-        for (const y of [...points, ...points.toReversed()]) {
-          await move(y);
-          const state = await check(kind);
-          if (state.band.length) assert.ok(state.band.includes(state.lit), `${kind}: ${state.lit} outside band ${state.band}`);
+      await t.test("every position, down then up", async () => {
+        const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+        const down = Array.from({ length: Math.ceil(end / 60) + 1 }, (_, i) => Math.min(i * 60, end));
+        const previous = {};
+        for (const [direction, positions] of [["down", down], ["up", down.toReversed()]]) {
+          for (const y of positions) {
+            await move(y);
+            for (const kind of ["stage", "scene"]) {
+              const { lit, band, index } = await check(kind);
+              if (!band.length) continue;
+              assert.ok(band.includes(lit), `${kind} at ${y}px ${direction}: ${lit} outside band ${band}`);
+              const back = direction === "down" ? index < previous[kind] : index > previous[kind];
+              assert.ok(!back, `${kind} at ${y}px ${direction}: highlight moved against the scroll to ${lit}`);
+              previous[kind] = index;
+            }
+          }
         }
-      }
+      });
     } finally {
       await browser.close();
     }

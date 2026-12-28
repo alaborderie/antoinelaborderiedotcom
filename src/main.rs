@@ -425,6 +425,7 @@ mod tests {
             "/legal-notice",
             "/fr/mentions-legales",
             "/missing",
+            "/work/peaksys",
         ] {
             let (_, _, html) = request(path).await;
             assert!(
