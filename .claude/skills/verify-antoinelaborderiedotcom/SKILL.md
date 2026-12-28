@@ -16,7 +16,7 @@ $V cleanup           # stop what launch started
 $V drive all --target prod   # production, GET requests only
 ```
 
-`$V list` prints every feature and check id with the targets it runs on. It exits 1 when a feature file, the index in `features/README.md` and the checks in `features.mjs` do not name the same features and check ids.
+`$V list` prints every feature and check id with the targets it runs on. It exits 1 when a feature file, the index in `features/README.md` and the checks in `features.mjs` do not name the same features and check ids. It also exits 1 when a feature file names a class, an id or a `data-*` attribute that no page has. `npm test` runs it, so a pull request that removes an element also updates the map.
 
 ## Targets
 
