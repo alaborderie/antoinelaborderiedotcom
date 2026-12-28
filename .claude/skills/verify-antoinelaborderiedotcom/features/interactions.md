@@ -44,7 +44,7 @@ Preconditions:
 - The Peaksys link is already the current one when the page loads, and the scroll sets the current link, not the click. Start from another project, or a check on Peaksys proves nothing.
 - Put the other project at the top of the viewport (`scrollIntoView` with `block: "start"`). Centering it can leave the previous project current.
 - The index link becomes current while the page is still scrolling. Wait for the scroll to end before you read a position.
-- The highlight depends on the viewport height. The scene sequence above is for 1280x800. The `verify-scroll-highlight` skill model-checks the rule for every scroll position, and this map only proves the visitor's path.
+- The highlight depends on the viewport height. The scene sequence above is for 1280x800. `tests/scroll-highlight.test.mjs` checks the rule at every scroll position, and this map only proves the visitor's path.
 - The field rests for 2.5 s once every repository is up to date. The counters do not change then, so read them during a change.
 - Reduced motion hides `.playback` and removes the CSS animations. Under reduced motion the section entrances and the reading-progress bar are off too, and this map does not drive them.
 - Moving a pointer never changes the page background.
