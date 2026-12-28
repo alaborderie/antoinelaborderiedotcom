@@ -1,4 +1,6 @@
 mod pages;
+#[cfg(test)]
+mod redirect_graph;
 use askama::Template;
 use axum::{
     extract::{OriginalUri, Request, State},
