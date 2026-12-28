@@ -1,6 +1,6 @@
 ---
 name: verify-antoinelaborderiedotcom
-description: Drive antoinelaborderie.com the way a visitor, a crawler and the deploy pipeline do, and keep the proof. Launches the real release binary or the Docker image of this checkout, or reads production, then runs the feature map in `features/` over HTTP and in Chromium: the home pages, the 28 detail pages, the enquiry form, redirects, crawlers, analytics and deployment. Use to prove a change to pages, routes, redirects, client script, analytics, build or deployment, and as the target of /maintain-verification-skill. The three other verify-* skills are formal checks of one property each and have no feature map.
+description: Drive antoinelaborderie.com the way a visitor, a crawler and the deploy pipeline do, and keep the proof. Launches the real release binary or the Docker image of this checkout, or reads production, then runs the feature map in `features/` over HTTP and in Chromium: the home pages, the 28 detail pages, the enquiry form, redirects, crawlers, analytics and deployment. Use to prove a change to pages, routes, redirects, client script, analytics, build or deployment, and as the target of /maintain-verification-skill. The verify-redirect-graph skill checks redirects alone and has no feature map.
 ---
 
 # verify-antoinelaborderiedotcom
