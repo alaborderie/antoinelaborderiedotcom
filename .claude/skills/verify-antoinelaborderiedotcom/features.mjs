@@ -965,24 +965,14 @@ const buildAndDeploy = {
       targets: ["prod"],
       async run(t) {
         t.run("git", ["fetch", "--quiet", "origin", "main"]);
-        for (const file of ["static/styles.css", "static/main.js"]) {
+        for (const file of ["static/styles.css", "static/main.js", "static/og-image.png"]) {
           const live = await t.get(`/${file}`);
           assert.ok(live.bytes.equals(t.originMain(file)), `${file} differs from origin/main`);
         }
-        const source = t.originMain("src/main.rs").toString();
-        const constant = (name) => {
-          const prefix = `const ${name}: &str = "`;
-          const declaration = source.split("\n").find((line) => line.startsWith(prefix));
-          assert.ok(declaration, `${name} declaration in origin/main`);
-          const value = declaration.slice(prefix.length);
-          assert.ok(value.endsWith('";'), `${name} declaration in origin/main`);
-          return value.slice(0, -2);
-        };
-        const homePage = await t.get("/");
-        assert.ok(homePage.text.includes(`/static/og-image.png?v=${constant("ASSET_VERSION")}"`), "ASSET_VERSION of origin/main");
+        const [, lastModified] = t.originMain("src/main.rs").toString().match(/^const LAST_MODIFIED: &str = "(.*)";$/m);
         const sitemap = await t.get("/sitemap.xml");
-        assert.ok(sitemap.text.includes(`<lastmod>${constant("LAST_MODIFIED")}</lastmod>`), "LAST_MODIFIED of origin/main");
-        t.note(`production serves ASSET_VERSION ${constant("ASSET_VERSION")} and LAST_MODIFIED ${constant("LAST_MODIFIED")} from origin/main`);
+        assert.ok(sitemap.text.includes(`<lastmod>${lastModified}</lastmod>`), "LAST_MODIFIED of origin/main");
+        t.note(`production serves the CSS, JavaScript and social image of origin/main, and LAST_MODIFIED ${lastModified}`);
       },
     },
   ],

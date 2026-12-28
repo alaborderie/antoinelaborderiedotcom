@@ -99,7 +99,7 @@ Change both languages together:
 3. `src/structured_data/en.json` and `src/structured_data/fr.json`
 4. The matching assertions in `src/main.rs` (`cargo test`)
 
-When the public content revision date changes, update `LAST_MODIFIED` (sitemap `lastmod` only). When `static/styles.css`, `static/main.js`, or a social image changes, bump `ASSET_VERSION` in `src/main.rs`. Both constants are dates of the content or asset revision, not the request or build time.
+When the public content changes, set `LAST_MODIFIED` in `src/main.rs` to the date of the change. It is the `lastmod` of the sitemap. The version in the social image URL comes from the bytes of `static/og-image.png`.
 
 Legal copy is `templates/legal.html` (publisher, OVH host, PostHog analytics). Keep its analytics text in line with the `posthog.init` options in `templates/index.html` and with three PostHog project settings outside the repo: cookieless tracking on, client IP data discarded, events retention 13 months. It extends `templates/page.html`.
 

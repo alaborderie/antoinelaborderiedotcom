@@ -26,7 +26,7 @@ const USAGE = `usage: verify.mjs <command>
   doctor [--target prod]          is the instance (or production) worth driving? read-only
   drive <feature...|all> [--target prod]
                                   run the feature checks against the instance, or production read-only
-  list                            print every feature and check id; fails when features/ and the driver disagree
+  list                            print every feature and check id; fails when features/ disagrees with the driver or the site
   cleanup                         stop what launch started; evidence stays in ${path.relative(ROOT, RUNS)}`;
 
 function sh(cmd, args, opts = {}) {
@@ -241,9 +241,31 @@ async function cleanup() {
   console.log(`evidence kept in ${RUNS}`);
 }
 
+// Every class, id and data attribute that the templates or main.js can put in a page.
+function pageHandles() {
+  const dir = path.join(ROOT, "templates");
+  const templates = fs.readdirSync(dir, { recursive: true }).filter((name) => /\.(html|svg)$/.test(name)).map((name) => fs.readFileSync(path.join(dir, name), "utf8")).join("\n");
+  const script = fs.readFileSync(path.join(ROOT, "static/main.js"), "utf8");
+  return new Set([
+    ...[...templates.matchAll(/\b(?:class|id)="([^"]*)"/g)].flatMap(([, value]) => value.split(/\s+/)),
+    ...[...templates.matchAll(/\sdata-[\w-]+/g)].map(([name]) => name.trim()),
+    ...[...script.matchAll(/classList\.\w+\("([\w-]+)"/g)].map(([, name]) => name),
+    ...[...script.matchAll(/\bdataset\.(\w+)/g)].map(([, name]) => `data-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`),
+  ]);
+}
+
+const SELECTOR = /^(?:a|article|aside|body|button|canvas|details|div|footer|form|h[1-6]|header|html|img|input|li|main|nav|p|section|span|summary|svg|textarea|ul)?(?:[.#][a-zA-Z][\w-]*|\[[\w-]+)/;
+
+function deadHandles(markdown, handles) {
+  return [...markdown.matchAll(/`([^`\n]+)`/g)].map(([, span]) => span)
+    .filter((span) => SELECTOR.test(span) && !span.includes("<") && !/^\S*\.(?:js|css|html|woff2)$/.test(span) && !fs.existsSync(path.join(ROOT, span)))
+    .filter((span) => [...span.matchAll(/[.#]([a-zA-Z][\w-]*)|\[(data-[\w-]+)/g)].some(([, name, data]) => !handles.has(name ?? data)));
+}
+
 async function list() {
   const dir = path.join(SKILL, "features");
   const index = fs.readFileSync(path.join(dir, "README.md"), "utf8");
+  const handles = pageHandles();
   const drift = [];
   for (const feature of FEATURES) {
     console.log(`${feature.id}  (features/${feature.id}.md)`);
@@ -254,7 +276,11 @@ async function list() {
       continue;
     }
     if (!index.includes(`(./${feature.id}.md)`)) drift.push(`features/README.md does not link ${feature.id}.md`);
-    const section = fs.readFileSync(file, "utf8").split("## Sub-features")[1]?.split("\n## ")[0] ?? "";
+    const markdown = fs.readFileSync(file, "utf8");
+    for (const span of deadHandles(markdown, handles)) drift.push(`features/${feature.id}.md names \`${span}\`, but nothing in templates/ or static/main.js creates it: name the element that replaced it, or delete the statement`);
+    const driving = markdown.split("## Driving it with verify.mjs")[1]?.split("\n## ")[0] ?? "";
+    for (const [, label] of driving.matchAll(/^- \*\*(.+?)\*\*/gm)) drift.push(`features/${feature.id}.md describes the steps of "${label}": assert them in features.mjs and delete the bullet`);
+    const section = markdown.split("## Sub-features")[1]?.split("\n## ")[0] ?? "";
     const documented = [...section.matchAll(/^- `([\w-]+)`/gm)].map((match) => match[1]).sort().join(" ");
     const driven = feature.checks.map((check) => check.id).sort().join(" ");
     if (documented !== driven) drift.push(`features/${feature.id}.md lists [${documented}] but the driver runs [${driven}]`);
@@ -262,8 +288,8 @@ async function list() {
   for (const name of fs.readdirSync(dir)) {
     if (name !== "README.md" && !FEATURES.some((feature) => `${feature.id}.md` === name)) drift.push(`features/${name} has no checks in features.mjs`);
   }
-  if (drift.length) throw new Error(`the map and the driver disagree:\n${drift.join("\n")}`);
-  console.log("the map and the driver list the same features and checks");
+  if (drift.length) throw new Error(`the map is out of date:\n${drift.join("\n")}`);
+  console.log("the map and the driver list the same features and checks, and every element the map names exists");
 }
 
 async function drive(args) {

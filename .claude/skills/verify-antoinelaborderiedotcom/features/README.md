@@ -1,6 +1,6 @@
 # antoinelaborderie.com verification map
 
-This directory is the maintained source for verifying what visitors, crawlers and the deploy pipeline get from the site. Read this index before you drive, then use the matching feature file as the recipe.
+This directory is the maintained source for verifying what visitors, crawlers and the deploy pipeline get from the site. Read this index before you drive, then read the matching feature file for the entry points and the traps.
 
 ## Baseline preconditions
 
@@ -17,6 +17,7 @@ This directory is the maintained source for verifying what visitors, crawlers an
 - Prefer ARIA roles and accessible names, then `href`, then the `data-*` attributes that `static/main.js` reads. Do not use coordinates or tab order.
 - English pages are `/`, `/legal-notice` and the 14 detail pages. French pages are `/fr`, `/fr/mentions-legales` and their 14 twins. `DETAIL_PAGES` in `features.mjs` lists them. A check that names both locales runs the journey once per locale.
 - A page counts as open at `DOMContentLoaded`. Each page carries its own CSS (and the home pages their JavaScript), and the `load` event also waits for the PostHog script from another host. One production drive on 2026-11-13 timed out waiting for `load`.
+- The navigation of every page, home, detail, legal and 404, holds the four section links `Experience`, `Services`, `About` and `Guides` (`Expériences`, `Offres`, `À propos`, `Guides`). Below 900 px wide they move to a second line, checked at 390 px and 900 px on 2026-12-25. Match the language switch `EN` or `FR` by its exact name, since `Expériences` contains `EN`, and scope a click to `main` when the nav also holds a link of the same name.
 - Canonical links, alternates, the sitemap and the www redirect name `https://antoinelaborderie.com` on every target, including a local instance.
 
 ## Proof and skip reporting
@@ -33,7 +34,7 @@ Each feature file starts with an H1 title and one paragraph that describes the b
 
 1. `Sub-features` lists each check id with one line for its behavior.
 2. `How to get to it (user POV)` lists every entry point.
-3. `Driving it with verify.mjs` starts with `Preconditions:` and uses labeled bullets that pair each user action with the check that drives it and the observable result.
+3. `Driving it with verify.mjs` names the command and lists the preconditions. The steps and the expected results are in `features.mjs` only. `$V list` fails when a feature file repeats them.
 4. `Gotchas` lists traps that can waste or invalidate a run.
 
 Keep implementation details out of the map. Name only user paths, stable handles, required state, commands and observable proof.

@@ -18,19 +18,14 @@ The two home pages and the 28 [detail pages](./detail-pages.md) measure their tr
 
 ## Driving it with verify.mjs
 
+Run `$V drive analytics`. `features.mjs` holds the steps and the expected result of each check.
+
 Preconditions:
 
 - `$V doctor` reports `healthy`.
 - The machine can reach `https://eu-assets.i.posthog.com`.
 - The browser is the full Chromium build that `$V drive` starts. See the first gotcha.
 - The instance has a `POSTHOG_KEY`. `$V launch` starts `local` and `image` with the placeholder `phc_verify_placeholder`. On `prod` the key comes from the cluster. When a home page has no snippet on any target, `analytics-on-home` and `analytics-writes-no-storage` fail with `has no PostHog snippet`: the server read no usable key.
-
-- **Load a home page.** Open `/`, then `/fr`. Run `$V drive analytics`, check `analytics-on-home`. `window.posthog.__loaded` becomes true, and `window.posthog.config` has `api_host` `https://eu.i.posthog.com`, `defaults` `2026-08-30`, `cookieless_mode` `always`, `person_profiles` `never`, `autocapture`, `capture_heatmaps`, `capture_dead_clicks`, `capture_performance` and `capture_exceptions` all false, and `disable_session_recording` and `disable_surveys` true. The page then posts to `eu.i.posthog.com/e/`. The driver answers that request itself, reads the body and finds exactly one event, `$pageview`.
-- **Open detail pages.** Open `/work/hellowork`, `/fr/guides/roi-ia` and `/experience`. Check `analytics-on-detail-pages`. `window.posthog.config.cookieless_mode` is `always` and the only event posted on load is `$pageview`.
-- **Use a contact link and the form.** On `/`, press `Discuss my project`, type a project name and submit the form. Check `analytics-events`. The events posted after `$pageview` are, in order, `contact_opened` and `email_prepared`, and no request body holds the typed project name.
-- **Look at the storage.** Open `/`, wait for the page view, scroll to the bottom and wait one second. Check `analytics-writes-no-storage`. `document.cookie` is empty, `localStorage` and `sessionStorage` have no key, and the browser context holds no cookie.
-- **Open the other pages.** Open `/legal-notice`, `/fr/mentions-legales`, `/missing` and `/fr/missing` and wait for the network to go idle. Check `analytics-absent-elsewhere`. No request goes to a `posthog.com` host and `window.posthog` is undefined.
-- **Proof.** The `analytics/` blocks of `run.log` list the PostHog URLs each home page requested and the names of the events it posted.
 
 ## Gotchas
 
@@ -41,4 +36,4 @@ Preconditions:
 - The SDK and its remote config come from `eu-assets.i.posthog.com` and are allowed through. Without network access the first check fails with a timeout on the SDK.
 - Options set in the PostHog project (discarded IP data, retention) are not visible from the page.
 - The options and the event names live in `templates/analytics.html`. A change to an option needs the same change in the expected config of `analytics-on-home` and in both legal texts, and a new event needs a change in `analytics-events` and in the legal text.
-- The page view is the only event the driver sees on load. The custom events need the clicks above, and they reach the stub the driver answers with, never the project.
+- The page view is the only event the driver sees on load. The custom events need the clicks of `analytics-events`, and they reach the stub the driver answers with, never the project.
