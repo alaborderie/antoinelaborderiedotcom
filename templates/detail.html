@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Antoine Laborderie · DevEx {% if is_french %}&amp; IA{% else %}&amp; AI{% endif %}" />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">{{ json_ld|safe }}</script>
+{{ json_ld }}
 {% endblock %}
 {% block language_switch %}
 {% if is_french %}<a href="{{ en }}" lang="en" hreflang="en">EN</a>{% else %}<a href="{{ fr }}" lang="fr" hreflang="fr">FR</a>{% endif %}
