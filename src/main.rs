@@ -8,6 +8,7 @@ use axum::{
     routing::get,
     Router,
 };
+use std::fmt::{self, Write as _};
 use tower_http::{compression::CompressionLayer, services::ServeDir};
 
 const SITE_URL: &str = "https://antoinelaborderie.com";
@@ -29,6 +30,35 @@ const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
     ),
 ];
 
+/// Serialized JSON-LD embedded as its own script element. Escaping the
+/// document here keeps the template free of raw script interpolation.
+pub(crate) struct JsonLd<T>(T);
+
+impl<T> JsonLd<T> {
+    pub(crate) fn new(json: T) -> Self {
+        Self(json)
+    }
+}
+
+impl<T: AsRef<str>> fmt::Display for JsonLd<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("<script type=\"application/ld+json\">")?;
+        for ch in self.0.as_ref().chars() {
+            match ch {
+                '<' => f.write_str("\\u003c")?,
+                '>' => f.write_str("\\u003e")?,
+                '&' => f.write_str("\\u0026")?,
+                '\u{2028}' => f.write_str("\\u2028")?,
+                '\u{2029}' => f.write_str("\\u2029")?,
+                ch => f.write_char(ch)?,
+            }
+        }
+        f.write_str("</script>")
+    }
+}
+
+impl<T: AsRef<str>> askama::filters::HtmlSafe for JsonLd<T> {}
+
 #[derive(Template)]
 #[template(path = "index.html")]
 struct IndexTemplate {
@@ -42,7 +72,7 @@ struct IndexTemplate {
     og_locale: &'static str,
     og_image_alt: &'static str,
     is_french: bool,
-    json_ld: &'static str,
+    json_ld: JsonLd<&'static str>,
     posthog_key: Option<&'static str>,
     calendly_url: Option<&'static str>,
 }
@@ -298,7 +328,7 @@ async fn english(State(settings): State<Settings>) -> Response {
         og_locale: "en_GB",
         og_image_alt: "Antoine Laborderie — Full-stack engineer · DevEx & AI · Agentic coding",
         is_french: false,
-        json_ld: include_str!("structured_data/en.json"),
+        json_ld: JsonLd::new(include_str!("structured_data/en.json")),
         posthog_key: settings.posthog_key,
         calendly_url: settings.calendly_url,
     })
@@ -315,7 +345,7 @@ async fn french(State(settings): State<Settings>) -> Response {
         og_locale: "fr_FR",
         og_image_alt: "Antoine Laborderie — Développeur Full Stack · DevEx & IA · Agentic coding",
         is_french: true,
-        json_ld: include_str!("structured_data/fr.json"),
+        json_ld: JsonLd::new(include_str!("structured_data/fr.json")),
         posthog_key: settings.posthog_key,
         calendly_url: settings.calendly_url,
     })
@@ -1069,6 +1099,25 @@ mod tests {
             assert!(html.contains(url));
             assert!(!html.contains("<input type=\"datetime-local\""));
         }
+    }
+
+    #[test]
+    fn json_ld_script_wrapper_escapes_script_and_html_delimiters() {
+        let raw = "{\"name\":\"</script><!-- & > <tag>\u{2028}\",\"safe\":true}";
+        let rendered = JsonLd::new(raw).to_string();
+        assert!(rendered.starts_with("<script type=\"application/ld+json\">"));
+        assert!(rendered.ends_with("</script>"));
+        assert_eq!(rendered.matches("</script>").count(), 1);
+        assert!(!rendered.contains("<!--"));
+        assert!(!rendered.contains("<tag>"));
+        let body = rendered
+            .strip_prefix("<script type=\"application/ld+json\">")
+            .unwrap()
+            .strip_suffix("</script>")
+            .unwrap();
+        let value: serde_json::Value = serde_json::from_str(body).unwrap();
+        assert_eq!(value["name"], "</script><!-- & > <tag>\u{2028}");
+        assert!(value["safe"].as_bool().unwrap());
     }
 
     fn assert_json_ld_is_valid(document: &str) -> serde_json::Value {

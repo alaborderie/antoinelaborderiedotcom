@@ -1,5 +1,6 @@
-use super::{render, Router, Template, ASSET_VERSION, LAST_MODIFIED, SITE_URL};
+use super::{render, JsonLd, Router, Template, ASSET_VERSION, LAST_MODIFIED, SITE_URL};
 use axum::{response::Redirect, routing::get};
+use std::fmt::Write as _;
 
 pub struct Page {
     pub path: &'static str,
@@ -18,18 +19,35 @@ struct DetailTemplate {
     page: &'static Page,
     en: &'static str,
     fr: &'static str,
-    json_ld: String,
+    json_ld: JsonLd<String>,
 }
 
 /// Quotes a value for a JSON string inside a script element.
 fn json(value: &str) -> String {
-    format!(
-        "\"{}\"",
-        value
-            .replace('\\', "\\\\")
-            .replace('"', "\\\"")
-            .replace('<', "\\u003c")
-    )
+    let mut quoted = String::with_capacity(value.len() + 2);
+    quoted.push('"');
+    for ch in value.chars() {
+        match ch {
+            '"' => quoted.push_str("\\\""),
+            '\\' => quoted.push_str("\\\\"),
+            '\u{08}' => quoted.push_str("\\b"),
+            '\u{0c}' => quoted.push_str("\\f"),
+            '\n' => quoted.push_str("\\n"),
+            '\r' => quoted.push_str("\\r"),
+            '\t' => quoted.push_str("\\t"),
+            ch if ch <= '\u{1f}' => {
+                write!(quoted, "\\u{:04x}", ch as u32).expect("writing to a String cannot fail");
+            }
+            '<' => quoted.push_str("\\u003c"),
+            '>' => quoted.push_str("\\u003e"),
+            '&' => quoted.push_str("\\u0026"),
+            '\u{2028}' => quoted.push_str("\\u2028"),
+            '\u{2029}' => quoted.push_str("\\u2029"),
+            ch => quoted.push(ch),
+        }
+    }
+    quoted.push('"');
+    quoted
 }
 
 /// Describes a detail page: its place in the site and what it presents.
@@ -84,7 +102,7 @@ pub fn routes() -> Router<super::Settings> {
                                 page,
                                 en: en.path,
                                 fr: fr.path,
-                                json_ld: structured_data(page, page.path == fr.path),
+                                json_ld: JsonLd::new(structured_data(page, page.path == fr.path)),
                             })
                         },
                     ),
@@ -529,3 +547,39 @@ pub static PAGES: &[[Page; 2]] = &[
         },
     ],
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn json_escapes_script_delimiters_and_control_characters() {
+        assert_eq!(
+            json("</script><script>alert(1)</script>"),
+            "\"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e\""
+        );
+        assert_eq!(
+            json("quote\" slash\\ line\n tab\t amp& sep\u{2028}\u{2029}"),
+            "\"quote\\\" slash\\\\ line\\n tab\\t amp\\u0026 sep\\u2028\\u2029\""
+        );
+        assert_eq!(json("\u{01}\u{08}\u{0c}\r"), "\"\\u0001\\b\\f\\r\"");
+    }
+
+    #[test]
+    fn structured_data_keeps_dynamic_text_inside_json_strings() {
+        let page = Page {
+            path: "/work/test",
+            title: "Title </script><script>alert(1)</script> \"quoted\"",
+            summary: "Line one\nLine two & <tag>",
+            sections: &[],
+            related: ("/", "Related"),
+        };
+        let data = structured_data(&page, false);
+        assert!(!data.contains('<'));
+        assert!(!data.contains('>'));
+        assert!(!data.contains('&'));
+        let value: serde_json::Value = serde_json::from_str(&data).unwrap();
+        assert_eq!(value["@graph"][0]["itemListElement"][1]["name"], page.title);
+        assert_eq!(value["@graph"][1]["description"], page.summary);
+    }
+}
