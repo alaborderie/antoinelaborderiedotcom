@@ -8,12 +8,11 @@ npm test
 
 Set `CHROME=/path/to/chrome-headless-shell` to use an existing browser. Node 22 or later is required. CI runs `npm test` on pull requests and main, before deployment.
 
-The scroll tests load the actual English and French content templates, stylesheet and `static/main.js` in Chromium. All network requests are blocked. They replay C1, C2 and C3 and cross each section's exit in both directions. The replay paths assert band membership and scroll direction; the exit sweep asserts band membership across jumps. Positions come from the page geometry rather than fixed scroll offsets.
+The mission tests load the English and French content templates, the stylesheet and `static/main.js` in Chromium, with every network request blocked. They check that each scene plays once it is on screen, that reduced motion shows its final state, that the portal graph opens each element without overlapping labels, that the bag follows the chosen step and region, and that all the text is readable without JavaScript.
 
-The active target remains selected while it is in the observer's reading band. On leaving, it hands over to the first target in document order still in the band. When the band is empty, the previous highlight is retained until a target enters.
+The video test blocks YouTube. It checks that no request reaches YouTube before the visitor asks for the video, and that Escape closes it.
 
-
-The mobile enquiry test uses Cargo to run the rendered site on an ephemeral loopback port. It blocks external requests, follows the featured case study to the contact form in both languages and checks the requested mailto URL and the analytics event arguments. It does not send an email.
+The mobile enquiry test uses Cargo to run the rendered site on an ephemeral loopback port. It blocks external requests, goes from the home page to the contact form in both languages and checks the requested mailto URL and the analytics event arguments. It does not send an email.
 
 The static security checks guard the container's base tags, non-root user and healthcheck, and environment-based SSH password handoff in the deployment workflow.
 

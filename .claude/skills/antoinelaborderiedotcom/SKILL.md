@@ -53,12 +53,14 @@ One Rust binary serves every page. Askama compiles `templates/` into the binary 
 | Templates | Askama 0.13, directory `templates/` |
 | HTTP | Tower and tower-http (static files, gzip, brotli) |
 | Styling | Hand-written CSS in `static/styles.css` |
-| Font | Overpass, a Latin subset in `static/overpass-v1.woff2`, preloaded and cached for a year. Change the version in the file name when the file changes |
+| Font | Schibsted Grotesk, a variable Latin subset in `static/schibsted-grotesk-v1.woff2`, preloaded and cached for a year. Change the version in the file name when the file changes |
 | Client script | `static/main.js` (progressive enhancement) |
 | Analytics | PostHog Cloud EU (`eu.i.posthog.com`) on the home page only (`templates/index.html`), with `cookieless_mode: "always"`, autocapture and session recording off. The project key comes from the `POSTHOG_KEY` environment variable at startup. Without it no page loads PostHog |
 | Structured data | `src/structured_data/{en,fr}.json` for the home pages, `structured_data()` in `src/pages.rs` for the detail pages |
 
-`static/main.js` adds the scene color, the selected-work index and the hero animation. The hero is a canvas of 9,000 squares, one per Peaksys repository, that go through agents, tests, team approval and production. In CSS alone, a column of squares goes through the same four colors as the page scrolls. The six offers are a grid. Pages stay usable without it: the document starts as `studio-no-js`.
+`static/main.js` animates the home page. The templates hold every word: the script turns the list of portal elements into a graph and a card, plays the interview line by line, and moves the pet food bag through its six steps. The waves, the portrait outline and the two liquid shapes (WebGL) are decoration. Each scene starts when it is on screen, stops when it leaves, and shows its final state under reduced motion. Pages stay usable without the script: the document starts as `studio-no-js`.
+
+`over 9,000` links to a Dragon Ball Z scene on YouTube. The script opens it in a dialog from `www.youtube-nocookie.com`, which the CSP allows in `frame-src`. Nothing contacts YouTube before the click, and the legal notice says so.
 
 ## Routes
 
@@ -74,21 +76,21 @@ One Rust binary serves every page. Askama compiles `templates/` into the binary 
 | `/static/*` | `ServeDir` over `static/` |
 | anything else | Bilingual 404 (`noindex`) |
 
-Response policy in `http_policy`: HSTS `max-age=31536000`; `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy: camera=(), microphone=(), geolocation=()`; a CSP allowing inline site assets and PostHog while forbidding frames and objects; HTML `public, max-age=300`; static assets `public, max-age=86400`; errors `no-store`. Home templates append `?v={ASSET_VERSION}` to CSS, JS, and the Open Graph image.
+Response policy in `http_policy`: HSTS `max-age=31536000`; `X-Content-Type-Options: nosniff`; `X-Frame-Options: DENY`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy: camera=(), microphone=(), geolocation=()`; a CSP allowing inline site assets and PostHog and frames from `www.youtube-nocookie.com`, while forbidding objects and any site that frames this one; HTML `public, max-age=300`; static assets `public, max-age=86400`; errors `no-store`. Home templates append `?v={ASSET_VERSION}` to CSS, JS, and the Open Graph image.
 
 ## Page sections
 
-Home anchors, in order: `#services`, `#about`, `#skills`, `#projects`, project lab, `#experience`, `#contact`.
+Home anchors, in order: `#peaksys`, `#hellowork`, `#royalcanin` (all inside `#projects`), `#about`, `#services`, `#guides`, `#faq`, `#contact`.
 
-- **Services** — five fixed-price offers: DevEx & AI audit, agentic coding kit, AI integration MVP, internal tooling / Backstage portal, multi-repository automation
-- **Approach** — senior engineer, TypeScript, Node.js, React, Rust, Kubernetes, developer portals
-- **Expertise** — platform engineering, Kubernetes and delivery, AI engineering, software development, cloud and data, observability
-- **Selected work** — Peaksys, HelloWork, Royal Canin
-- **Project lab** — scalingo-rust-buildpack, ng2-ad-dfp, json-translate, Cosmo Connected, Michel Paris, Drivn
-- **Trajectory** — 2020 frontend, 2024 full-stack and cloud, 2025 developer platforms
-- **Contact** — Bordeaux, remote, FR/EN, fixed-price, email and Malt
+- **Hero**: job title, link to the contact form, experience, missions, location and terms
+- **Missions**: one full screen each for Peaksys, HelloWork and Royal Canin. The interview and the bag are invented examples
+- **Background**: main technologies, Cosmo Connected, Drivn, Michel Paris
+- **Services**: six fixed-price offers, each a row that links to its page
+- **Method**, **Guides**, **Questions**, **Contact** (email form, Malt)
 
-Visible copy, `<title>`, meta description, and JSON-LD service names are the same facts in two languages. `src/main.rs` tests assert the English and French strings, the five service names, canonical URLs, and the absence of a day rate.
+The French copy says "repository", never "dépôt". Shared pieces are `templates/content/contact.html`, `portrait.html`, `bag.svg` and `chevron.svg`.
+
+Visible copy, `<title>`, meta description, and JSON-LD service names are the same facts in two languages. `src/main.rs` tests assert the English and French strings, the six service names, canonical URLs, and the absence of a day rate.
 
 ## Editing content
 

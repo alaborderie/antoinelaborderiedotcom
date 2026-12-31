@@ -21,49 +21,115 @@ async function launchSite(t) {
   return { base, browser };
 }
 
-test("the workflow respects pause, visibility and changes to reduced motion", async (t) => {
-  const { base, browser } = await launchSite(t);
-  const page = await browser.newPage({ reducedMotion: "no-preference" });
+async function openHome(t, base, browser, path, options = {}) {
+  const page = await browser.newPage(options);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/*", (route) =>
     route.request().url().startsWith(base + "/") ? route.continue() : route.abort(),
   );
-  await page.goto(base + "/fr");
-  const button = page.locator(".playback");
-  const counts = () => page.locator(".flow b").allInnerTexts();
-  const waitForPlayback = async (running) => {
-    // The observers and the last frame need a moment after each change.
-    await page.waitForTimeout(150);
-    const before = await counts();
+  await page.goto(base + path);
+  const reach = (selector) => page.evaluate(
+    (selector) => document.querySelector(selector).scrollIntoView({ behavior: "instant" }), selector);
+  return { page, errors, reach };
+}
+
+test("each mission scene plays by itself once it is on screen", async (t) => {
+  const { base, browser } = await launchSite(t);
+  await Promise.all([["/", 1280], ["/fr", 390]].map(async ([path, width]) => {
+    const { page, errors, reach } = await openHome(t, base, browser, path, {
+      viewport: { width, height: 800 }, reducedMotion: "no-preference",
+    });
+    const replies = page.locator(".lines li");
+    await page.waitForTimeout(600);
+    assert.equal(await replies.count(), 0, "the interview waits for the visitor");
+
+    await reach(".card");
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll("[data-progress]")].map((e) => e.textContent.replace(/\s/g, "")).join() === (document.documentElement.lang === "fr" ? "2%,Terminé" : "2%,Done"));
+
+    await reach(".talk");
+    await page.waitForFunction(() => document.querySelectorAll(".lines li").length >= 2, null, { timeout: 8000 });
+    await reach("#top");
     await page.waitForTimeout(400);
-    assert.equal(String(await counts()) !== String(before), running);
-  };
+    const words = await page.locator(".lines .said").count();
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator(".lines .said").count(), words, "the interview stops off screen");
 
-  await page.locator(".automation canvas").click({ position: { x: 5, y: 5 } });
-  await waitForPlayback(true);
-  await button.focus();
-  await page.keyboard.press("Space");
-  await waitForPlayback(false);
-  assert.equal(await button.getAttribute("aria-pressed"), "true");
-  // Every square is in one of the steps or still waiting for the change.
-  const total = (await counts()).reduce((sum, count) => sum + Number(count.replace(/\D/g, "")), 0);
-  assert.ok(total > 0 && total <= 9000, String(total));
-  await button.click();
-  await waitForPlayback(true);
-  await page.evaluate(() => document.querySelector("#scene-peaksys").scrollIntoView({ behavior: "instant" }));
-  await waitForPlayback(false);
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await waitForPlayback(true);
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await button.waitFor({ state: "hidden" });
-  await waitForPlayback(false);
-  assert.ok((await counts()).every((count) => Number(count.replace(/\D/g, "")) > 0), "the still image shows every step");
-  assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a instanceof CSSAnimation).length), 0);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await waitForPlayback(true);
+    await reach(".pack");
+    await page.waitForFunction(() => document.querySelector(".flow li:last-child [aria-current]"), null, { timeout: 15000 });
+    assert.deepEqual(errors, []);
+    await page.close();
+  }));
 });
 
-test("mobile project cards and contact fields keep their margins and footer links stay reachable", async (t) => {
+test("reduced motion shows every scene in its final state", async (t) => {
+  const { base, browser } = await launchSite(t);
+  const { page, reach } = await openHome(t, base, browser, "/fr", { reducedMotion: "reduce" });
+  assert.equal(await page.locator(".lines li").count(), 7);
+  assert.equal(await page.locator(".flow li:last-child [aria-current]").count(), 1);
+  await reach(".card");
+  await page.locator("[data-progress]", { hasText: "Terminé" }).waitFor();
+  assert.equal(await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSAnimation).length), 0);
+});
+
+test("the portal graph opens each element without overlapping labels", async (t) => {
+  const { base, browser } = await launchSite(t);
+  for (const width of [320, 390, 1280]) {
+    const { page, reach } = await openHome(t, base, browser, "/fr", {
+      viewport: { width, height: 800 }, reducedMotion: "reduce",
+    });
+    await reach(".graph");
+    await page.locator(".node.main", { hasText: "Backstage" }).click();
+    assert.equal(await page.locator(".card h3").innerText(), "Backstage");
+    await page.locator(".linked button", { hasText: "Droits d’accès" }).click();
+    assert.equal(await page.locator(".card h3").innerText(), "Droits d’accès");
+    assert.equal(await page.locator('.node[aria-pressed="true"]').innerText(), "Droits d’accès");
+    const overlaps = await page.locator(".node:not(.off)").evaluateAll((nodes) => {
+      const boxes = nodes.map((node) => node.getBoundingClientRect());
+      return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) =>
+        a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
+    });
+    assert.equal(overlaps, 0, `${width}px`);
+    await page.close();
+  }
+});
+
+test("the bag follows the chosen step and region", async (t) => {
+  const { base, browser } = await launchSite(t);
+  const { page } = await openHome(t, base, browser, "/fr", { reducedMotion: "reduce" });
+  const name = page.locator("#name .pack-name");
+  await page.locator(".flow button").nth(1).click();
+  assert.equal(await page.locator(".flow [aria-current]").innerText().then((text) => text.replace(/\s+/g, " ")), "Design En cours");
+  assert.equal(await name.textContent(), "Chien senior");
+  await page.locator(".regions button", { hasText: "États-Unis" }).click();
+  assert.equal(await name.textContent(), "Senior dog");
+  assert.match(await page.locator(".flow [aria-current]").innerText(), /Textes légaux/);
+});
+
+test("the video contacts YouTube only on request and closes with Escape", async (t) => {
+  const { base, browser } = await launchSite(t);
+  for (const path of ["/", "/fr"]) {
+    const { page } = await openHome(t, base, browser, path, { reducedMotion: "reduce" });
+    const youtube = [];
+    page.on("request", (request) => { if (new URL(request.url()).hostname.includes("youtube")) youtube.push(request.url()); });
+    await page.waitForTimeout(300);
+    assert.deepEqual(youtube, []);
+    await page.locator(".results .over").click();
+    await page.locator("dialog.video[open]").waitFor();
+    await page.waitForFunction(() => document.querySelector(".video iframe"));
+    assert.match(await page.locator(".video iframe").getAttribute("src"), /^https:\/\/www\.youtube-nocookie\.com\/embed\/SiMHTK15Pik\?/);
+    await page.keyboard.press("Escape");
+    await page.locator(".video").waitFor({ state: "detached" });
+    // AZERTY digits need Shift, released between two keys.
+    for (const digit of "9000") await page.keyboard.press(`Shift+${digit}`);
+    await page.locator("dialog.video[open]").waitFor();
+    assert.ok(youtube.length > 0 && youtube.every((url) => url.startsWith("https://www.youtube-nocookie.com/")));
+    await page.close();
+  }
+});
+
+test("mobile contact fields keep their margins and footer links stay reachable", async (t) => {
   const { base, browser } = await launchSite(t);
   // Resizing a scrolled mobile page can update vw margins between measurements.
   for (const width of [320, 390, 430]) {
@@ -76,14 +142,9 @@ test("mobile project cards and contact fields keep their margins and footer link
     for (const home of ["/", "/fr"]) {
       await page.goto(base + home);
       await page.evaluate(() => document.fonts.ready);
-      await page.locator(".work-scene details").evaluateAll((items) => {
-        for (const item of items) item.open = true;
-      });
       const context = `${home} at ${width}px`;
       const form = await page.locator("#brief").boundingBox();
       assert.ok(Math.abs(form.x * 2 + form.width - width) < 1, `form centered: ${context}`);
-      const card = await page.locator("#scene-peaksys").boundingBox();
-      assert.ok(Math.abs(card.x + card.width - form.x - form.width) < 1, `card right edge: ${context}`);
       const project = await page.locator("[name=project]").boundingBox();
       const slot = await page.locator("[name=slot]").boundingBox();
       assert.equal(slot.x, project.x, context);
@@ -116,10 +177,7 @@ test("mobile project enquiries on the rendered site", async (t) => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(base + home);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.ok(await page.locator(".automation").isVisible());
-    assert.ok(await page.locator(".playback").isHidden());
-    await page.locator(".featured a").click();
-    await page.locator("#scene-peaksys .text-link").click();
+    await page.locator("#peaksys .text-link").click();
     assert.equal(page.url(), base + study);
     await page.locator(".detail .button-primary").click();
     assert.equal(page.url(), base + home + "#contact");
@@ -152,37 +210,30 @@ test("mobile project enquiries on the rendered site", async (t) => {
   }
 });
 
-test("mission links work and all six offers are readable at once in both languages", async (t) => {
+test("the hero leads to each mission and every offer is a full-row link", async (t) => {
   const { base, browser } = await launchSite(t);
-  for (const home of ["/", "/fr"]) {
-    const page = await browser.newPage({ reducedMotion: "reduce" });
-    await page.route("https://**", (route) => route.abort());
-    await page.goto(base + home);
-    const missions = page.locator(".stage-index a");
-    assert.equal(await missions.count(), 3);
-    for (const mission of await missions.all()) {
-      assert.ok(await mission.locator("small").innerText());
-      await mission.click();
-      await page.locator('.stage-index [aria-current="location"]').filter({
-        hasText: await mission.locator("small").innerText(),
-      }).waitFor({ timeout: 3000 });
+  for (const path of ["/", "/fr"]) {
+    const { page } = await openHome(t, base, browser, path, { reducedMotion: "reduce" });
+    for (const id of ["peaksys", "hellowork", "royalcanin"]) {
+      await page.locator(`.facts a[href="#${id}"]`).click();
+      await page.waitForFunction((id) => Math.abs(document.getElementById(id).getBoundingClientRect().top) < 40, id);
     }
-    const links = page.locator(".service-cards article a:visible");
-    assert.equal(await links.count(), 6);
-    assert.equal(await page.locator(".service-cards article[aria-hidden]").count(), 0);
-    const target = await links.nth(4).evaluate((a) => a.href);
-    // The whole offer is the link, not only its label.
-    await page.locator(".service-cards article").nth(4).click();
+    const offers = page.locator("#services .row");
+    assert.equal(await offers.count(), 6);
+    const target = await offers.nth(4).evaluate((a) => a.href);
+    await offers.nth(4).click({ position: { x: 600, y: 10 } });
     assert.equal(page.url(), target);
     await page.close();
   }
 });
 
-test("all service links remain available without JavaScript", async (t) => {
+test("the missions and services stay readable without JavaScript", async (t) => {
   const { base, browser } = await launchSite(t);
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
   await page.goto(base + "/fr");
-  assert.equal(await page.locator(".service-cards article a:visible").count(), 6);
+  assert.equal(await page.locator("#services .row:visible").count(), 6);
+  assert.equal(await page.locator(".portal-list li:visible").count(), 16);
+  assert.equal(await page.locator(".lines li:visible").count(), 7);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
@@ -194,7 +245,7 @@ test("phones keep every section link, from the home and the other pages", async 
     });
     await page.route("https://**", (route) => route.abort());
     for (const path of ["/", "/fr", "/devex-audit", "/fr/audit-devex", "/legal-notice", "/fr/missing"]) {
-      for (const id of ["projects", "services", "about", "guides"]) {
+      for (const id of ["projects", "services", "guides", "faq"]) {
         const context = `${path} #${id} at ${width}px`;
         await page.goto(base + path);
         const link = page.locator(`.concept-nav-links a[href$="#${id}"]`);

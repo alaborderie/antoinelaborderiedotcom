@@ -56,22 +56,12 @@
       "isPartOf": {
         "@id": "https://antoinelaborderie.com/#website"
       },
-      "dateModified": "2026-12-22"
+      "dateModified": "2026-12-31"
     },
     {
       "@type": "Service",
-      "name": "Find out what slows developers down",
-      "description": "Identify bottlenecks between commit and release. Get a diagnosis and a prioritized action plan.",
-      "url": "https://antoinelaborderie.com/devex-audit",
-      "provider": {
-        "@id": "https://antoinelaborderie.com/#person"
-      },
-      "areaServed": "FR"
-    },
-    {
-      "@type": "Service",
-      "name": "Bring agents into code review",
-      "description": "Delegate a first review pass or documentation updates. I configure the rules and train your team.",
+      "name": "Bring agents into your code reviews",
+      "description": "Versioned rules, an agent configured for your repository and a half-day of training.",
       "url": "https://antoinelaborderie.com/agentic-coding",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
@@ -81,7 +71,7 @@
     {
       "@type": "Service",
       "name": "Add an AI feature to your product",
-      "description": "Test a specific use case with real users. I deliver a working first version inside your application.",
+      "description": "A feature built into your interface, a test set and a fallback for when the model fails.",
       "url": "https://antoinelaborderie.com/ai-integration",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
@@ -90,9 +80,9 @@
     },
     {
       "@type": "Service",
-      "name": "Bring your services into Backstage",
-      "description": "Give teams one place to find service ownership, documentation and tooling.",
-      "url": "https://antoinelaborderie.com/backstage",
+      "name": "Ship a first version of your application",
+      "description": "An interface, a tested API and deployment instructions, ready for your team to take over.",
+      "url": "https://antoinelaborderie.com/full-stack-developer",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
       },
@@ -100,8 +90,18 @@
     },
     {
       "@type": "Service",
-      "name": "Roll out changes across repositories",
-      "description": "Migrate in batches with a repeatable transformation, validation checks and a recovery plan.",
+      "name": "Find out what slows your releases down",
+      "description": "A map of the steps between commit and production, and actions ranked by effort and impact.",
+      "url": "https://antoinelaborderie.com/devex-audit",
+      "provider": {
+        "@id": "https://antoinelaborderie.com/#person"
+      },
+      "areaServed": "FR"
+    },
+    {
+      "@type": "Service",
+      "name": "Migrate a large number of repositories",
+      "description": "A reusable script, a dry run before each change and a report for each repository.",
       "url": "https://antoinelaborderie.com/automation",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
@@ -110,9 +110,9 @@
     },
     {
       "@type": "Service",
-      "name": "Ship a first version of your application",
-      "description": "From React to the API and deployment, I build an end-to-end feature your users can try.",
-      "url": "https://antoinelaborderie.com/full-stack-developer",
+      "name": "Set up a Backstage portal",
+      "description": "A catalog connected to your sources, access controls and a template to create services.",
+      "url": "https://antoinelaborderie.com/backstage",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
       },
