@@ -119,19 +119,19 @@ pub static PAGES: &[[Page; 2]] = &[
         },
         Page {
             path: "/fr/realisations/peaksys",
-            title: "Peaksys · 9 000 dépôts traités en moins d’une heure",
-            summary: "Chez Peaksys, filiale tech de Cdiscount, j’ai étendu puis réécrit Shepherd, l’outil qui analyse et met à jour les 9 000 dépôts de l’entreprise.",
+            title: "Peaksys · 9 000 repositories traités en moins d’une heure",
+            summary: "Chez Peaksys, filiale tech de Cdiscount, j’ai augmenté le scope de Shepherd, puis je l’ai réécrit. Cet outil analyse et met à jour les 9 000 repositories de l’entreprise.",
             sections: &[
-                ("Au départ, 1 700 dépôts couverts",
-                "À mon arrivée, le socle de Shepherd existait déjà. Il couvrait les 1 700 dépôts déployés sur Kubernetes, et un passage durait plusieurs heures."),
+                ("Au départ, 1 700 repositories couverts",
+                "À mon arrivée, le socle de Shepherd existait déjà. Il couvrait les 1 700 repositories déployés sur Kubernetes, et un passage durait plusieurs heures."),
                 ("Ce que j’ai fait",
-                "Seul sur le produit, je l’ai ouvert à de nouveaux usages, puis à tous les dépôts de l’entreprise, sur Azure DevOps et GitHub. Il sait maintenant les qualifier et les modifier. Mais avec 9 000 dépôts, un passage prenait presque deux jours. Je l’ai donc réécrit avec une autre architecture, une autre infrastructure et un autre langage."),
+                "Seul sur le produit, je l’ai ouvert à de nouveaux usages, puis à tous les repositories de l’entreprise, sur Azure DevOps et GitHub. Il sait maintenant les qualifier et les modifier. Mais avec 9 000 repositories, un passage prenait presque deux jours. Je l’ai donc réécrit avec une autre architecture, une autre infrastructure et un autre langage."),
                 ("Le résultat",
-                "Shepherd traite tous les dépôts chaque nuit, en moins d’une heure. C’est environ 50 fois plus rapide qu’avant la réécriture."),
+                "Shepherd traite tous les repositories chaque nuit, en moins d’une heure. C’est environ 50 fois plus rapide qu’avant la réécriture."),
                 ("Backstage, l’autre volet de la mission",
                 "Je travaille aussi sur les plugins Backstage, le catalogue de services et les modèles de projets. Avec ces modèles, un nouveau service suit les conventions en vigueur dès sa création."),
             ],
-            related: ("/fr/automatisation", "Migrer vos dépôts"),
+            related: ("/fr/automatisation", "Migrer vos repositories"),
         },
     ],
     [
@@ -168,7 +168,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/devex-audit",
             title: "Developer experience and AI audit",
-            summary: "Identify bottlenecks between commit and release. Get a diagnosis and a prioritized action plan.",
+            summary: "A map of the steps between commit and production, and actions ranked by effort and impact.",
             sections: &[
                 ("Where we start",
                 "We pick a recent change and follow it with your team from the first commit through deployment, separating active work from waiting time."),
@@ -182,7 +182,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/fr/audit-devex",
             title: "Audit DevEx et IA",
-            summary: "Repérez les étapes qui bloquent vos livraisons. Je vous remets un diagnostic et une feuille de route par ordre de priorité.",
+            summary: "Une carte des étapes entre le commit et la production, et des actions classées par effort et impact.",
             sections: &[
                 ("Point de départ",
                 "Choisissons une modification récente. Je la suis avec votre équipe du premier commit au déploiement, en distinguant le temps de travail du temps d’attente."),
@@ -198,7 +198,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/agentic-coding",
             title: "AI coding agents for engineering teams",
-            summary: "Delegate a first review pass or documentation updates. I configure the rules and train your team.",
+            summary: "Versioned rules, an agent configured for your repository and a half-day of training.",
             sections: &[
                 ("Where we start",
                 "We choose a pilot repository, representative changes and examples of the comments your team actually wants to receive."),
@@ -212,12 +212,12 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/fr/agentic-coding",
             title: "Agents IA pour équipes de développement",
-            summary: "Confiez à un agent une première passe de revue ou la mise à jour des docs. Je configure les règles et forme votre équipe.",
+            summary: "Des règles versionnées, un agent configuré pour votre repository et une demi-journée de formation.",
             sections: &[
                 ("Point de départ",
-                "Sur un dépôt pilote, nous sélectionnons des changements représentatifs et les remarques que votre équipe veut réellement recevoir."),
+                "Sur un repository pilote, nous sélectionnons des changements représentatifs et les remarques que votre équipe veut réellement recevoir."),
                 ("Ce que je livre",
-                "Des consignes versionnées, un agent configuré pour le dépôt, une intégration aux outils nécessaires et une demi-journée de formation. Les développeurs repartent avec des exemples à rejouer."),
+                "Des consignes versionnées, un agent configuré pour le repository, une intégration aux outils nécessaires et une demi-journée de formation. Les développeurs repartent avec des exemples à rejouer."),
                 ("Qui valide le code ?",
                 "L’équipe garde la décision de fusion. Lors du pilote, nous vérifions les suggestions sur des exemples connus et retirons les règles qui produisent trop de bruit."),
             ],
@@ -228,7 +228,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/ai-integration",
             title: "AI integration for your application",
-            summary: "Test a specific use case with real users. I deliver a working first version inside your application.",
+            summary: "A feature built into your interface, a test set and a fallback for when the model fails.",
             sections: &[
                 ("Where we start",
                 "For a support classification feature, bring anonymized examples and expected categories. We identify the mistakes that require human review."),
@@ -242,7 +242,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/fr/integration-ia",
             title: "Intégration IA dans votre application",
-            summary: "Testez un usage précis avec vos utilisateurs. Je livre une première version intégrée à votre application.",
+            summary: "Une fonctionnalité intégrée à votre interface, un jeu de tests et un fallback quand le modèle échoue.",
             sections: &[
                 ("Point de départ",
                 "Prenons la classification d’une demande de support. Vous apportez des exemples anonymisés et les catégories attendues. Ensemble, nous identifions les erreurs qui nécessitent une intervention humaine."),
@@ -258,7 +258,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/backstage",
             title: "Freelance Backstage consultant",
-            summary: "Give teams one place to find service ownership, documentation and tooling.",
+            summary: "A catalog connected to your sources, access controls and a template to create services.",
             sections: &[
                 ("Where we start",
                 "We choose a few services and verify which sources reliably identify owners, repositories and environments."),
@@ -272,13 +272,13 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/fr/backstage",
             title: "Consultant Backstage freelance",
-            summary: "Donnez aux équipes un endroit pour trouver le responsable d’un service, sa documentation et ses outils.",
+            summary: "Un catalogue relié à vos sources, les droits d’accès et un modèle de création de service.",
             sections: &[
                 ("Point de départ",
-                "Nous choisissons quelques services et vérifions où se trouvent les informations fiables sur leurs propriétaires, dépôts et environnements."),
+                "Nous choisissons quelques services et vérifions où se trouvent les informations fiables sur leurs propriétaires, repositories et environnements."),
                 ("Ce que je livre",
                 "Un catalogue alimenté par vos sources, les droits d’accès et un modèle de création de service. Je montre aux mainteneurs comment ajouter un autre service."),
-                ("Faut-il référencer tous les dépôts ?",
+                ("Faut-il référencer tous les repositories ?",
                 "On peut démarrer avec une équipe et un parcours fréquent, par exemple retrouver la documentation et le tableau de bord d’un service en incident."),
             ],
             related: ("/fr/realisations/peaksys", "Voir le cas Peaksys"),
@@ -288,7 +288,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/automation",
             title: "Multi-repository migration automation",
-            summary: "Migrate in batches with a repeatable transformation, validation checks and a recovery plan.",
+            summary: "A reusable script, a dry run before each change and a report for each repository.",
             sections: &[
                 ("Where we start",
                 "We identify exceptions, archived projects and configuration variants. A pilot batch covers the main cases."),
@@ -301,15 +301,15 @@ pub static PAGES: &[[Page; 2]] = &[
         },
         Page {
             path: "/fr/automatisation",
-            title: "Automatisation des migrations multi-dépôts",
-            summary: "Appliquez un changement commun par lots. Je prépare la transformation, les contrôles et la procédure de reprise.",
+            title: "Automatisation des migrations multi-repositories",
+            summary: "Un script réutilisable, un dry run avant chaque modification et un bilan par repository.",
             sections: &[
                 ("Point de départ",
-                "À partir de la liste des dépôts, nous isolons les exceptions, les projets archivés et les variantes de configuration. Un premier lot couvre les principaux cas."),
+                "À partir de la liste des repositories, nous isolons les exceptions, les projets archivés et les variantes de configuration. Un premier lot couvre les principaux cas."),
                 ("Ce que je livre",
-                "Un script relançable, un aperçu des changements avant écriture et un bilan par dépôt. Les exceptions restent visibles pour les équipes responsables."),
+                "Un script relançable, un aperçu des changements avant écriture et un bilan par repository. Les exceptions restent visibles pour les équipes responsables."),
                 ("Comment éviter de tout modifier en une fois ?",
-                "Nous faisons relire un petit lot de modifications, vérifions les tests puis décidons du lot suivant. En cas d’échec, le rapport permet de cibler les dépôts à reprendre."),
+                "Nous faisons relire un petit lot de modifications, vérifions les tests puis décidons du lot suivant. En cas d’échec, le rapport permet de cibler les repositories à reprendre."),
             ],
             related: ("/fr/realisations/peaksys", "Voir le cas Peaksys"),
         },
@@ -318,7 +318,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/full-stack-developer",
             title: "Freelance full-stack developer in Bordeaux",
-            summary: "From React to the API and deployment, I build an end-to-end feature your users can try.",
+            summary: "An interface, a tested API and deployment instructions, ready for your team to take over.",
             sections: &[
                 ("Where we start",
                 "We agree on one user journey and its data requirements. On Drivn I worked across the React frontend, Python backend and operations."),
@@ -332,7 +332,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/fr/developpeur-fullstack",
             title: "Développeur full stack freelance à Bordeaux",
-            summary: "De React à l’API et au déploiement, je développe un parcours complet que vos utilisateurs peuvent essayer.",
+            summary: "Une interface, une API testée et la procédure de déploiement, prêtes à être reprises par votre équipe.",
             sections: &[
                 ("Point de départ",
                 "Nous sélectionnons le premier parcours à livrer et les données nécessaires. Sur Drivn, mon périmètre allait du frontend React au backend Python et à l’exploitation."),
@@ -367,7 +367,7 @@ pub static PAGES: &[[Page; 2]] = &[
             summary: "Plus de huit ans de développement entre applications métier, mise en production et amélioration des outils du quotidien des développeurs.",
             sections: &[
                 ("Depuis 2025 · Peaksys",
-                "Je travaille sur les outils des développeurs de toute la DSI. J’ai étendu Shepherd à 9 000 dépôts, puis je l’ai réécrit pour qu’il les traite en moins d’une heure. Mes autres sujets sont les plugins Backstage, Kubernetes, et la revue de code et la documentation assistées par IA."),
+                "Je travaille sur les outils des développeurs de toute la DSI. J’ai augmenté le scope de Shepherd à 9 000 repositories, puis je l’ai réécrit pour qu’il les traite en moins d’une heure. Mes autres sujets sont les plugins Backstage, Kubernetes, et la revue de code et la documentation assistées par IA."),
                 ("2024–2025 · HelloWork",
                 "J’ai surtout décrit l’infrastructure AWS avec CloudFormation. J’ai aussi développé des fonctionnalités TypeScript et Node.js, et participé à la création d’un outil IA d’entraînement aux entretiens."),
                 ("2020–2024 · Royal Canin via Galilée",
@@ -426,7 +426,7 @@ pub static PAGES: &[[Page; 2]] = &[
         Page {
             path: "/fr/guides/agents-de-code",
             title: "Comment introduire un agent de code dans une équipe ?",
-            summary: "Un premier pilote utile tient dans un dépôt, une tâche et une règle pour savoir quand arrêter.",
+            summary: "Un premier pilote utile tient dans un repository, une tâche et une règle pour savoir quand arrêter.",
             sections: &[
                 ("Choisir une tâche vérifiable",
                 "Par exemple, quand une option de configuration change, retrouver la documentation à corriger. Préparez quelques anciennes modifications avec leur correction attendue, dont une sans impact documentaire."),
@@ -461,7 +461,7 @@ pub static PAGES: &[[Page; 2]] = &[
                 ("Faire un test concret",
                 "Demandez à une personne qui ne connaît pas le service de trouver son propriétaire, sa documentation et son tableau de bord. Notez le nombre de liens ouverts et les informations contradictoires."),
                 ("Repérer la source du problème",
-                "Si chaque dépôt possède déjà ces données, mais sous des formats différents, un catalogue commun peut aider. Si personne ne sait qui maintient le service, commencez par attribuer cette responsabilité."),
+                "Si chaque repository possède déjà ces données, mais sous des formats différents, un catalogue commun peut aider. Si personne ne sait qui maintient le service, commencez par attribuer cette responsabilité."),
                 ("Fixer une limite au pilote",
                 "Intégrez une famille de services, puis refaites le test avec une nouvelle personne. Comparez aussi le temps nécessaire pour tenir les fiches à jour."),
             ],
@@ -485,15 +485,15 @@ pub static PAGES: &[[Page; 2]] = &[
         },
         Page {
             path: "/fr/guides/migration-multi-depots",
-            title: "Comment migrer des centaines de dépôts ?",
+            title: "Comment migrer des centaines de repositories ?",
             summary: "Le premier livrable d’une migration est un inventaire qui explique ce qui sera modifié et ce qui restera en attente.",
             sections: &[
                 ("Classer avant de transformer",
-                "Pour un changement de version de Node.js, cherchez les versions déclarées dans les fichiers du projet, les images de conteneur et les pipelines. Séparez les dépôts archivés et ceux dont les versions divergent."),
+                "Pour un changement de version de Node.js, cherchez les versions déclarées dans les fichiers du projet, les images de conteneur et les pipelines. Séparez les repositories archivés et ceux dont les versions divergent."),
                 ("Construire un lot représentatif",
-                "Choisissez un exemple de chaque configuration. Prévisualisez le changement, faites tourner les tests puis rejouez la transformation. Une deuxième exécution sur un dépôt déjà migré ne devrait produire aucune différence."),
+                "Choisissez un exemple de chaque configuration. Prévisualisez le changement, faites tourner les tests puis rejouez la transformation. Une deuxième exécution sur un repository déjà migré ne devrait produire aucune différence."),
                 ("Suivre les exceptions",
-                "Pour chaque dépôt, conservez la version initiale, le lien vers la modification, son état et un responsable. Arrêtez la vague si le même échec apparaît sur plusieurs projets et corrigez la transformation avant de reprendre."),
+                "Pour chaque repository, conservez la version initiale, le lien vers la modification, son état et un responsable. Arrêtez la vague si le même échec apparaît sur plusieurs projets et corrigez la transformation avant de reprendre."),
             ],
             related: ("/fr/realisations/peaksys", "Le cas Peaksys"),
         },

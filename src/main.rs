@@ -12,9 +12,9 @@ use tower_http::{compression::CompressionLayer, services::ServeDir};
 
 const SITE_URL: &str = "https://antoinelaborderie.com";
 // Content revision date, not the date of the request or build.
-const LAST_MODIFIED: &str = "2026-12-24";
+const LAST_MODIFIED: &str = "2026-12-31";
 // Bump when CSS, JavaScript or social images change, including same-day releases.
-const ASSET_VERSION: &str = "2026-12-24";
+const ASSET_VERSION: &str = "2026-12-31";
 const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
     ("x-content-type-options", "nosniff"),
     ("x-frame-options", "DENY"),
@@ -25,7 +25,7 @@ const PUBLIC_SECURITY_HEADERS: [(&str, &str); 5] = [
     ),
     (
         "content-security-policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.posthog.com; connect-src 'self' https://*.posthog.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.posthog.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.posthog.com; connect-src 'self' https://*.posthog.com; font-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
     ),
 ];
 
@@ -455,7 +455,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert!(en.contains("<html lang=\"en\""));
         assert!(en.contains("Freelance DevEx &#38; AI Engineer in Bordeaux | Antoine Laborderie"));
-        assert!(en.contains("Less repetitive"));
+        assert!(en.contains("Freelance developer for AI, applications and internal tools"));
         assert!(en.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/\""));
         assert!(en.contains("property=\"og:type\" content=\"profile\""));
         assert!(en.contains("name=\"twitter:card\" content=\"summary_large_image\""));
@@ -470,7 +470,7 @@ mod tests {
         assert!(
             fr.contains("Développeur freelance à Bordeaux · DevEx &#38; IA | Antoine Laborderie")
         );
-        assert!(fr.contains("Moins de tâches"));
+        assert!(fr.contains("Développeur freelance en IA, applications et outils internes"));
         assert!(fr.contains("rel=\"canonical\" href=\"https://antoinelaborderie.com/fr\""));
         assert!(fr.contains("property=\"og:locale\" content=\"fr_FR\""));
         assert!(fr.contains("href=\"/\""));
@@ -544,6 +544,7 @@ mod tests {
                     "configured without cookies",
                     "how far it was scrolled",
                     "kept for 13 months",
+                    "It loads only when you ask for it",
                 ],
             ),
             (
@@ -555,6 +556,7 @@ mod tests {
                     "configuré sans cookies",
                     "profondeur de défilement",
                     "conservées 13 mois",
+                    "Elle se charge seulement si vous la demandez",
                 ],
             ),
         ] {
@@ -750,7 +752,7 @@ mod tests {
             ("/static/styles.css", "public, max-age=86400"),
             ("/static/main.js", "public, max-age=86400"),
             (
-                "/static/overpass-v1.woff2",
+                "/static/schibsted-grotesk-v1.woff2",
                 "public, max-age=31536000, immutable",
             ),
             ("/missing", "no-store"),
@@ -803,6 +805,10 @@ mod tests {
             assert!(csp.contains("default-src 'self'"), "{path}: {csp}");
             assert!(csp.contains("frame-ancestors 'none'"), "{path}: {csp}");
             assert!(csp.contains("object-src 'none'"), "{path}: {csp}");
+            assert!(
+                csp.contains("frame-src https://www.youtube-nocookie.com;"),
+                "{path}: {csp}"
+            );
         }
 
         let response = app(Settings::default())
@@ -900,7 +906,7 @@ mod tests {
                     entry.contains(&format!("<loc>https://antoinelaborderie.com{path}</loc>"))
                 })
                 .unwrap();
-            assert!(entry.contains("<lastmod>2026-12-24</lastmod>"));
+            assert!(entry.contains("<lastmod>2026-12-31</lastmod>"));
             for (lang, target) in [("en", en), ("fr", fr), ("x-default", en)] {
                 assert!(entry.contains(&format!(
                     "hreflang=\"{lang}\" href=\"https://antoinelaborderie.com{target}\""
@@ -917,11 +923,11 @@ mod tests {
                 "Full-stack engineer · DevEx & AI · Agentic coding",
                 "Discuss your project",
                 [
-                    "Find out what slows developers down",
-                    "Bring agents into code review",
+                    "Find out what slows your releases down",
+                    "Bring agents into your code reviews",
                     "Add an AI feature to your product",
-                    "Bring your services into Backstage",
-                    "Roll out changes across repositories",
+                    "Set up a Backstage portal",
+                    "Migrate a large number of repositories",
                     "Ship a first version of your application",
                 ],
                 "/legal-notice",
@@ -929,14 +935,14 @@ mod tests {
             (
                 "/fr",
                 "Développeur Full Stack · DevEx & IA · Agentic coding",
-                "Discuter de votre projet",
+                "Parler de votre projet",
                 [
-                    "Identifiez ce qui ralentit vos développeurs",
-                    "Intégrez des agents à vos revues de code",
-                    "Ajoutez une fonctionnalité IA à votre produit",
-                    "Réunissez vos services dans Backstage",
-                    "Déployez une migration sur plusieurs dépôts",
-                    "Livrez une première version de votre application",
+                    "Trouver ce qui ralentit vos livraisons",
+                    "Introduire des agents dans vos revues de code",
+                    "Ajouter une fonctionnalité IA à votre produit",
+                    "Mettre en place un portail Backstage",
+                    "Migrer un grand nombre de repositories",
+                    "Livrer une première version d’application",
                 ],
                 "/fr/mentions-legales",
             ),
@@ -964,14 +970,13 @@ mod tests {
             assert!(body.contains(&format!("href=\"{profile}\"")));
             assert!(request(profile).await.2.contains("Cosmo Connected"));
             let hero = body
-                .split("<header class=\"threshold\"")
+                .split("<header class=\"hero\"")
                 .nth(1)
                 .unwrap()
                 .split("</header>")
                 .next()
                 .unwrap();
             assert!(hero.contains("href=\"#contact\""));
-            assert!(hero.contains("DevEx"));
             let primary = body
                 .split("class=\"final-primary\"")
                 .nth(1)
@@ -996,10 +1001,7 @@ mod tests {
                 .split("</section>")
                 .next()
                 .unwrap();
-            assert_eq!(
-                visible_services.matches("<article>").count(),
-                services.len()
-            );
+            assert_eq!(visible_services.matches("<li>").count(), services.len());
             for service in services {
                 assert!(
                     visible_services.contains(&format!("<h3>{service}</h3>")),

@@ -11,8 +11,8 @@
 {% if is_french %}<a href="/legal-notice" lang="en" hreflang="en">EN</a>{% else %}<a href="/fr/mentions-legales" lang="fr" hreflang="fr">FR</a>{% endif %}
 {% endblock %}
 {% block content %}
-<p class="scene-number">{% if is_french %}Informations légales{% else %}Legal information{% endif %}</p>
-<h1>{% if is_french %}Mentions légales{% else %}Legal notice{% endif %}</h1>
+<div class="page-head"><h1>{% if is_french %}Mentions légales{% else %}Legal notice{% endif %}</h1></div>
+<div class="page-body">
 <section aria-labelledby="publisher-title">
   <h2 id="publisher-title">{% if is_french %}Éditeur{% else %}Publisher{% endif %}</h2>
   <p>Antoine Laborderie, {% if is_french %}entrepreneur individuel (EI){% else %}sole trader (entrepreneur individuel, EI){% endif %}</p>
@@ -44,4 +44,9 @@
   <p>The site counts clicks on contact, email, Malt and booking links, and requests to prepare an email. These events never include form fields. The site does not verify whether an email was sent or a booking completed. Interaction autocapture, heatmaps and session recording are turned off.</p>
   {% endif %}
 </section>
+<section aria-labelledby="video-title">
+  <h2 id="video-title">{% if is_french %}Vidéo YouTube{% else %}YouTube video{% endif %}</h2>
+  <p>{% if is_french %}La page d’accueil peut afficher une vidéo hébergée par YouTube (Google), en mode de confidentialité avancée. Elle se charge seulement si vous la demandez, par un clic ou au clavier. YouTube reçoit alors votre adresse IP et les informations de votre navigateur.{% else %}The home page can show a video hosted by YouTube (Google), in privacy-enhanced mode. It loads only when you ask for it, with a click or from the keyboard. YouTube then receives your IP address and your browser details.{% endif %}</p>
+</section>
+</div>
 {% endblock %}

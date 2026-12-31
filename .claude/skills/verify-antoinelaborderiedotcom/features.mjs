@@ -105,7 +105,7 @@ const home = {
       async run(t) {
         await eachLocale(async (lang, locale) => {
           const page = await indexablePage(t, locale.home, lang, HOME_ALTERNATES[lang], HOME_ALTERNATES);
-          for (const id of ["projects", "services", "about", "skills", "experience", "faq", "guides", "contact"]) {
+          for (const id of ["projects", "peaksys", "hellowork", "royalcanin", "about", "services", "guides", "faq", "contact"]) {
             assert.equal(await page.locator(`#${id}`).count(), 1, `section #${id}`);
           }
           await t.shot(page, lang);
@@ -119,7 +119,7 @@ const home = {
           const page = await t.page();
           await page.open(locale.home);
           const nav = page.getByRole("navigation", { name: locale.nav });
-          for (const hash of ["#projects", "#services", "#about", "#guides", "#contact"]) {
+          for (const hash of ["#projects", "#services", "#guides", "#faq", "#contact"]) {
             await nav.locator(`a[href="${hash}"]`).click();
             const top = await t.until(async () => {
               const box = await page.locator(hash).boundingBox();
@@ -127,11 +127,12 @@ const home = {
             }, `${hash} to scroll to the top of the viewport`);
             t.note(`${lang}: nav link ${hash} -> section top at ${top.y}px`);
           }
-          await page.evaluate(() => window.scrollTo(0, 0));
-          await scrollSettled(t, page);
-          await page.locator("header .actions a.text-link").click();
-          await t.until(() => pathOf(page) === (lang === "en" ? "/work/peaksys" : "/fr/realisations/peaksys"), "the hero link to open the Peaksys case");
-          t.note(`${lang}: hero link opens the Peaksys case`);
+          for (const id of ["peaksys", "hellowork", "royalcanin"]) {
+            await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+            await page.locator(`.facts a[href="#${id}"]`).click();
+            await t.until(async () => Math.abs((await page.locator(`#${id}`).boundingBox()).y) < 60, `#${id} to fill the viewport`);
+          }
+          t.note(`${lang}: the hero links to the three missions`);
         });
       },
     },
@@ -141,12 +142,12 @@ const home = {
         await eachLocale(async (lang, locale) => {
           const page = await t.page();
           await page.open(locale.home);
-          const visible = await page.locator("#services article h3").allTextContents();
+          const visible = await page.locator("#services .row h3").allTextContents();
           const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
           const structured = data["@graph"].filter((item) => item["@type"] === "Service").map((item) => item.name);
-          assert.equal(visible.length, 6, "six service cards");
-          assert.equal(await page.locator('#services article a.text-link[href^="/"]').count(), 6, "each card links to its own page");
-          assert.deepEqual([...structured].sort(), [...visible].sort(), "JSON-LD services match the visible cards");
+          assert.equal(visible.length, 6, "six services");
+          assert.equal(await page.locator('#services a.row[href^="/"]').count(), 6, "each service links to its own page");
+          assert.deepEqual([...structured].sort(), [...visible].sort(), "JSON-LD services match the visible ones");
           t.note(`${lang}: ${visible.join(" | ")}`);
         });
       },
@@ -193,14 +194,15 @@ const home = {
         await page.open("/");
         const state = await page.evaluate(() => ({
           classes: document.documentElement.className,
-          hidden: [...document.querySelectorAll("#services article, .work-scene, #faq details, #guides a, #contact a")].filter((element) => getComputedStyle(element).opacity !== "1" || getComputedStyle(element).visibility !== "visible").length,
+          hidden: [...document.querySelectorAll("#services .row, .portal-list li, .lines li, .flow li, #faq details, #guides a, #contact a")].filter((element) => getComputedStyle(element).opacity !== "1" || getComputedStyle(element).visibility !== "visible").length,
           formShown: document.querySelector("form#brief").getBoundingClientRect().height > 0,
         }));
         assert.equal(state.classes, "studio-no-js");
         assert.equal(state.formShown, false, "the enquiry form waits for JavaScript");
         assert.equal(state.hidden, 0, "no content waits for JavaScript to appear");
-        await page.locator("#scene-peaksys summary").click();
-        assert.equal(await page.locator("#scene-peaksys details").getAttribute("open"), "");
+        assert.equal(await page.locator(".portal-list li").count(), 16, "the portal elements are a list");
+        await page.locator("#faq summary").first().click();
+        assert.equal(await page.locator("#faq details").first().getAttribute("open"), "");
         await t.shot(page, "no-js");
       },
     },
@@ -229,134 +231,70 @@ const interactions = {
   id: "interactions",
   checks: [
     {
-      id: "selected-work-index",
-      async run(t) {
-        await eachLocale(async (lang, locale) => {
-          const current = (page) => page.locator("[data-stage-link][aria-current]").evaluateAll((links) => links.map((link) => link.dataset.stageLink));
-          for (const stage of ["peaksys", "hellowork", "royalcanin"]) {
-            const page = await t.page();
-            await page.open(locale.home);
-            const elsewhere = stage === "peaksys" ? "royalcanin" : "peaksys";
-            await page.evaluate((id) => document.querySelector(`#scene-${id}`).scrollIntoView({ block: "start", behavior: "instant" }), elsewhere);
-            await t.until(async () => (await current(page)).join() === elsewhere, `the ${elsewhere} link to be current before the click`);
-            await scrollSettled(t, page);
-            const link = page.locator(`a[data-stage-link="${stage}"]`);
-            assert.ok(await link.locator("svg use").isVisible(), `${stage} has a mission icon`);
-            assert.ok((await link.locator("small").innerText()).trim(), `${stage} has a mission summary`);
-            await link.click();
-            await t.until(async () => (await current(page)).join() === stage, `the ${stage} link to be the only current one`);
-            await scrollSettled(t, page);
-            assert.ok(Math.abs((await page.locator(`#scene-${stage}`).boundingBox()).y) < 400, `#scene-${stage} is at the top of the viewport`);
-            assert.equal(await page.locator("body").getAttribute("data-active-scene"), "work");
-          }
-          t.note(`${lang}: each mission has an icon and summary, scrolls to its project and becomes the only current link`);
-        });
-      },
-    },
-    {
-      id: "service-list",
+      id: "portal-graph",
       async run(t) {
         await eachLocale(async (lang, locale) => {
           const page = await t.page();
           await page.open(locale.home);
-          const cards = page.locator("#services article");
-          assert.equal(await cards.count(), 6);
-          for (const card of await cards.all()) {
-            assert.ok(await card.locator("h3").isVisible() && await card.locator("p").isVisible(), "each offer is readable without a control");
-          }
-          await page.locator("#services").scrollIntoViewIfNeeded();
+          await page.locator(".graph").scrollIntoViewIfNeeded();
+          assert.equal(await page.locator(".node").count(), 16);
+          assert.equal(await page.locator(".card h3").innerText(), "Shepherd");
+          await t.until(async () => /^2.?%$/.test(await page.locator('[data-hours="48"] [data-progress]').innerText()), "the old run to be at 2 % when the new one ends");
           await t.shot(page, lang);
-          const target = await cards.nth(4).locator("a.text-link").getAttribute("href");
-          await cards.nth(4).click();
-          await t.until(() => pathOf(page) === target, "the offer page after a click on the card");
-          t.note(`${lang}: six offers readable at once, a click on the card opens ${target}`);
+          await page.locator(".node.main", { hasText: "Backstage" }).click();
+          assert.equal(await page.locator(".card h3").innerText(), "Backstage");
+          const linked = page.locator(".linked button").first();
+          const name = await linked.innerText();
+          await linked.click();
+          assert.equal(await page.locator(".card h3").innerText(), name);
+          assert.equal(await page.locator('.node[aria-pressed="true"]').innerText(), name);
+          t.note(`${lang}: Shepherd, then Backstage, then ${name} in the card`);
         });
       },
     },
     {
-      id: "scroll-follows-reading",
-      async run(t) {
-        await eachLocale(async (lang, locale) => {
-          const page = await t.page();
-          await page.open(locale.home);
-          await page.mouse.move(640, 400);
-          const trail = [];
-          const record = async () => {
-            const scene = await page.locator("body").getAttribute("data-active-scene");
-            const stage = scene === "work" ? `work:${await page.locator("[data-stage-link][aria-current]").getAttribute("data-stage-link")}` : scene;
-            if (trail.at(-1) !== stage) trail.push(stage);
-          };
-          const height = await page.evaluate(() => document.body.scrollHeight);
-          for (let y = 0; y < height; y += 200) {
-            await page.mouse.wheel(0, 200);
-            await page.waitForTimeout(60);
-            await record();
-          }
-          await scrollSettled(t, page);
-          await record();
-          assert.deepEqual(trail, ["signal", "work:peaksys", "work:hellowork", "work:royalcanin", "signal", "flow", "faq", "guides", "contact"]);
-          t.note(`${lang}: wheel to the bottom -> ${trail.join(" > ")}`);
-          await t.shot(page, `${lang}-bottom`);
-        });
-      },
-    },
-    {
-      id: "work-details",
-      async run(t) {
-        const page = await t.page();
-        await page.open("/");
-        const details = page.locator("#scene-peaksys details");
-        await details.locator("summary").click();
-        await details.locator(".evidence-grid").waitFor({ state: "visible" });
-        await t.shot(page, "open");
-        await details.locator("summary").click();
-        await details.locator(".evidence-grid").waitFor({ state: "hidden" });
-      },
-    },
-    {
-      id: "workflow-animation",
+      id: "interview",
       async run(t) {
         const page = await t.page({ reducedMotion: "no-preference" });
         await page.open("/");
-        const button = page.locator(".playback");
-        const counts = () => page.locator(".flow b").allInnerTexts();
-        const restart = () => page.locator(".automation canvas").click({ position: { x: 5, y: 5 } });
-        const waitFor = (state) => t.until(async () => {
-          const before = await counts();
-          await page.waitForTimeout(300);
-          return (String(await counts()) !== String(before)) === (state === "running");
-        }, `the workflow to be ${state}`);
-        await restart();
-        await waitFor("running");
-        assert.equal(await button.getAttribute("aria-pressed"), "false");
-        await t.shot(page, "running");
-        await button.click();
-        await waitFor("paused");
-        assert.equal(await button.getAttribute("aria-pressed"), "true");
-        await button.click();
-        await waitFor("running");
-        await page.evaluate(() => document.querySelector("#scene-peaksys").scrollIntoView({ behavior: "instant" }));
-        await waitFor("paused");
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-        await waitFor("running");
-        await page.emulateMedia({ reducedMotion: "reduce" });
-        await button.waitFor({ state: "hidden" });
-        assert.equal(await page.evaluate(() => document.getAnimations().filter((animation) => animation instanceof CSSAnimation).length), 0, "no CSS animation runs under reduced motion");
-        await waitFor("paused");
-        const still = (await counts()).map((count) => Number(count.replace(/\D/g, "")));
-        assert.ok(still.every((count) => count > 0), "the still image shows a change in every step");
-        assert.ok(still.reduce((sum, count) => sum + count, 0) <= 9000);
-        t.note(`play, pause, pause when off screen, and a still image under reduced motion with ${still.join(" / ")} repositories in the four steps`);
+        assert.equal(await page.locator(".lines li").count(), 0, "the interview waits for the visitor");
+        await page.locator(".talk").scrollIntoViewIfNeeded();
+        await t.until(async () => (await page.locator(".lines li").count()) === 7, "the seven lines to be said", 45000);
+        await t.shot(page, "end");
+        const still = await t.page({ reducedMotion: "reduce" });
+        await still.open("/fr");
+        assert.equal(await still.locator(".lines li").count(), 7, "reduced motion shows the whole interview");
       },
     },
     {
-      id: "no-pointer-light",
+      id: "pack-steps",
+      async run(t) {
+        await eachLocale(async (lang, locale) => {
+          const page = await t.page({ reducedMotion: "no-preference" });
+          await page.open(locale.home);
+          await page.locator(".pack").scrollIntoViewIfNeeded();
+          await t.until(async () => (await page.locator(".flow li:last-child [aria-current]").count()) === 1, "the bag to reach printing", 20000);
+          await t.shot(page, lang);
+          const before = await page.locator("#name .pack-name").textContent();
+          await page.locator(".regions button").last().click();
+          const after = await page.locator("#name .pack-name").textContent();
+          assert.notEqual(after, before);
+          t.note(`${lang}: the bag goes through six steps, then reads ${after} instead of ${before}`);
+        });
+      },
+    },
+    {
+      id: "over-9000-video",
       async run(t) {
         const page = await t.page();
-        await page.open("/");
-        await page.mouse.move(321, 234);
-        assert.equal(await page.locator(".pointer-light").count(), 0);
-        assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--pointer-x")), "");
+        await page.open("/fr");
+        const frames = () => page.frames().filter((frame) => frame.url().includes("youtube"));
+        assert.equal(frames().length, 0, "YouTube is not contacted before the click");
+        await page.locator(".results .over").click();
+        await t.until(() => frames().some((frame) => frame.url().startsWith("https://www.youtube-nocookie.com/embed/")), "the video from youtube-nocookie.com", 20000);
+        await page.keyboard.press("Escape");
+        await t.until(async () => (await page.locator(".video").count()) === 0, "the video to close");
+        t.note("the link opens the video from youtube-nocookie.com, Escape closes it");
       },
     },
     {
@@ -422,7 +360,7 @@ const detailPages = {
             const article = html.slice(html.indexOf('<article class="detail">'), html.indexOf("</article>"));
             const sections = (article.match(/<section>/g) ?? []).length;
             assert.equal(sections, page.sections ?? 3, `${route} sections`);
-            assert.equal(tag(article, /<a class="scene-number" href="(.*?)"/), LOCALES[lang].home, `${route} back link`);
+            assert.equal(tag(article, /<a class="back text-link" href="(.*?)"/), LOCALES[lang].home, `${route} back link`);
             assert.equal(tag(article, /<a class="button-primary" href="(.*?)"/), `${LOCALES[lang].home}#contact`, `${route} contact link`);
             const related = decode(tag(article, /<a class="text-link" href="(.*?)"/));
             assert.equal(related, page.related[index], `${route} related link`);
@@ -448,8 +386,8 @@ const detailPages = {
       async run(t) {
         const page = await t.page();
         await page.open("/");
-        await page.locator('#services a.text-link[href="/devex-audit"]').click();
-        await t.until(() => pathOf(page) === "/devex-audit", "the audit page from the service card");
+        await page.locator('#services a.row[href="/devex-audit"]').click();
+        await t.until(() => pathOf(page) === "/devex-audit", "the audit page from the services list");
         assert.equal(await page.locator("h1").count(), 1);
         await t.shot(page, "audit-en");
         await page.getByRole("navigation", { name: LOCALES.en.nav }).getByRole("link", { name: "FR", exact: true }).click();
@@ -861,7 +799,7 @@ const analytics = {
         await sdkLoaded(t, page);
         await t.until(() => page.seen.events.includes("$pageview"), "a $pageview event", 20000);
         const named = () => page.seen.events.filter((event) => event !== "$pageview");
-        await page.locator(".threshold .button-primary").click();
+        await page.locator(".hero .button-primary").click();
         await t.until(() => named().includes("contact_opened"), "contact_opened", 20000);
         await page.fill("[name=project]", "A secret project name");
         await page.context().newCDPSession(page).then((cdp) => cdp.send("Page.enable"));

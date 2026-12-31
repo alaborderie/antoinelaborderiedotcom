@@ -56,22 +56,12 @@
       "isPartOf": {
         "@id": "https://antoinelaborderie.com/#website"
       },
-      "dateModified": "2026-12-22"
+      "dateModified": "2026-12-31"
     },
     {
       "@type": "Service",
-      "name": "Identifiez ce qui ralentit vos développeurs",
-      "description": "Repérez les étapes qui bloquent vos livraisons. Je vous remets un diagnostic et une feuille de route par ordre de priorité.",
-      "url": "https://antoinelaborderie.com/fr/audit-devex",
-      "provider": {
-        "@id": "https://antoinelaborderie.com/#person"
-      },
-      "areaServed": "FR"
-    },
-    {
-      "@type": "Service",
-      "name": "Intégrez des agents à vos revues de code",
-      "description": "Confiez à un agent une première passe de revue ou la mise à jour des docs. Je configure les règles et forme votre équipe.",
+      "name": "Introduire des agents dans vos revues de code",
+      "description": "Des règles versionnées, un agent configuré pour votre repository et une demi-journée de formation.",
       "url": "https://antoinelaborderie.com/fr/agentic-coding",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
@@ -80,8 +70,8 @@
     },
     {
       "@type": "Service",
-      "name": "Ajoutez une fonctionnalité IA à votre produit",
-      "description": "Testez un usage précis avec vos utilisateurs. Je livre une première version intégrée à votre application.",
+      "name": "Ajouter une fonctionnalité IA à votre produit",
+      "description": "Une fonctionnalité intégrée à votre interface, un jeu de tests et un fallback quand le modèle échoue.",
       "url": "https://antoinelaborderie.com/fr/integration-ia",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
@@ -90,9 +80,9 @@
     },
     {
       "@type": "Service",
-      "name": "Réunissez vos services dans Backstage",
-      "description": "Donnez aux équipes un endroit pour trouver le responsable d’un service, sa documentation et ses outils.",
-      "url": "https://antoinelaborderie.com/fr/backstage",
+      "name": "Livrer une première version d’application",
+      "description": "Une interface, une API testée et la procédure de déploiement, prêtes à être reprises par votre équipe.",
+      "url": "https://antoinelaborderie.com/fr/developpeur-fullstack",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
       },
@@ -100,8 +90,18 @@
     },
     {
       "@type": "Service",
-      "name": "Déployez une migration sur plusieurs dépôts",
-      "description": "Appliquez un changement commun par lots. Je prépare la transformation, les contrôles et la procédure de reprise.",
+      "name": "Trouver ce qui ralentit vos livraisons",
+      "description": "Une carte des étapes entre le commit et la production, et des actions classées par effort et impact.",
+      "url": "https://antoinelaborderie.com/fr/audit-devex",
+      "provider": {
+        "@id": "https://antoinelaborderie.com/#person"
+      },
+      "areaServed": "FR"
+    },
+    {
+      "@type": "Service",
+      "name": "Migrer un grand nombre de repositories",
+      "description": "Un script réutilisable, un dry run avant chaque modification et un bilan par repository.",
       "url": "https://antoinelaborderie.com/fr/automatisation",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
@@ -110,9 +110,9 @@
     },
     {
       "@type": "Service",
-      "name": "Livrez une première version de votre application",
-      "description": "De React à l’API et au déploiement, je développe un parcours complet que vos utilisateurs peuvent essayer.",
-      "url": "https://antoinelaborderie.com/fr/developpeur-fullstack",
+      "name": "Mettre en place un portail Backstage",
+      "description": "Un catalogue relié à vos sources, les droits d’accès et un modèle de création de service.",
+      "url": "https://antoinelaborderie.com/fr/backstage",
       "provider": {
         "@id": "https://antoinelaborderie.com/#person"
       },

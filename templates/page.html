@@ -6,8 +6,8 @@
     <title>{% block title %}{% endblock %} | Antoine Laborderie</title>
     <link rel="icon" href="/favicon.ico" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
-    <meta name="theme-color" content="#ffffff" />
-    <link rel="preload" href="/static/overpass-v1.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#ffd21f" />
+    <link rel="preload" href="/static/schibsted-grotesk-v1.woff2" as="font" type="font/woff2" crossorigin />
     <style>{{ styles|safe }}</style>
     {% block metadata %}{% endblock %}
   </head>
@@ -17,24 +17,27 @@
       <a class="brand" href="{% if is_french %}/fr{% else %}/{% endif %}">Antoine Laborderie</a>
       <div class="concept-nav-links">
         {% if is_french %}
-        <a href="/fr#projects">Expériences</a>
-        <a href="/fr#services">Offres</a>
-        <a href="/fr#about">À propos</a>
+        <a href="/fr#projects">Missions</a>
+        <a href="/fr#services">Prestations</a>
         <a href="/fr#guides">Guides</a>
+        <a href="/fr#faq">Questions</a>
         {% else %}
-        <a href="/#projects">Experience</a>
+        <a href="/#projects">Work</a>
         <a href="/#services">Services</a>
-        <a href="/#about">About</a>
         <a href="/#guides">Guides</a>
+        <a href="/#faq">Questions</a>
         {% endif %}
       </div>
-      <div class="concept-nav-actions">{% block language_switch %}{% endblock %}</div>
+      <div class="concept-nav-actions">
+        <a class="nav-cta" href="{% if is_french %}/fr{% else %}/{% endif %}#contact">Contact</a>
+        {% block language_switch %}{% endblock %}
+      </div>
     </nav>
     <main id="main" class="info-page">
       {% block content %}{% endblock %}
     </main>
     <footer class="concept-footer">
-      <span>Antoine Laborderie · 2026</span>
+      <span>Antoine Laborderie</span>
       <div>
         {% if is_french %}
         <a href="/fr">Accueil</a><a href="/fr/mentions-legales">Mentions légales</a>

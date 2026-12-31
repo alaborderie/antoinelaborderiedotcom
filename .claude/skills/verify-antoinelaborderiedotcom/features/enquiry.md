@@ -11,7 +11,7 @@ At the end of each home page a visitor describes a project in a short form (proj
 ## How to get to it (user POV)
 
 - Choose `Contact` in the navigation or `Discuss my project` in the hero. Both lead to `#contact`.
-- Fill `Project`, optionally the budget, the deadline and a time, then choose `Prepare email ↗` (`Préparer mon e-mail ↗`).
+- Fill `Project`, optionally the budget, the deadline and a time, then choose `Prepare email` (`Préparer mon e-mail`).
 
 ## Driving it with verify.mjs
 

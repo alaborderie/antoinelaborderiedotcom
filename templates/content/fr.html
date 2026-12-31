@@ -1,284 +1,181 @@
 <a class="skip-link" href="#main">Aller au contenu</a>
-<nav class="concept-nav" aria-label="Navigation principale">
-  <a class="brand" href="#top"><img src="/static/avatar.webp" alt="" width="40" height="40" />Antoine Laborderie</a>
-  <div class="concept-nav-links">
-    <a href="#projects">Expériences</a>
-    <a href="#services">Offres</a>
-    <a href="#about">À propos</a>
-    <a href="#guides">Guides</a>
-  </div>
-  <div class="concept-nav-actions">
-    <a href="/" lang="en" hreflang="en">EN</a>
-    <a class="nav-cta" href="#contact">Contact</a>
-  </div>
-</nav>
-<header class="threshold" data-scene="signal">
-  <div>
-    <h1>
-      <span class="scene-number">Développeur freelance · Bordeaux · DevEx &amp; IA</span>
-      Moins de tâches <br />répétitives. <br /><em>Plus de temps <br />pour coder.</em>
-    </h1>
-    <p class="intro">J’aide vos développeurs à automatiser les revues de code, la documentation et les mises à jour de vos dépôts.</p>
-    <div class="actions">
-      <a class="button-primary" href="#contact">Parler de mon projet</a>
-      <a class="text-link" href="/fr/realisations/peaksys">Voir le cas Peaksys →</a>
+<header class="hero">
+  <nav class="concept-nav" aria-label="Navigation principale">
+    <a class="brand" href="#top">Antoine Laborderie</a>
+    <div class="concept-nav-links">
+      <a href="#projects">Missions</a>
+      <a href="#services">Prestations</a>
+      <a href="#guides">Guides</a>
+      <a href="#faq">Questions</a>
     </div>
+    <div class="concept-nav-actions">
+      <a class="nav-cta" href="#contact">Contact</a>
+      <a href="/" lang="en" hreflang="en">EN</a>
+    </div>
+  </nav>
+  <div class="hero-top">
+    <div class="lead">
+      <h1>Développeur freelance en IA, applications et outils internes</h1>
+      <a class="button-primary" href="#contact">Proposer un appel de 20 minutes</a>
+    </div>
+    {% include "content/portrait.html" %}
   </div>
-  <div class="featured">
-    {% include "automation.html" %}
-    <p>Un carré par dépôt : 9 000, comme chez Peaksys. Cliquez dans le champ pour lancer une mise à jour. <a class="text-link" href="#scene-peaksys">Voir le cas ↓</a></p>
-  </div>
+  <dl class="facts">
+    <div><dt>Expérience</dt><dd>Plus de huit ans</dd></div>
+    <div><dt>Missions</dt><dd><a href="#peaksys">Peaksys</a>, <a href="#hellowork">HelloWork</a>, <a href="#royalcanin">Royal Canin</a></dd></div>
+    <div><dt>Lieu</dt><dd>Bordeaux et à distance</dd></div>
+    <div><dt>Format</dt><dd>Au forfait, en français ou en anglais</dd></div>
+  </dl>
 </header>
 <main id="main">
-  <section
-    id="projects"
-    class="project-stage concept-section"
-    data-scene="work"
-  >
-    <h2 id="experience-title">Expériences</h2>
-    <div class="stage-layout">
-      <nav class="stage-index" aria-labelledby="experience-title">
-        <a href="#scene-peaksys" data-stage-link="peaksys" class="is-active" aria-current="location">
-          <svg class="icon" aria-hidden="true"><use href="#layers"/></svg>
-          <span>Peaksys<small>Outils de développement</small></span>
-        </a>
-        <a href="#scene-hellowork" data-stage-link="hellowork">
-          <svg class="icon" aria-hidden="true"><use href="#deploy"/></svg>
-          <span>HelloWork<small>Infrastructure AWS et IA</small></span>
-        </a>
-        <a href="#scene-royalcanin" data-stage-link="royalcanin">
-          <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
-          <span>Royal Canin<small>Applications métier</small></span>
-        </a>
-      </nav>
-      <div class="stage-scenes">
-        <article
-          id="scene-peaksys"
-          class="work-scene scene-lime"
-          data-stage="peaksys"
-        >
-          <div class="work-heading">
-            <p>Peaksys · Cdiscount · Depuis&nbsp;2025</p>
-            <h2><span class="stat">9 000</span> dépôts traités chaque nuit, en moins d’une heure</h2>
-          </div>
-          <p class="work-intro">Seul sur le produit, j’ai étendu puis réécrit Shepherd, l’outil qui analyse et met à jour tous les dépôts de Peaksys. Il va environ 50 fois plus vite.</p>
-          <dl class="speed">
-            <div><dt>Avant la réécriture</dt><dd>Presque 2 jours</dd></div>
-            <div><dt>Maintenant</dt><dd>Moins d’1 heure</dd></div>
-          </dl>
-          <a class="text-link" href="/fr/realisations/peaksys">Lire le cas →</a>
-          <details>
-            <summary>
-              Explorer le système <span aria-hidden="true">+</span>
-            </summary>
-            <div class="evidence-grid">
-              <div>
-                <h3>Plateforme développeur</h3>
-                <p>
-                  Plugins frontend et backend Backstage, catalogue de services,
-                  scaffolding, RBAC et analytics d’usage.
-                </p>
-                <small>TypeScript · Node.js · React · PostgreSQL</small>
-              </div>
-              <div>
-                <h3>Plateforme de livraison</h3>
-                <p>
-                  Kubernetes sur site, multi-cluster et multi-datacenter,
-                  orchestration et microservices de gestion de licences d’outils
-                  développeurs.
-                </p>
-                <small
-                  >Kubernetes · Helm · Docker · Harbor · Azure DevOps · SemVer ·
-                  Argo Workflows · Kafka</small
-                >
-              </div>
-              <div>
-                <h3>IA & opérations</h3>
-                <p>
-                  Processeurs IA, documentation et revues de pull requests automatisées,
-                  standards IA partagés (agents, skills, rules) et intégrations MCP,
-                  soutenus par l’observabilité et les pratiques d’ingénierie.
-                </p>
-                <small
-                  >Agentic coding · Copilot · Cursor · TDD · Playwright ·
-                  Prometheus · Thanos · OpenSearch</small
-                >
-              </div>
-            </div>
-          </details>
-        </article>
-        <article
-          id="scene-hellowork"
-          class="work-scene scene-cyan"
-          data-stage="hellowork"
-        >
-          <div class="work-heading">
-            <p>HelloWork · 2024–2025</p>
-            <h2>Infrastructure AWS et IA dans le produit</h2>
-          </div>
-          <p class="work-intro">J’ai surtout décrit l’infrastructure AWS en code, avec CloudFormation. J’ai aussi participé à la création d’un outil IA pour s’entraîner aux entretiens d’embauche.</p>
-          <a class="text-link" href="/fr/realisations/hellowork">Lire le cas →</a>
-          <details>
-            <summary>
-              Voir les pratiques et la stack <span aria-hidden="true">+</span>
-            </summary>
-            <div class="evidence-grid compact">
-              <div>
-                <h3>Livraison</h3>
-                <p>
-                  Infrastructure AWS, CloudFormation, fonctionnalité IA et
-                  pipelines CI/CD.
-                </p>
-                <small>Node.js · TypeScript · AWS · CloudFormation</small>
-              </div>
-            </div>
-          </details>
-        </article>
-        <article
-          id="scene-royalcanin"
-          class="work-scene scene-orange"
-          data-stage="royalcanin"
-        >
-          <div class="work-heading">
-            <p>Royal Canin · via Galilée · 2020–2024</p>
-            <h2>Tester les parcours métier à l’international</h2>
-          </div>
-          <p class="work-intro">Pour Royal Canin, j’ai travaillé sur des applications métier React utilisées à l’international, avec des tests de bout en bout pour vérifier les parcours clés.</p>
-          <details>
-            <summary>
-              Voir les pratiques et la stack <span aria-hidden="true">+</span>
-            </summary>
-            <div class="evidence-grid compact">
-              <div>
-                <h3>Livraison produit</h3>
-                <p>
-                  Applications internationales, services de données AWS et
-                  pratiques de qualité end-to-end.
-                </p>
-                <small
-                  >React · AWS · DynamoDB · Domain-Driven Design · Tests
-                  E2E</small
-                >
-              </div>
-            </div>
-          </details>
-        </article>
+  <div id="projects">
+    <section class="mission" id="peaksys">
+      <div class="mission-head">
+        <div class="mission-text">
+          <h2>Peaksys</h2>
+          <p>Depuis 2025, je construis les outils internes des développeurs de Cdiscount : portail Backstage, revue de code par IA et mise à jour en masse des repositories de code.</p>
+          <a class="text-link" href="/fr/realisations/peaksys">Lire le cas Peaksys</a>
+        </div>
+        <dl class="results">
+          <div><dt>Mise à jour de tous les repositories</dt><dd>De presque 2 jours à moins d’une heure</dd></div>
+          <div><dt>Repositories maintenus</dt><dd>De 1 700 à <a class="over" href="https://www.youtube.com/watch?v=SiMHTK15Pik">plus de 9 000</a></dd></div>
+        </dl>
       </div>
-    </div>
-  </section>
-  <section id="services" class="services concept-section" aria-labelledby="services-title" data-scene="signal">
-    <div class="services-heading">
-      <h2 id="services-title">Offres au forfait</h2>
-      <p>Un périmètre défini, des livrables concrets.<br />Quelques mois au maximum, sur devis.</p>
-    </div>
-    <div class="service-cards">
-      <article>
-        <svg class="icon" aria-hidden="true"><use href="#audit"/></svg>
-        <h3>Identifiez ce qui ralentit vos développeurs</h3>
-        <p>Repérez les étapes qui bloquent vos livraisons. Je vous remets un diagnostic et une feuille de route par ordre de priorité.</p>
-        <a class="text-link" href="/fr/audit-devex" aria-label="Détails · Identifiez ce qui ralentit vos développeurs">Détails →</a>
-      </article>
-      <article>
-        <svg class="icon" aria-hidden="true"><use href="#review"/></svg>
-        <h3>Intégrez des agents à vos revues de code</h3>
-        <p>Confiez à un agent une première passe de revue ou la mise à jour des docs. Je configure les règles et forme votre équipe.</p>
-        <a class="text-link" href="/fr/agentic-coding" aria-label="Détails · Intégrez des agents à vos revues de code">Détails →</a>
-      </article>
-      <article>
-        <svg class="icon" aria-hidden="true"><use href="#spark"/></svg>
-        <h3>Ajoutez une fonctionnalité IA à votre produit</h3>
-        <p>Testez un usage précis avec vos utilisateurs. Je livre une première version intégrée à votre application.</p>
-        <a class="text-link" href="/fr/integration-ia" aria-label="Détails · Ajoutez une fonctionnalité IA à votre produit">Détails →</a>
-      </article>
-      <article>
-        <svg class="icon" aria-hidden="true"><use href="#catalog"/></svg>
-        <h3>Réunissez vos services dans Backstage</h3>
-        <p>Donnez aux équipes un endroit pour trouver le responsable d’un service, sa documentation et ses outils.</p>
-        <a class="text-link" href="/fr/backstage" aria-label="Détails · Réunissez vos services dans Backstage">Détails →</a>
-      </article>
-      <article>
-        <svg class="icon" aria-hidden="true"><use href="#migrate"/></svg>
-        <h3>Déployez une migration sur plusieurs dépôts</h3>
-        <p>Appliquez un changement commun par lots. Je prépare la transformation, les contrôles et la procédure de reprise.</p>
-        <a class="text-link" href="/fr/automatisation" aria-label="Détails · Déployez une migration sur plusieurs dépôts">Détails →</a>
-      </article>
-      <article>
-        <svg class="icon" aria-hidden="true"><use href="#app"/></svg>
-        <h3>Livrez une première version de votre application</h3>
-        <p>De React à l’API et au déploiement, je développe un parcours complet que vos utilisateurs peuvent essayer.</p>
-        <a class="text-link" href="/fr/developpeur-fullstack" aria-label="Détails · Livrez une première version de votre application">Détails →</a>
-      </article>
-    </div>
-    <div class="method">
-      <h3>Comment se déroule une mission ?</h3>
+      <ul class="portal-list">
+        <li data-id="backstage" data-main data-to="delivery shepherd"><h3>Backstage</h3><p>Le portail où les développeurs retrouvent les services, leurs responsables et leur documentation. J’en développe les plugins, front et back.</p></li>
+        <li data-id="shepherd" data-main data-to="delivery"><h3>Shepherd</h3><p>Chaque nuit, il analyse tous les repositories et les met à jour. J’ai augmenté son scope, puis je l’ai réécrit.</p></li>
+        <li data-id="review" data-main><h3>Revue par IA</h3><p>Un agent fait une première review des pull requests. Il aide aussi à tenir la documentation à jour.</p></li>
+        <li data-id="delivery" data-main><h3>Livraison</h3><p>Les services tournent sur Kubernetes, sur plusieurs clusters et plusieurs datacenters.</p></li>
+        <li data-id="catalog" data-to="backstage repositories"><h3>Catalogue</h3><p>La liste des services, avec leurs liens et leurs responsables.</p></li>
+        <li data-id="templates" data-to="backstage repositories"><h3>Templates</h3><p>Un service créé depuis un template suit déjà les conventions de l’équipe.</p></li>
+        <li data-id="plugins" data-to="backstage"><h3>Plugins</h3><p>Chaque plugin ajoute un outil interne au portail, avec des statistiques d’usage.</p></li>
+        <li data-id="access" data-to="backstage"><h3>Droits d’accès</h3><p>Chacun voit et modifie ce que son rôle permet.</p></li>
+        <li data-id="repositories" data-to="shepherd review"><h3>Repositories</h3><p>À mon arrivée, Shepherd en couvrait 1 700. Il en maintient maintenant <a class="over" href="https://www.youtube.com/watch?v=SiMHTK15Pik">plus de 9 000</a>.</p></li>
+        <li data-id="azure" data-to="shepherd"><h3>Azure DevOps</h3><p>Shepherd lit et modifie les repositories hébergés sur Azure DevOps.</p></li>
+        <li data-id="github" data-to="shepherd"><h3>GitHub</h3><p>Shepherd lit et modifie aussi les repositories hébergés sur GitHub.</p></li>
+        <li data-id="rules" data-to="review"><h3>Règles partagées</h3><p>Des agents, des skills et des règles communes à plusieurs équipes.</p></li>
+        <li data-id="mcp" data-to="review"><h3>MCP</h3><p>Le protocole qui relie les agents aux outils internes.</p></li>
+        <li data-id="docs" data-to="review backstage"><h3>Documentation</h3><p>Elle est mise à jour avec le code, puis consultée depuis le portail.</p></li>
+        <li data-id="monitoring" data-to="delivery"><h3>Monitoring</h3><p>Prometheus, Thanos et OpenSearch.</p></li>
+        <li data-id="licences" data-to="delivery"><h3>Licences d’outils</h3><p>Des microservices gèrent les licences des outils de développement.</p></li>
+      </ul>
+      <template id="race">
+        <div class="lane" data-hours="48"><div><strong>Avant la réécriture</strong><span data-progress></span></div><canvas aria-hidden="true"></canvas></div>
+        <div class="lane" data-hours="1"><div><strong>Maintenant</strong><span data-progress></span></div><canvas aria-hidden="true"></canvas></div>
+        <small>Un point vaut 9 repositories. Le rapport de vitesse est réel.</small>
+      </template>
+    </section>
+    <section class="mission" id="hellowork">
+      <canvas class="voices" aria-hidden="true"></canvas>
+      <div class="mission-text">
+        <h2>HelloWork</h2>
+        <p>D’octobre 2024 à octobre 2025, j’ai surtout travaillé sur l’infrastructure AWS et la CI/CD. J’ai aussi participé à un outil qui entraîne les candidats aux entretiens d’embauche.</p>
+        <dl class="results">
+          <div><dt>Produit</dt><dd>Une IA qui joue le recruteur</dd></div>
+          <div><dt>Infrastructure</dt><dd>AWS, refait en infra as code</dd></div>
+        </dl>
+        <a class="text-link" href="/fr/realisations/hellowork">Lire le cas HelloWork</a>
+      </div>
+      <div class="talk">
+        <div class="speakers"><span>Recruteur IA</span><span>Étudiant</span></div>
+        <div class="talk-box">
+          <ol class="lines">
+            <li>Vous cherchez une alternance en développement web. Parlez-moi d’un projet dont vous êtes fier.</li>
+            <li class="student">J’ai créé une application de covoiturage pour mon école, avec deux camarades.</li>
+            <li>Quel était votre rôle dans l’équipe ?</li>
+            <li class="student">Je m’occupais de l’API et de la base de données. J’ai aussi réparti le travail.</li>
+            <li>Qu’est-ce qui a été le plus difficile ?</li>
+            <li class="student">On voulait tout faire à la fois. J’ai proposé de sortir d’abord la recherche de trajets.</li>
+            <li>Bon exemple, il montre une décision. La prochaine fois, dites aussi combien d’élèves ont utilisé l’application.</li>
+          </ol>
+        </div>
+        <small>Exemple d’entretien</small>
+      </div>
+    </section>
+    <section class="mission" id="royalcanin">
+      <div class="mission-text">
+        <h2>Royal Canin</h2>
+        <p>De 2020 à 2024, via Galilée, j’ai travaillé sur l’application web qui sert à créer les paquets de croquettes. On y suit chaque paquet, du brief à l’imprimeur.</p>
+        <dl class="results">
+          <div><dt>Application métier</dt><dd>React et AWS, utilisée à l’international</dd></div>
+        </dl>
+      </div>
+      <div class="pack s0 s1 s2 s3 s4 s5">{% let name = "Chien senior" %}{% let weight = "3 kg" %}{% let label = "Composition" %}{% include "content/bag.svg" %}</div>
+      <div class="pack-steps">
+        <ol class="flow">
+          <li><span>Brief</span></li>
+          <li><span>Design</span></li>
+          <li><span>Validation</span></li>
+          <li><span>Traduction</span></li>
+          <li><span>Textes légaux</span></li>
+          <li><span>Impression</span></li>
+        </ol>
+        <div class="regions" role="group" aria-label="Région du paquet" hidden>
+          <button type="button" data-name="Chien senior" data-weight="3 kg" data-label="Composition">Europe</button>
+          <button type="button" data-name="Senior dog" data-weight="6.6 lb" data-label="Ingredients">États-Unis</button>
+          <button type="button" data-name="シニア犬" data-weight="3 kg" data-label="原材料">Asie</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="after">
+    <section class="section" id="about">
+      <h2>Parcours et autres projets</h2>
+      <p>J’ai commencé par le frontend, puis j’ai pris en charge le backend, le cloud et les outils des développeurs. Je travaille surtout avec TypeScript, Node.js, React, Rust, Backstage et Kubernetes.</p>
+      <ul class="rows">
+        <li class="row"><h3>Cosmo Connected</h3><p>Première application mobile, en React Native avec des plugins natifs.</p></li>
+        <li class="row"><h3>Drivn</h3><p>Produit web, du frontend React au backend Python.</p></li>
+        <li class="row"><h3>Michel Paris</h3><p>Site web.</p></li>
+      </ul>
+      <div class="actions">
+        <a class="text-link" href="/fr/parcours">Voir mon parcours</a>
+        <a class="text-link" href="https://www.malt.fr/profile/antoinelaborderie">Voir mon profil Malt</a>
+      </div>
+    </section>
+    <section class="section" id="services">
+      <h2>Prestations</h2>
+      <ul class="rows">
+        <li><a class="row" href="/fr/agentic-coding"><h3>Introduire des agents dans vos revues de code</h3><p>Des règles versionnées, un agent configuré pour votre repository et une demi-journée de formation.</p>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/integration-ia"><h3>Ajouter une fonctionnalité IA à votre produit</h3><p>Une fonctionnalité intégrée à votre interface, un jeu de tests et un fallback quand le modèle échoue.</p>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/developpeur-fullstack"><h3>Livrer une première version d’application</h3><p>Une interface, une API testée et la procédure de déploiement, prêtes à être reprises par votre équipe.</p>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/audit-devex"><h3>Trouver ce qui ralentit vos livraisons</h3><p>Une carte des étapes entre le commit et la production, et des actions classées par effort et impact.</p>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/automatisation"><h3>Migrer un grand nombre de repositories</h3><p>Un script réutilisable, un dry run avant chaque modification et un bilan par repository.</p>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/backstage"><h3>Mettre en place un portail Backstage</h3><p>Un catalogue relié à vos sources, les droits d’accès et un modèle de création de service.</p>{% include "content/chevron.svg" %}</a></li>
+      </ul>
+    </section>
+    <section class="section method">
+      <h2>Comment se passe une mission</h2>
       <ol>
-        <li><strong>Cadrage</strong>On choisit un premier résultat vérifiable et on fixe le prix et le calendrier.</li>
-        <li><strong>Livraison</strong>Je vous montre une première version sur un cas réel. Vos retours guident la suite.</li>
-        <li><strong>Passage de relais</strong>Votre équipe repart avec le code, la documentation et une prise en main.</li>
+        <li><h3>Cadrage</h3><p>Nous choisissons ce que je livre en premier, puis je fixe le prix et le calendrier.</p></li>
+        <li><h3>Livraison</h3><p>Je montre une première version sur un cas réel. Vos retours décident de la suite.</p></li>
+        <li><h3>Passage de relais</h3><p>Votre équipe garde le code et la documentation. Je l’accompagne dans la prise en main.</p></li>
       </ol>
-    </div>
-  </section>
-  <section id="about" class="profile concept-section" data-scene="flow">
-    <img src="/static/antoine-laborderie.webp" alt="Antoine Laborderie" width="512" height="512" loading="lazy" />
-    <div>
-      <p class="scene-number">À propos</p>
-      <h2>Antoine Laborderie</h2>
-      <p class="intro">Basé à Bordeaux, je développe des applications depuis plus de huit ans. Je construis aussi les outils qui aident les équipes à les mettre en production.</p>
-      <dl class="facts">
-        <div><dt>Lieu</dt><dd>Bordeaux et à distance</dd></div>
-        <div><dt>Langues</dt><dd>Français, anglais</dd></div>
-      </dl>
-      <p id="skills">TypeScript · Node.js · React · Rust · Backstage · Kubernetes</p>
-      <div class="actions" id="experience">
-        <a class="text-link" href="/fr/parcours">Mon parcours et mes projets →</a>
-        <a class="text-link" href="https://www.malt.fr/profile/antoinelaborderie">Profil Malt ↗</a>
-      </div>
-    </div>
-  </section>
-  <section id="faq" class="faq concept-section" data-scene="faq">
-    <p class="scene-number">FAQ</p>
-    <h2>Questions fréquentes</h2>
-    <details>
-      <summary>Comment se passe une mission au forfait ? <span aria-hidden="true">+</span></summary>
-      <p>Nous définissons le livrable et ses critères de validation avant le devis. Je livre par étapes, puis je transmets le code et la documentation à votre équipe.</p>
-    </details>
-    <details>
-      <summary>Quel budget et quel délai prévoir ? <span aria-hidden="true">+</span></summary>
-      <p>Une mission dure quelques mois au maximum, et moins si le périmètre est réduit. Le nombre de dépôts, les outils à connecter et les contraintes de déploiement comptent aussi. Je vous propose un calendrier et un prix après un premier échange.</p>
-    </details>
-    <details>
-      <summary>Peut-on commencer par un audit ? <span aria-hidden="true">+</span></summary>
-      <p>Oui. Nous choisissons un parcours, par exemple la revue de code. Vous recevez des recommandations priorisées que vous pouvez mettre en œuvre vous-même ou me confier.</p>
-    </details>
-    <details>
-      <summary>Travaillez-vous à distance ? <span aria-hidden="true">+</span></summary>
-      <p>Je suis basé à Bordeaux et je travaille à distance en France et à l’international, en français et en anglais.</p>
-    </details>
-  </section>
-  <section id="guides" class="guides concept-section" data-scene="guides">
-    <p class="scene-number">Guides</p>
-    <h2>Guides pratiques</h2>
-    <a href="/fr/guides/cout-integration-ia">Combien coûte une fonctionnalité IA ? <span aria-hidden="true">→</span></a>
-    <a href="/fr/guides/agents-de-code">Comment introduire un agent de code dans une équipe ? <span aria-hidden="true">→</span></a>
-    <a href="/fr/guides/choisir-backstage">Votre équipe a-t-elle besoin de Backstage ? <span aria-hidden="true">→</span></a>
-    <a href="/fr/guides/migration-multi-depots">Comment migrer des centaines de dépôts ? <span aria-hidden="true">→</span></a>
-    <a href="/fr/guides/roi-ia">Comment évaluer le retour sur investissement des assistants IA ? <span aria-hidden="true">→</span></a>
-  </section>
-  {% include "content/contact.html" %}
+    </section>
+    <section class="section guides" id="guides">
+      <h2>Guides pratiques</h2>
+      <ul class="rows">
+        <li><a class="row" href="/fr/guides/cout-integration-ia"><h3>Combien coûte une fonctionnalité IA ?</h3>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/guides/agents-de-code"><h3>Comment introduire un agent de code dans une équipe ?</h3>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/guides/choisir-backstage"><h3>Votre équipe a-t-elle besoin de Backstage ?</h3>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/guides/migration-multi-depots"><h3>Comment migrer des centaines de repositories ?</h3>{% include "content/chevron.svg" %}</a></li>
+        <li><a class="row" href="/fr/guides/roi-ia"><h3>Comment évaluer le retour sur investissement des assistants IA ?</h3>{% include "content/chevron.svg" %}</a></li>
+      </ul>
+    </section>
+    <section class="section faq" id="faq">
+      <h2>Questions fréquentes</h2>
+      <details><summary>Quel budget et quel délai prévoir ?</summary><p>Une mission dure quelques mois au maximum, et moins si le périmètre est réduit. Je propose un prix et un calendrier après un premier échange.</p></details>
+      <details><summary>Peut-on commencer par un audit ?</summary><p>Oui. Nous choisissons un sujet, par exemple la revue de code. Vous recevez des recommandations classées par priorité, que vous appliquez avec ou sans moi.</p></details>
+      <details><summary>Travaillez-vous à distance ?</summary><p>Oui, depuis Bordeaux, en France et à l’international, en français et en anglais.</p></details>
+    </section>
+    {% include "content/contact.html" %}
+  </div>
 </main>
 <footer class="concept-footer">
-  <span>Antoine Laborderie · 2026</span>
+  <span>Antoine Laborderie</span>
   <div>
-    <a
-      href="https://github.com/alaborderie"
-      target="_blank"
-      rel="noopener noreferrer"
-      >GitHub ↗</a
-    ><a
-      href="https://www.linkedin.com/in/antoine-laborderie"
-      target="_blank"
-      rel="noopener noreferrer"
-      >LinkedIn ↗</a
-    ><a href="/fr/mentions-legales">Mentions légales</a><a href="#top">Retour en haut ↑</a>
+    <a href="https://github.com/alaborderie">GitHub</a>
+    <a href="https://www.linkedin.com/in/antoine-laborderie">LinkedIn</a>
+    <a href="/fr/mentions-legales">Mentions légales</a>
+    <a href="#top">Retour en haut</a>
   </div>
 </footer>
