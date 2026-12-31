@@ -628,7 +628,7 @@ void main() {
     });
     let typed = "";
     document.addEventListener("keydown", (event) => {
-      if (event.target.closest("input, textarea")) return;
+      if (event.key.length > 1 || document.querySelector("dialog[open]") || event.target.closest("input, textarea")) return;
       typed = (typed + event.key).slice(-4);
       if (typed === "9000") openVideo();
     });

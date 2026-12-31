@@ -121,7 +121,8 @@ test("the video contacts YouTube only on request and closes with Escape", async 
     assert.match(await page.locator(".video iframe").getAttribute("src"), /^https:\/\/www\.youtube-nocookie\.com\/embed\/SiMHTK15Pik\?/);
     await page.keyboard.press("Escape");
     await page.locator(".video").waitFor({ state: "detached" });
-    await page.keyboard.type("9000");
+    // AZERTY digits need Shift, released between two keys.
+    for (const digit of "9000") await page.keyboard.press(`Shift+${digit}`);
     await page.locator("dialog.video[open]").waitFor();
     assert.ok(youtube.length > 0 && youtube.every((url) => url.startsWith("https://www.youtube-nocookie.com/")));
     await page.close();
