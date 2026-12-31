@@ -298,6 +298,16 @@ const interactions = {
       },
     },
     {
+      id: "no-pointer-light",
+      async run(t) {
+        const page = await t.page();
+        await page.open("/");
+        await page.mouse.move(321, 234);
+        assert.equal(await page.locator(".pointer-light").count(), 0);
+        assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue("--pointer-x")), "");
+      },
+    },
+    {
       id: "no-script-errors",
       async run(t) {
         await eachLocale(async (lang, locale) => {
@@ -466,9 +476,6 @@ const enquiry = {
           const contact = (await page.locator('a.final-primary[href^="mailto:"]').getAttribute("href")).slice("mailto:".length);
           const cdp = await page.context().newCDPSession(page);
           await cdp.send("Page.enable");
-          // The lazy portrait loads when the form scrolls into view. Load it before counting requests.
-          await page.locator(".profile img").scrollIntoViewIfNeeded();
-          await t.until(() => page.locator(".profile img").evaluate((image) => image.complete), "the portrait to load");
           const requests = [];
           page.on("request", (request) => {
             if (!request.url().startsWith("mailto:") && !new URL(request.url()).hostname.endsWith("posthog.com")) requests.push(`${request.method()} ${request.url()} ${request.postData() ?? ""}`);
