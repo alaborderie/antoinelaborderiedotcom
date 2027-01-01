@@ -7,7 +7,7 @@ Each of the three missions fills a screen and moves by itself once it is visible
 - `portal-graph` replays the Shepherd run, then opens elements from the graph and from the card.
 - `interview` plays the seven lines once the visitor reaches them, and shows them all at once under reduced motion.
 - `pack-steps` takes the bag to printing, then changes its text with the region.
-- `over-9000-video` opens and closes the video, and contacts YouTube only after the click.
+- `over-9000-video` opens and closes the video from the link and from the typed digits `9000`, and contacts YouTube only after the visitor asks for it.
 - `no-pointer-light` checks that the mouse has no following light.
 - `no-script-errors` loads and scrolls both locales without an uncaught script error.
 
@@ -29,7 +29,7 @@ Preconditions:
 - **Open the portal.** Scroll to `.graph`. Run `$V drive interactions`, check `portal-graph`. The card shows Shepherd, and the old run is at 2 % when the new one is done. Choose `Backstage`, then the first element it is linked to. The card and the pressed element follow.
 - **Watch the interview.** Scroll to `.talk`. Check `interview`. No line is there before, and seven are there at the end. Under reduced motion the seven lines are there from the start.
 - **Follow the bag.** Scroll to `.pack`. Check `pack-steps`. The last step becomes the current one. Choose the last region: the name on the bag changes.
-- **Open the video.** Check `over-9000-video`. No frame of YouTube exists before the click. The click opens one from `www.youtube-nocookie.com`, and Escape removes it.
+- **Open the video.** Check `over-9000-video`. No frame of YouTube exists before the click. The click opens one from `www.youtube-nocookie.com`, and Escape removes it. Then press `Shift+9`, `Shift+0`, `Shift+0` and `Shift+0` one after the other, as an AZERTY keyboard does: the same frame opens again, and Escape removes it.
 - **Move the pointer.** Move the mouse to (321, 234). Check `no-pointer-light`. No overlay or pointer coordinates appear.
 - **Watch for errors.** Open each locale and scroll to the bottom. Check `no-script-errors`. The page reports no uncaught error and `html` has the classes `studio-no-js studio-js`.
 - **Proof.** `interactions.portal-graph.en.png`, `interactions.portal-graph.fr.png`, `interactions.interview.end.png`, `interactions.pack-steps.en.png` and `interactions.pack-steps.fr.png`, with the `interactions/` blocks of `run.log`.

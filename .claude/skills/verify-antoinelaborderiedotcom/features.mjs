@@ -294,7 +294,13 @@ const interactions = {
         await t.until(() => frames().some((frame) => frame.url().startsWith("https://www.youtube-nocookie.com/embed/")), "the video from youtube-nocookie.com", 20000);
         await page.keyboard.press("Escape");
         await t.until(async () => (await page.locator(".video").count()) === 0, "the video to close");
-        t.note("the link opens the video from youtube-nocookie.com, Escape closes it");
+        // An AZERTY keyboard needs Shift for each digit, so press them one by one.
+        for (const digit of "9000") await page.keyboard.press(`Shift+${digit}`);
+        await t.until(() => frames().some((frame) => frame.url().startsWith("https://www.youtube-nocookie.com/embed/")), "the video to open when 9000 is typed", 20000);
+        assert.equal(await page.locator("dialog.video[open]").count(), 1);
+        await page.keyboard.press("Escape");
+        await t.until(async () => (await page.locator(".video").count()) === 0, "the video to close after the typed shortcut");
+        t.note("the link and the typed 9000 open the video from youtube-nocookie.com, Escape closes it");
       },
     },
     {
